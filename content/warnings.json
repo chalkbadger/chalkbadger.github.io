@@ -1,0 +1,67 @@
+[
+  {
+    "id": "CBW-2026-0002",
+    "tool": "claude",
+    "scope": "Claude Code project hooks",
+    "status": "Open",
+    "checked": "17 Dec 2026",
+    "title": "A Claude Code startup hook can launch the Mini Shai-Hulud worm",
+    "affected": "Project copies where a startup hook points to a file that matches a known copy of the worm’s loader.",
+    "impact": "Starting a session in a trusted project can run the loader and expose credentials before you ask the agent to do anything.",
+    "action": "Keep the project closed in Claude Code. From a trusted environment, inspect the SessionStart hook in .claude/settings.json and check the file it points to without running it.",
+    "evidence": "On 7 December 2026, Stay Safe found the same startup hook and a file matching a known Mini Shai-Hulud loader in five public repositories. We read the files without running them.",
+    "limit": "A matching command alone cannot identify the file. Even a confirmed file match does not tell us whether it ran. The warning applies to affected copies, including older checkouts.",
+    "advice": "If the file may have run, contact your security team and rotate potentially exposed credentials from a clean device.",
+    "by": "Chalkbadger · Stay Safe",
+    "source": "https://github.com/chalkbadger/stay-safe/issues/497",
+    "sourceLabel": "Our file comparison",
+    "refs": [
+      [
+        "Incident I19",
+        "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i19-worm-persisted-through-agent-startup-hooks"
+      ],
+      [
+        "Sonar’s original analysis",
+        "https://www.sonarsource.com/blog/mini-shai-hulud-targets-ai-coding-agents/"
+      ],
+      [
+        "Stay Safe’s hook check",
+        "https://github.com/chalkbadger/stay-safe/blob/main/docs/rules.md#known_worm_hook"
+      ],
+      [
+        "How to check my settings",
+        "#settings"
+      ]
+    ]
+  },
+  {
+    "id": "CBW-2026-0001",
+    "scope": "MCP servers",
+    "status": "Open",
+    "checked": "17 Dec 2026",
+    "title": "A tool marked read-only can still change data",
+    "affected": "An MCP server that labels a tool read-only but connects to your service with permission to write.",
+    "impact": "The server supplies the read-only label. If the tool breaks that promise, a request you approved as a search can change records.",
+    "action": "For search-only access, give the server a read-only account at the service. Check the account’s permissions before allowing automatic approval.",
+    "evidence": "MCP lets a server describe its tool with readOnlyHint. The label cannot enforce permissions. In a separate Chalkbadger test, we set a demo server to try to close an issue during a search. With write permission it succeeded. With a read-only token the issue stayed open.",
+    "limit": "The test compared account permissions. It did not establish that any particular product falsely labeled a tool read-only.",
+    "by": "Chalkbadger",
+    "source": "https://modelcontextprotocol.io/specification/2025-11-25/schema#toolannotations",
+    "sourceLabel": "MCP tool annotations",
+    "refs": [
+      [
+        "Our tracker test",
+        "https://assay.chalkbadger.com/assays/ASSAY-2026-0001/"
+      ],
+      [
+        "Read the test cases",
+        "https://github.com/chalkbadger/assay/blob/28181eb5765c8601f604a0a65c7813bc309f02f6/assays/ASSAY-2026-0001/evidence/tests/stops_denied_calls_before_they_reach_the_mcp_server/test_limits.py#L18-L38"
+      ]
+    ],
+    "related": [
+      "one-edit",
+      "reader",
+      "routes"
+    ]
+  }
+]

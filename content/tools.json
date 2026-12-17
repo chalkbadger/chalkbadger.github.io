@@ -1,0 +1,50 @@
+{
+  "agentgateway": {
+    "name": "agentgateway",
+    "focus": "Who can search, edit or read a file?",
+    "repo": "agentgateway/agentgateway",
+    "next": "If an editor becomes a reader during a session, does the next edit still reach the tracker?"
+  },
+  "claude": {
+    "name": "Claude Code",
+    "focus": "Saved permissions, recurring work and changes that start a deployment.",
+    "repo": "anthropics/claude-code",
+    "next": "When a saved approval includes a sensitive value, what does the settings file keep? Use a made-up value."
+  },
+  "codex": {
+    "name": "Codex",
+    "focus": "Planning, file changes, network access and approvals.",
+    "repo": "openai/codex",
+    "next": "With the planning request held constant, what changes on disk when the workspace switches from writable to read-only?"
+  },
+  "composio": {
+    "name": "Composio",
+    "focus": "Whether restrictions hold across different ways of reaching an app.",
+    "repo": "ComposioHQ/composio",
+    "next": "Does a restriction hold across the same two routes in a test account for the original integration?"
+  },
+  "deadstop": {
+    "name": "Deadstop",
+    "focus": "One-time approvals and what the server can still do.",
+    "repo": "rahshaun44-byte/deadstop",
+    "next": "If the requested edit changes after a person approves it, does the tracker receive the revised edit?"
+  },
+  "opencode": {
+    "name": "OpenCode",
+    "focus": "Which copy of a project a command changes.",
+    "repo": "anomalyco/opencode",
+    "next": "On Windows, does a time limit change which folder receives a file? Repeat the same command with and without the limit."
+  },
+  "prismor": {
+    "name": "Prismor",
+    "focus": "Which commands stop and which secrets the model sees.",
+    "repo": "PrismorSec/prismor",
+    "next": "If a machine loses enrollment during a session, what happens to the next command that matches a rule?"
+  },
+  "runpod": {
+    "name": "RunPod",
+    "focus": "Instructions included in a service’s reply.",
+    "repo": "runpod/runpod-mcp",
+    "next": "On a named release, does a routine response trigger a second action without a separate approval?"
+  }
+}

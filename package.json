@@ -1,0 +1,12 @@
+{
+  "name": "chalkbadger-site",
+  "private": true,
+  "description": "Questions, tools, badges and warnings for AI agent users",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node test/navigation.cjs && node --test test/*.test.mjs",
+    "start": "npm run build && node scripts/serve.mjs",
+    "review": "node scripts/review.mjs"
+  }
+}
