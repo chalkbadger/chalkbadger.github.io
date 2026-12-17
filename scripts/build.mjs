@@ -11,6 +11,7 @@ const assets = { 'index.html': index, 'style.css': css, 'guide.js': guide, 'app.
 
 // An offline review copy behaves like the hosted site and needs no server.
 const preview = index
+  .replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">')
   .replaceAll('./chalkbadger.png', 'data:image/png;base64,' + logo.toString('base64'))
   .replace('<link rel="stylesheet" href="./style.css">', () => '<style>' + css + '</style>')
   .replace('<script src="./guide.js"></script>', () => '<script>' + guide + '</script>')

@@ -1,11 +1,12 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
-const dist = path.resolve(process.argv[2] || 'dist');
+const offline = process.argv.includes('--offline');
+const dist = path.resolve(offline ? 'dist' : process.argv[2] || 'dist');
 const file = f => fs.readFileSync(path.join(dist,f),'utf8');
 const index = file('index.html');
 const scripts = Array.from(index.matchAll(/<script src="(?:\.\/)?([^"]+)"><\/script>/g),m=>file(m[1]));
 assert(scripts.length>=2,'guide and application scripts available');
-const bundle = process.argv[3] || (process.argv[2] ? '' : 'preview.html');
+const bundle = offline ? 'preview.html' : process.argv[3] || (process.argv[2] ? '' : 'preview.html');
 if (bundle && bundle!=='-'){
   const content=fs.readFileSync(bundle,'utf8');
   assert.deepEqual(Array.from(content.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]),scripts,'embedded scripts match dist files');
@@ -18,8 +19,8 @@ const input=element(),skip=element(),main={...element(),innerHTML:'',querySelect
 }};
 const tabs=Array.from(index.matchAll(/<a[^>]*href="#([^"]+)"[^>]*data-tab="([^"]+)"[^>]*>([^<]*)<\/a>/g),m=>({...element(),url:'#'+m[1],dataset:{tab:m[2]},label:m[3]}));
 for (const key of ['questions','tools','badges','warnings']) assert(tabs.some(t=>t.dataset.tab===key && t.url==='#'+key),'missing '+key+' link');
-const location={protocol:'https:',hostname:'chalkbadger.github.io',hash:'#questions'};
-const history={replaceState(_s,_t,url){location.hash=url;}};
+const location=offline?{protocol:'file:',hostname:'',hash:''}:{protocol:'https:',hostname:'chalkbadger.github.io',hash:'#questions'};
+const history={replaceState(_s,_t,url){assert(!offline,'local files cannot replace browser history');location.hash=url;}};
 const document={querySelector(q){return q==='#search'?input:q==='.skip'?skip:null;},querySelectorAll(q){return q==='[data-tab]'?tabs:[];},getElementById(id){
  if(id==='main')return main;
  if(!main.innerHTML.includes('id="'+id+'"'))return null;
@@ -79,14 +80,17 @@ assert.equal(run('ordered("","badges").length'),run('cases.filter(q=>hasTest(q)&
 assert.equal(run('ordered("tested").length'),run('cases.filter(hasTest).length'));
 function search(hash,query){
  page(hash);assert(!input.hidden,hash+' search hidden');input.value=query;input.handlers.input();
- const filtered=main.innerHTML;assert(location.hash.startsWith(hash+'?q='),'lost search context on '+hash);
- assert.equal(plain(page(location.hash)),plain(filtered),hash+' filtered URL does not reproduce current results');return filtered;
+ const filtered=main.innerHTML;
+ if(offline) assert.equal(location.hash,hash);
+ else assert(location.hash.startsWith(hash+'?q='),'lost search context on '+hash);
+ const resultUrl=offline?hash+'?q='+encodeURIComponent(query):location.hash;
+ assert.equal(plain(page(resultUrl)),plain(filtered),hash+' filtered URL does not reproduce current results');return filtered;
 }
 assert(search('#questions','@goonjzen').includes('#questions/routes'));
 assert(search('#badges','ASSAY-2026-0004').includes('ASSAY-2026-0004'));
 const warn=pages.get('#warnings');
 assert(/warning/i.test(plain(warn)),'missing warnings heading');
-console.log('PASS',routes.size,'routes,',links.size,'link formats,',qs.length,'questions,',tools.length,'tools,',badges.length,'badges and',run('cases.flatMap(incidents).length'),'reports');
+console.log('PASS',offline?'offline':'hosted',routes.size,'routes,',links.size,'link formats,',qs.length,'questions,',tools.length,'tools,',badges.length,'badges and',run('cases.flatMap(incidents).length'),'reports');
 assert(search('#tools','OpenCode').includes('#tools/opencode'));
 assert(!search('#tools','OpenCode').includes('#tools/codex'));
 const publicIds=run('warnings.map(w=>w.id)');
@@ -152,7 +156,8 @@ for(const item of [...run('cases.map(q=>({hash:questionUrl(q),ask:"#ask/"+q.id,t
  const url=new URL(draft.match(/href="(mailto:[^"]+)">Draft my email/)[1]);
  assert(url.searchParams.get('subject').includes(item.topic));
  assert(url.searchParams.get('body').includes(item.topic));
- assert(url.searchParams.get('body').includes('https://chalkbadger.github.io/'+item.hash));
+ if(offline)assert(!/file:|localhost|127\.0\.0\.1|\/Users\//i.test(url.searchParams.get('body')));
+ else assert(url.searchParams.get('body').includes('https://chalkbadger.github.io/'+item.hash));
  assert(draft.includes('href="'+item.hash+'"'));
 }
 const generic=page('#ask');

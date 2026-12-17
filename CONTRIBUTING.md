@@ -29,4 +29,4 @@ The first command validates the records, builds the site and tests its navigatio
 - Edit public records in [content](content/). Use the [editor’s guide](OPERATIONS.md) for publication decisions.
 - Edit page templates and styling in [site](site/). Keep the four tabs, the separate advice button and existing links working on phones and desktops.
 - Check the original source and latest reply. In your pull request, explain what a reader can now do differently. Include the affected question or assay ID and any remaining uncertainty.
-- Commit source files only. The build writes `dist/` and `preview.html` locally.
+- During the public review, run `npm run snapshot` and include the generated root `index.html` in your change. The separate `dist/` and `preview.html` outputs stay local.

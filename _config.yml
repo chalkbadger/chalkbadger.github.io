@@ -1,6 +1,5 @@
-# GitHub can enable its default Jekyll job for an organization repository.
-# The source template needs generated data. Only the Actions build in dist/
-# should serve the directory. Keep branch-based Pages limited to robots.txt.
+# Branch-based Pages serves the reviewed, self-contained root index.html.
+# The source template needs generated data. Keep it and editorial inputs off Pages.
 exclude:
   - site
   - content

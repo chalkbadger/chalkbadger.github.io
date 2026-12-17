@@ -5,7 +5,8 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node test/navigation.cjs && node --test test/*.test.mjs",
+    "test": "npm run build && node test/navigation.cjs && node test/navigation.cjs --offline && node --test test/*.test.mjs",
+    "snapshot": "npm test && node -e \"require('node:fs').copyFileSync('preview.html','index.html')\"",
     "start": "npm run build && node scripts/serve.mjs",
     "review": "node scripts/review.mjs"
   }

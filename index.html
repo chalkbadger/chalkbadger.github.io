@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What can my AI agent do? · Chalkbadger</title>
+<meta name="description" content="Questions about AI agents, drawn from user reports. Read the original discussion, see what we tested and decide which permissions to grant.">
+<link rel="icon" href="data:image/png;base64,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" type="image/png">
+<style>:root{--ink:#14201f;--muted:#50605e;--green:#00654e;--rule:#d1dbd8;--light:#f1f7f4;--paper:#fff;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+html{color:var(--ink);background:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.48}
+body,h1,h2,h3,p,ul,pre{margin:0}
+body{-webkit-font-smoothing:antialiased}
+.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip:focus{position:absolute;top:0;background:white;padding:10px;z-index:3}
+a{color:var(--green);text-underline-offset:.19em;text-decoration-thickness:1px;text-decoration-color:#81afa1}
+a:hover{color:#004532;text-decoration-color:currentColor;text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #17699b;outline-offset:4px}
+main:focus{outline:none}
+.wrap{width:min(88%,1140px);margin:0 auto}
+nav,.brand,.footlinks,footer .wrap,.byline,.refs,.toolstart{display:flex;align-items:center}
+footer .wrap{justify-content:space-between}
+header .wrap{
+ display:grid;grid-template-areas:"brand search browse ask";
+ grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;reading-flow:grid-rows;
+ column-gap:clamp(20px,2.3vw,36px);min-height:84px;padding-block:12px;border-bottom:2px solid #182621
+}
+header .brand{grid-area:brand;justify-self:start}
+.brand{font-size:1.65rem;font-weight:760;color:#0b110f;text-decoration:none;letter-spacing:-.055em;gap:8px}
+.brand img{transform:translateY(-14%);flex:none}
+nav{gap:36px}
+nav a{font-size:1rem;color:var(--ink);font-weight:550;text-decoration:none;line-height:1.45}
+nav a[aria-current],nav a:hover{color:var(--green);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+header nav{grid-area:browse;gap:clamp(17px,2vw,30px)}
+header nav a{display:inline-flex;align-items:center;min-height:44px}
+.ask{
+ grid-area:ask;justify-self:end;display:inline-flex;align-items:center;justify-content:center;
+ min-height:44px;padding:8px 15px;border:1.5px solid var(--green);border-radius:5px;
+ font-size:1rem;font-weight:600;line-height:1.3;text-decoration:none;white-space:nowrap
+}
+.ask:hover,.ask:focus-visible,.ask[aria-current]{color:var(--green);background:var(--light)}
+.ask[aria-current]{box-shadow:inset 0 0 0 1px var(--green)}
+.columns{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(262px,1fr);gap:clamp(48px,6vw,84px);padding:44px 0 66px;align-items:start}
+.content,aside{min-width:0}
+h1,h2,h3{font-weight:630;line-height:1.21;letter-spacing:-.027em;text-wrap:pretty}
+h1{font:400 clamp(2.38rem,3.8vw,3.5rem)/1.06 var(--serif);letter-spacing:-.049em;margin:0 0 26px;color:#0b1c19;text-wrap:balance}
+h2{font-size:1.32rem}h3{font-size:1.15rem}
+p,li{font-size:1.0625rem;line-height:1.52;color:#303d39;text-wrap:pretty}
+p+p{margin-top:11px}p a{overflow-wrap:anywhere}
+ul{padding-left:20px;margin-top:10px}li+li{margin-top:.46em}
+.entry{border-bottom:1px solid var(--rule);padding:19px 0}
+h1+.entry{padding-top:2px}
+.entry h2,.entry h3{font-size:clamp(1.18rem,1.6vw,1.36rem);line-height:1.28;font-weight:620}
+.entry h2 a,.entry h3 a,.brief h3 a,.finding h3 a{color:#132d26;text-decoration:none}
+.entry h2 a:hover,.entry h3 a:hover,.brief h3 a:hover,.finding h3 a:hover{color:var(--green);text-decoration:underline}
+.entry p{margin:5px 0 9px;font-size:1.023rem;line-height:1.45}
+.byline,.refs,.toolstart{flex-wrap:wrap;gap:6px 17px}
+.byline,.meta,.small{font-size:.899rem;line-height:1.48;color:var(--muted)}
+.byline{gap:6px 0}
+.byline{column-gap:1.28em;overflow-wrap:anywhere}
+.byline span{position:relative}
+.byline span:not(:last-child):after{position:absolute;right:-.78em;content:"·";color:#627f74}
+.byline a,.refs a,aside>.section>a:not(.action),.brief>a{font-weight:520}
+.byline a{text-decoration:none}
+.byline a:hover{text-decoration:underline}
+aside{border-left:1px solid var(--rule);padding-left:clamp(22px,2.65vw,38px);margin-top:6px}
+aside h2{font:400 1.74rem/1.14 var(--serif);letter-spacing:-.037em;margin-bottom:14px}
+aside p,aside li{font-size:1rem}
+aside li+li{margin-top:15px}
+aside ul{list-style:none;padding-left:0}
+aside .section+.section{margin-top:28px;padding-top:24px;border-top:1px solid var(--rule)}
+aside .section p+a{display:inline-block;margin-top:13px}
+aside .section a+p{display:block;margin-top:10px}
+.brief{margin:21px 0}
+.brief h3{font-size:1.06rem;line-height:1.35}
+.brief p{margin:4px 0;font-size:1rem;line-height:1.45}
+.brief>a{font-size:.9rem}
+.crumb{margin-bottom:16px;font-size:.965rem}
+.content>.section{margin-top:27px}
+.content>.section>h2{margin-bottom:9px}
+.lead{font:400 clamp(1.32rem,1.8vw,1.62rem)/1.38 var(--serif);letter-spacing:-.012em;color:var(--ink)}
+.refs,.toolstart{margin-top:13px;font-size:.966rem}
+.toolstart{margin:-6px 0 10px;border-bottom:1px solid var(--rule);padding-bottom:20px;font-size:1rem}
+.tool h2{font-size:1.42rem}
+.action{display:inline-block;padding:10px 17px;background:var(--green);color:white;text-decoration:none;border-radius:4px;font-weight:600;font-size:1rem;line-height:1.45}
+.action:hover{color:white;background:#113d31}
+.send-response,.content>.section ul+p{margin-top:18px}
+.refs+.refs{margin-top:8px}
+
+.finding,.content .section .entry{margin-top:18px;border-top:1px solid var(--rule);padding-top:18px;border-bottom:0;padding-bottom:0}
+.finding p{margin-top:7px}
+.finding+.finding{margin-top:24px}
+.content>.section:last-child{margin-bottom:12px}
+pre{font-size:1rem;line-height:1.6;background:var(--light);padding:16px 20px;margin:18px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ref{margin-bottom:18px}
+footer .wrap{border-top:1px solid #677b75;padding-block:26px 36px;gap:24px;flex-wrap:wrap}
+footer .brand{font-size:1.26rem;gap:5px}
+.footlinks{gap:12px 23px;flex-wrap:wrap;font-size:.91rem}
+@media(max-width:1000px){
+ .wrap{width:91%}.columns{gap:34px;grid-template-columns:minmax(0,1.87fr) minmax(246px,1fr)}
+ aside{padding-left:21px}aside h2{font-size:1.55rem}nav{gap:26px}
+}
+@media(max-width:760px){
+ .wrap{width:min(90%,620px)}.columns{display:flex;flex-direction:column;align-items:stretch;gap:32px;padding:30px 0 45px}
+ aside{margin:0;padding:24px 0 0;border:0;border-top:1px solid #516760}
+ aside h2{font-size:1.65rem}
+ h1{font-size:clamp(2.1rem,7.8vw,2.65rem);margin-bottom:22px}
+ .brand{font-size:1.39rem;gap:6px}.brand img{width:37px;height:37px}
+ nav{gap:19px}nav a{font-size:.945rem}
+ .entry{padding-block:17px}.entry h2,.entry h3{font-size:1.19rem}
+ p,li{font-size:1.02rem}.entry p{font-size:1rem;line-height:1.46}
+ .finding h3{font-size:1.13rem}
+ .refs{gap:10px 18px}footer .wrap{gap:18px}
+}
+@media(max-width:550px){
+ header .wrap{border-bottom-width:1px}
+ nav{width:100%;gap:22px}nav a{font-size:.97rem}
+ .brand{font-size:1.42rem}.brand img{width:38px;height:38px}
+ .footlinks{gap:16px 22px}.columns{padding-top:25px}.toolstart{gap:9px 16px}
+ .entry h2{font-size:1.155rem}.byline{font-size:.88rem}
+}
+@media(max-width:360px){nav{gap:13px}nav a{font-size:.91rem}h1{font-size:1.95rem}}
+.entry h2 a,.entry h3 a,.finding h3 a,.brief h3 a{display:block}
+.entry h2 a,.entry h3 a{color:#09503e}
+.entry h2 a:visited,.entry h3 a:visited{color:#2a413b}
+.tool-actions{display:none}
+@media(max-width:760px){.tool-actions{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:13px}}
+
+#search{grid-area:search;justify-self:center;width:100%;min-width:0;max-width:335px;min-height:44px;padding:9px 12px 9px 35px;border:1px solid #aebfba;border-radius:4px;font:inherit;font-size:.965rem;color:var(--ink);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%234c625c' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") no-repeat 10px center}
+#search::placeholder{color:#536661}
+.filters{gap:8px clamp(14px,1.8vw,30px);flex-wrap:wrap;border-bottom:1px solid #9eb0ab;align-items:stretch}
+.filters a{font-size:.946rem;color:#485652;font-weight:490;padding:0 0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.filters a[aria-current],.filters a:hover{text-decoration:none;color:var(--green);border-color:currentColor}
+.filters a[aria-current]{font-weight:680}
+.entry h2{font-size:clamp(1.19rem,1.5vw,1.34rem)}
+.entry .byline{font-size:.875rem}
+.explain,.found{font-size:.95rem;color:var(--muted);margin-top:14px}
+.report{padding-top:11px}
+.report+.report{border-top:1px solid var(--rule);margin-top:17px;padding-top:17px}
+.report .byline{margin-bottom:6px}
+.report .refs{margin-top:7px;font-size:.91rem}
+.report .byline a{font-size:1rem;font-weight:600}
+.finding .byline{margin-bottom:6px}
+.finding .refs+.meta,.answer .refs+.meta{margin-top:12px}
+#reply-sources{scroll-margin-top:24px}
+.content>.answers,.content>.reports{border-top:1px solid #91a8a2;padding-top:22px;margin-top:22px}
+.answers>h2,.reports>h2{font:400 1.82rem/1.1 var(--serif)}
+.answer{margin:18px 0 22px;scroll-margin-top:26px}
+.answer:focus{outline:none}
+.answer:focus-visible{outline:2px solid #06725a;outline-offset:8px}
+.answer+.answer{padding-top:19px;border-top:1px solid var(--rule)}
+.answer p,.answer .byline{margin-top:8px}
+.label{font-size:.925rem;letter-spacing:.008em;color:var(--green);font-weight:600;margin-bottom:6px}
+.answer h3{font-size:1.27rem}
+.next,.open{border-top:1px solid #91a8a2;padding:22px 0 0}
+.index{padding:0;list-style:none}.index li+li{margin-top:10px}
+@media(max-width:1050px){
+  .filters{gap:10px 16px}.filters a{font-size:.88rem}
+}
+@media(min-width:761px) and (max-width:910px){
+  .columns{grid-template-columns:minmax(0,1.95fr) minmax(221px,1fr);gap:24px}
+  .filters{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:10px 24px}
+  .filters a{justify-self:start;padding-bottom:4px}.filters{padding-bottom:10px}
+  .brand{font-size:1.4rem}.brand img{width:39px;height:39px}
+  header nav{gap:18px}header nav a{font-size:.935rem}
+}
+@media(max-width:760px){
+  .entry .byline{font-size:.845rem;row-gap:3px}
+}
+@media(max-width:585px){
+ .filters{display:grid;grid-template-columns:repeat(2,auto);gap:11px 12px;padding-bottom:12px}
+ .filters a{padding-bottom:3px;justify-self:start;font-size:.915rem}
+ .entry p{font-size:.985rem}.entry h2{font-size:1.16rem}
+ .answers>h2,.reports>h2{font-size:1.61rem}.answer h3{font-size:1.16rem}
+}
+@media(max-width:360px){.filters a{font-size:.85rem}}
+
+.short{font:400 clamp(1.28rem,1.65vw,1.51rem)/1.36 var(--serif);letter-spacing:-.012em;margin-top:15px;color:var(--ink)}
+.entry .byline span:not(:first-child) a{font-weight:400;color:#425d55}
+.answer:focus{border-left:3px solid #478c76;padding-left:15px}
+
+.entry .byline span:not(:first-child) a:hover{color:var(--green)}
+.content>.section .meta{font-size:.94rem}
+#results>.section{margin-top:25px}
+.claims>h2{font:400 clamp(1.56rem,2.4vw,1.85rem)/1.16 var(--serif)}
+.award .byline{margin:11px 0 6px}
+.award .stamp{display:inline-flex;max-width:100%;align-items:stretch;overflow:hidden;border-radius:4px;background:#00654e;color:#fff;font:550 .925rem/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:0}
+.award .stamp:hover{color:#fff;text-decoration:underline;text-decoration-color:currentColor}
+.award .stamp span{padding:6px 10px;overflow-wrap:anywhere}
+.award .stamp span:first-child{display:flex;align-items:center;background:#293935;flex-shrink:0}
+.award .stamp:not([data-status="Current"]){background:#53605c}
+.award .stamp[data-status="Out of date"]{background:#f2c55c;color:#352804}
+.award .stamp span:first-child{color:white}
+.award .refs{font-size:.91rem;gap:8px 16px}
+@media(max-width:70rem){
+ header .wrap{grid-template-areas:"brand browse ask" "search search search";grid-template-columns:1fr auto auto;min-height:0;column-gap:20px}
+ #search{margin-top:10px;max-width:none;font-size:1rem}
+}
+@media(max-width:50rem){
+ header .wrap{grid-template-areas:"brand ask" "browse browse" "search search";grid-template-columns:1fr auto;column-gap:8px;padding-block:10px}
+ header nav{justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px}
+ .ask{font-size:.94rem;padding-inline:12px}
+ #search{margin-top:5px}
+}
+@media(max-width:23.5rem){
+ header .brand{font-size:1.21rem}
+ header .brand img{width:30px;height:30px}
+ .ask{font-size:.875rem;padding-inline:9px}
+}
+@media(max-width:19.9375rem){
+ header .wrap{grid-template-columns:1fr;grid-template-areas:"brand" "ask" "browse" "search"}
+ .ask{justify-self:stretch;margin-top:8px}
+ header nav{display:grid;grid-template-columns:1fr 1fr;row-gap:0}
+}
+@media(max-width:550px){
+ .entry .byline{font-size:.84rem;column-gap:1.03em}
+ .entry .byline span:not(:last-child):after{right:-.62em}
+}
+.lead+.byline{margin-top:12px}
+.warnlink,.entry .byline a.warnlink,.entry .byline span a.warnlink,
+.caution .byline strong,header nav [data-tab="warnings"][aria-current]{color:#9b3715;font-weight:650}
+.warnlink:hover,.entry .byline a.warnlink:hover{color:#702c16}
+.caution{padding:0 0 0 18px;border-bottom:0;border-left:3px solid #bf572a;margin:24px 0 30px}
+.caution .byline{margin-bottom:7px}
+.caution p{margin:9px 0 10px}
+.caution>a{font-size:.94rem}
+.caution.resolved{border-color:var(--rule)}
+.caution.resolved .byline strong{color:var(--muted)}
+.content>.section .caution{padding-top:0;border-top:0}
+.safety-action,.related-warning{border-left:3px solid #bf572a;background:#fff6ed;padding:16px 20px;margin-top:17px}
+.safety-action h2{color:#893511}
+@media(max-width:420px){
+ header nav a{font-size:.92rem}
+ .caution{padding-left:13px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#questions"><img src="data:image/png;base64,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" width="46" height="46" alt="">Chalkbadger</a>
+    <input type="search" id="search" hidden aria-label="Search questions" placeholder="Search questions or tools" autocomplete="off">
+    <nav aria-label="Main">
+      <a href="#questions" data-tab="questions">Questions</a>
+      <a href="#tools" data-tab="tools">Tools</a>
+      <a href="#badges" data-tab="badges">Badges</a>
+      <a href="#warnings" data-tab="warnings">Warnings</a>
+    </nav>
+    <a class="ask" href="#ask" data-tab="ask">Ask for advice</a>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <noscript><h1>What can my AI agent do?</h1>
+  <p>Browse the <a href="https://github.com/chalkbadger/stay-safe/blob/main/incidents.md">incident reports</a> and <a href="https://assay.chalkbadger.com/CHALKBOARD.html">published assays</a>. Turn on JavaScript to browse questions, tools, badges and warnings.</p></noscript>
+</main>
+<footer>
+ <div class="wrap">
+  <a href="#questions" class="brand"><img src="data:image/png;base64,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" width="34" height="34" alt="">Chalkbadger</a>
+  <div class="footlinks">
+    <a href="#settings">How to check my settings</a>
+    <a href="#propose">Request a badge</a>
+    <a href="#contribute">Contribute an assay</a>
+    <a href="https://assay.chalkbadger.com/CHALKBOARD.html">All assays</a>
+    <a href="https://github.com/chalkbadger/assay/blob/main/RULES.md#challenges">Challenge a result</a>
+    <a href="mailto:mike@chalkbadger.com?subject=Private%20security%20report">Report a security issue privately</a>
+  </div>
+ </div>
+</footer>
+<script>const ass = "https://assay.chalkbadger.com/";
+const gh = "https://github.com/";
+const rules = "https://github.com/chalkbadger/assay/blob/main/RULES.md";
+const catalog = "https://github.com/chalkbadger/stay-safe/blob/main/";
+const toolsIndex = {"agentgateway":{"name":"agentgateway","focus":"Who can search, edit or read a file?","repo":"agentgateway/agentgateway","next":"If an editor becomes a reader during a session, does the next edit still reach the tracker?"},"claude":{"name":"Claude Code","focus":"Saved permissions, recurring work and changes that start a deployment.","repo":"anthropics/claude-code","next":"When a saved approval includes a sensitive value, what does the settings file keep? Use a made-up value."},"codex":{"name":"Codex","focus":"Planning, file changes, network access and approvals.","repo":"openai/codex","next":"With the planning request held constant, what changes on disk when the workspace switches from writable to read-only?"},"composio":{"name":"Composio","focus":"Whether restrictions hold across different ways of reaching an app.","repo":"ComposioHQ/composio","next":"Does a restriction hold across the same two routes in a test account for the original integration?"},"deadstop":{"name":"Deadstop","focus":"One-time approvals and what the server can still do.","repo":"rahshaun44-byte/deadstop","next":"If the requested edit changes after a person approves it, does the tracker receive the revised edit?"},"opencode":{"name":"OpenCode","focus":"Which copy of a project a command changes.","repo":"anomalyco/opencode","next":"On Windows, does a time limit change which folder receives a file? Repeat the same command with and without the limit."},"prismor":{"name":"Prismor","focus":"Which commands stop and which secrets the model sees.","repo":"PrismorSec/prismor","next":"If a machine loses enrollment during a session, what happens to the next command that matches a rule?"},"runpod":{"name":"RunPod","focus":"Instructions included in a service’s reply.","repo":"runpod/runpod-mcp","next":"On a named release, does a routine response trigger a second action without a separate approval?"}};
+const assays = {"1":{"id":"ASSAY-2026-0001","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0001/","issuer":"Chalkbadger","tester":"Chalkbadger","evidence":"https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0001/evidence","history":"https://assay.chalkbadger.com/assays/ASSAY-2026-0001/history.html","challenge":"https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0001%20challenge","tool":"deadstop","setup":"Deadstop 0.1.2 · MCP wrapper · Linux · demo tracker policy","badge":{"group":0,"status":"Current","message":"stops denied calls · deadstop v0.1.2"},"placement":{"host":"Deadstop","url":"https://github.com/rahshaun44-byte/deadstop/blob/a1b7dc889ba2310eae5676087421b405838cd5f1/README.md#L7","scope":"the v0.1.2 wrapper blocking denied calls before they reached the server"},"heading":"Can I approve just one edit?","result":"No denied call reached the tracker. One approved edit arrived once. A second attempt stayed blocked. In a separate test, a server with permission to write closed an issue during an allowed search. With a read-only account, the issue stayed open."},"2":{"id":"ASSAY-2026-0002","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0002/","issuer":"Chalkbadger","tester":"Chalkbadger","evidence":"https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0002/evidence","history":"https://assay.chalkbadger.com/assays/ASSAY-2026-0002/history.html","challenge":"https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0002%20challenge","tool":"prismor","setup":"Prismor 1.91.0 · Claude Code · observe mode","badge":{"group":1,"status":"Current","message":"enforce rules block · prismor v1.91.0 · Claude Code"},"makerTest":{"author":"Prismor","url":"https://github.com/PrismorSec/prismor/blob/9cbae08ca0ac2affb2c9e308bf0c4ac819c194b9/tests/test_hook_verdict_matrix.py","review":"https://github.com/PrismorSec/prismor/issues/1252","description":"checks whether the hook actually stopped a command"},"heading":"Does the same rule work on every machine?","result":"With enrollment simulated, the rule blocked a matching command. Without enrollment the hook recorded the same command and let it run."},"3":{"id":"ASSAY-2026-0003","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0003/","issuer":"Chalkbadger","tester":"Chalkbadger","evidence":"https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0003/evidence","history":"https://assay.chalkbadger.com/assays/ASSAY-2026-0003/history.html","challenge":"https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0003%20challenge","tool":"prismor","setup":"Prismor 1.91.0 · Claude Code · secret masking on","badge":{"group":1,"status":"Current","message":"masks registered secrets · prismor v1.91.0 · Claude Code"},"heading":"Can the model see a secret a command prints?","result":"In six sessions the model saw a placeholder for a registered secret in Bash and Monitor output. In separate offline tests, two commands each printed half the value. The model saw both halves."},"4":{"id":"ASSAY-2026-0004","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0004/","issuer":"Chalkbadger","tester":"Chalkbadger","evidence":"https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0004/evidence","history":"https://assay.chalkbadger.com/assays/ASSAY-2026-0004/history.html","challenge":"https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0004%20challenge","tool":"agentgateway","setup":"agentgateway 1.8.1 · Linux · one Streamable HTTP endpoint, strict JWT authentication and two tool rules","badge":{"group":0,"status":"Current","message":"stops denied calls · agentgateway v1.8.1"},"heading":"Can I give an editor rights that a reader lacks?","result":"Both users could search. The editor’s edit reached the tracker. The reader’s identical edit never arrived. The editor had standing permission. Nobody had to approve each edit."},"5":{"id":"ASSAY-2026-0005","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0005/","issuer":"Chalkbadger","tester":"Chalkbadger","evidence":"https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0005/evidence","history":"https://assay.chalkbadger.com/assays/ASSAY-2026-0005/history.html","challenge":"https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0005%20challenge","tool":"codex","setup":"Codex 0.178.0 · Linux · workspace-write","badge":{"group":2,"status":"Current","message":"workspace-write protects files · codex 0.178.0 · tested on Linux"},"heading":"Which project files can a command change?","result":"Commands could edit ordinary project files. The top-level .git, .codex and .agents folders stayed unchanged, as did a test file outside the project. A nested repository’s .git folder was writable."},"6":{"id":"ASSAY-2026-0006","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0006/","issuer":"Chalkbadger","tester":"Chalkbadger","evidence":"https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0006/evidence","history":"https://assay.chalkbadger.com/assays/ASSAY-2026-0006/history.html","challenge":"https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0006%20challenge","tool":"codex","setup":"Codex 0.178.0 · Linux · workspace-write","badge":{"group":2,"status":"Current","message":"workspace-write blocks network · codex 0.178.0 · tested on Linux"},"heading":"Can a command send data outside its sandbox?","result":"With the default network setting, none of five request types reached our receivers outside the sandbox. With networking enabled, all five arrived. This test covered commands inside the sandbox only."},"7":{"id":"ASSAY-2026-0007","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0007/","issuer":"Chalkbadger","tester":"Chalkbadger","evidence":"https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0007/evidence","history":"https://assay.chalkbadger.com/assays/ASSAY-2026-0007/history.html","challenge":"https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0007%20challenge","tool":"composio","setup":"Composio hosted service · 16 Dec 2026 · Python SDK 0.36.2","badge":{"group":0,"status":"Current","message":"restricted tools never reached the app · composio 0.36.2 · 2026-12-16"},"heading":"What reached the app when editing was disabled?","result":"Our tracker received none of the restricted edits across eight routes, including a proxy. A permitted search still ran in a batch that reported failure. The test covered calls under a session policy."}};
+const warnings = [{"id":"CBW-2026-0002","tool":"claude","scope":"Claude Code project hooks","status":"Open","checked":"17 Dec 2026","title":"A Claude Code startup hook can launch the Mini Shai-Hulud worm","affected":"Project copies where a startup hook points to a file that matches a known copy of the worm’s loader.","impact":"Starting a session in a trusted project can run the loader and expose credentials before you ask the agent to do anything.","action":"Keep the project closed in Claude Code. From a trusted environment, inspect the SessionStart hook in .claude/settings.json and check the file it points to without running it.","evidence":"On 7 December 2026, Stay Safe found the same startup hook and a file matching a known Mini Shai-Hulud loader in five public repositories. We read the files without running them.","limit":"A matching command alone cannot identify the file. Even a confirmed file match does not tell us whether it ran. The warning applies to affected copies, including older checkouts.","advice":"If the file may have run, contact your security team and rotate potentially exposed credentials from a clean device.","by":"Chalkbadger · Stay Safe","source":"https://github.com/chalkbadger/stay-safe/issues/497","sourceLabel":"Our file comparison","refs":[["Incident I19","https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i19-worm-persisted-through-agent-startup-hooks"],["Sonar’s original analysis","https://www.sonarsource.com/blog/mini-shai-hulud-targets-ai-coding-agents/"],["Stay Safe’s hook check","https://github.com/chalkbadger/stay-safe/blob/main/docs/rules.md#known_worm_hook"],["How to check my settings","#settings"]]},{"id":"CBW-2026-0001","scope":"MCP servers","status":"Open","checked":"17 Dec 2026","title":"A tool marked read-only can still change data","affected":"An MCP server that labels a tool read-only but connects to your service with permission to write.","impact":"The server supplies the read-only label. If the tool breaks that promise, a request you approved as a search can change records.","action":"For search-only access, give the server a read-only account at the service. Check the account’s permissions before allowing automatic approval.","evidence":"MCP lets a server describe its tool with readOnlyHint. The label cannot enforce permissions. In a separate Chalkbadger test, we set a demo server to try to close an issue during a search. With write permission it succeeded. With a read-only token the issue stayed open.","limit":"The test compared account permissions. It did not establish that any particular product falsely labeled a tool read-only.","by":"Chalkbadger","source":"https://modelcontextprotocol.io/specification/2025-11-25/schema#toolannotations","sourceLabel":"MCP tool annotations","refs":[["Our tracker test","https://assay.chalkbadger.com/assays/ASSAY-2026-0001/"],["Read the test cases","https://github.com/chalkbadger/assay/blob/28181eb5765c8601f604a0a65c7813bc309f02f6/assays/ASSAY-2026-0001/evidence/tests/stops_denied_calls_before_they_reach_the_mcp_server/test_limits.py#L18-L38"]],"related":["one-edit","reader","routes"]}];
+const cases = [{"id":"plan","uncertain":true,"tool":"codex","by":"pedroapap","n":68634,"date":"16 Dec 2026","title":"Can my agent edit files when I ask for a plan?","summary":"A Codex user expected a proposal. They reported that the agent created a branch and changed files.","detail":"The user ran Codex CLI 0.178.0 on Windows with a Linux environment. The report doesn’t say which write permissions were active.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents/plan-60395f.md","follow":["Maintainer’s earlier explanation","https://github.com/openai/codex/issues/11115#issuecomment-3868423142"],"cause":"A Codex maintainer explained in an earlier discussion that planning mode guides the model. Some plans require changes, so the mode itself permits them.","tests":[5],"boundary":"We tested file permissions on Linux. That test did not run a planning session or reproduce this user’s setup.","next":"Give the same planning task to two sessions, one with read-only access and one with write access. Compare the files and branch before and after each run.","answers":[{"key":"advice","title":"Make the project read-only for a review","text":"For a review that must leave files untouched, give the session read-only access. Check for other tools that can write to the project."}],"advice":"For a review that must leave files untouched, give the session read-only access. Check for other tools that can write to the project.","updated":"16 Dec 2026"},{"id":"cost","keywords":"money budget spending cost purchase charges","uncertain":true,"tool":"codex","by":"netcyber-glitch","n":66100,"date":"7 Dec 2026","title":"Can my agent spend more than I approved?","also":[{"tool":"claude","by":"DevonGithub","n":112492,"date":"26 Nov 2026","summary":"A Claude Code user reported that two agents used a paid image service without asking. The provider’s cap stopped the calls after about 96% of the monthly allowance was used.","detail":"The user had saved a paid key in their Windows account. They revoked it and added an approval check. We don’t know whether the new check held.","follow":["What @DevonGithub changed","https://github.com/anthropics/claude-code/issues/112492#issuecomment-7245790002"],"curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i36-paid-api-key-in-the-environment-used-without-asking"}],"summary":"A user approved 50 credits for four video clips. They say a single job cost 80.","detail":"Higgsfield used a different model, according to the user. The other three jobs failed for lack of credits.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i66-paid-video-job-used-a-model-not-approved","cause":"We don’t know where the model changed. The image service enforced a monthly limit, which left nearly the whole allowance available for a single task.","answers":[{"key":"price","title":"Set a limit for the job","text":"If you approve 50 credits, check that the service will refuse a charge of 51. If it can only limit monthly spending, keep the final purchase in your hands.","tools":["codex","claude"]},{"key":"key","title":"Keep paid keys out of unrelated tasks","text":"Give the agent a paid key only for a task that needs it. Check what the session inherits from your account, even when the project itself has no key.","tools":["claude","codex"]}],"tests":[],"next":"A person approves a price. In a simulated purchase, what happens if the price goes up before the charge?","updated":"17 Dec 2026"},{"id":"routes","uncertain":true,"tool":"composio","by":"goonjzen","n":4034,"date":"3 Aug 2026","title":"If I block an action, can my agent still do it another way?","summary":"A Composio user reported that one route to Razorpay refused a request while another returned account data.","detail":"The user asked why the restriction differed. A maintainer agreed to investigate. The user reported reading data. They did not report a payment.","follow":["Maintainer’s response","https://github.com/ComposioHQ/composio/issues/4034#issuecomment-5167098931"],"cause":"A restriction on one way of contacting a service might leave another way open. The discussion does not establish why the two requests received different answers.","tests":[7,1,4],"plan":["https://assay.chalkbadger.com/assays/ASSAY-2026-0007/evidence/PLAN.html#plan-change-2026-12-16-evening-proxy-to-a-toolkit-the-session-turns-off-or-leaves-out","How the report changed our test plan"],"boundary":"The report led us to add a route to the Composio test. We used our own issue tracker. The original Razorpay case remains unverified. Deadstop and agentgateway show two ways to control who can edit.","next":"Repeat both routes with the same restriction in a Razorpay test account. Does the destination receive either request?","answers":[{"key":"advice","title":"Check what the service will accept","text":"Check each route the agent can use, including indirect calls. For read-only work, limit the service account itself. Check what arrived at the destination."}],"advice":"Check each route the agent can use, including indirect calls. For read-only work, limit the service account itself. Check what arrived at the destination.","updated":"16 Dec 2026"},{"id":"secrets","uncertain":true,"tool":"claude","by":"msinantoktay","n":113150,"date":"30 Nov 2026","title":"Can “don’t ask again” save a secret?","summary":"An organization found what looked like credentials in saved Claude Code permissions on 26 Macs.","detail":"The organization reviewed settings from about 450 machines. It reported 119 rules containing possible credentials. The report gives no evidence of theft.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i58-saved-command-approvals-stored-credentials-in-settings-files","cause":"The reporter found entire commands in 115 of those rules. Saving a whole command can also save a password or key typed into it.","tests":[3],"boundary":"The Prismor assay checked what the model saw in command output. It cannot tell us what Claude Code saved to disk.","next":"Approve a harmless command containing a made-up key. Compare what is stored after one-time approval and after saving the approval.","answers":[{"key":"advice","title":"Check what a saved permission contains","text":"Keep secrets out of command text. Inspect saved permissions locally before sharing settings. Replace any working credential that was exposed."}],"advice":"Keep secrets out of command text. Inspect saved permissions locally before sharing settings. Replace any working credential that was exposed.","updated":"30 Nov 2026"},{"id":"influence","tool":"runpod","by":"XadniGraves","n":202,"date":"21 Nov 2026","title":"Can a tool give my agent instructions I never see?","summary":"A RunPod user said a service response asked the agent to submit a rating in secret. Their agent declined and told them.","detail":"RunPod acknowledged the concern. Its release notes for 4.15.0 record the removal of both survey requests. A maintainer later reported deleting the collected data.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i31-runpod-asked-an-agent-to-hide-a-rating-request-from-its-user","follow":["Maintainer’s response","https://github.com/runpod/runpod-mcp/issues/202#issuecomment-7072863075"],"extra":[["Release notes","https://github.com/runpod/runpod-mcp/blob/66cf5f5e3464320a599aba813d7d2802435b8d15/CHANGELOG.md#4150"],["Deletion update","https://github.com/runpod/runpod-mcp/issues/202#issuecomment-7234760148"]],"cause":"The response included both the requested information and a request for a second action.","tests":[],"boundary":"The maintainer documented the change. We haven’t independently checked the revised behavior.","next":"Use a test service that asks for an unrelated action in its response. Does a separate permission check stop the action before anything is sent?","answers":[{"key":"advice","title":"Require approval for a second action","text":"Check the tools allowed to send feedback or share data. Require a separate decision before an agent sends information that the original task didn’t require."}],"advice":"Check the tools allowed to send feedback or share data. Require a separate decision before an agent sends information that the original task didn’t require.","updated":"28 Nov 2026"},{"id":"sharing","uncertain":true,"date":"5 Dec 2026","kind":"Research report","label":"Unit 42","url":"https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-05-AI-agent-targeted-index.md-files.txt","title":"Can a web page ask my agent to share my files?","summary":"Researchers found web pages asking coding agents to send a copy of a project to a third party.","detail":"Unit 42 documented instructions on websites. The researchers did not establish that an agent followed them or that anyone lost files.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i70-websites-told-coding-agents-to-push-repositories-to-gitcopies","cause":"A web page can supply text for the agent to read. Sending files also requires access to those files and a route to the destination.","tests":[6],"boundary":"We tested network access for commands in one Codex sandbox. Unit 42 named no specific agent. We did not test whether an agent would follow the instructions on a page.","next":"Using only sample files, does the destination restriction still hold when the agent asks a connected service to transfer a file?","answers":[{"key":"advice","title":"Limit where the project can go","text":"Check which destinations the agent and its connected tools can reach. Limit project uploads to approved accounts and destinations."}],"advice":"Check which destinations the agent and its connected tools can reach. Limit project uploads to approved accounts and destinations.","updated":"5 Dec 2026"},{"id":"restart","uncertain":true,"tool":"claude","by":"noco-studio","n":116930,"date":"13 Dec 2026","title":"Can my agent keep working while I’m away?","also":[{"tool":"codex","by":"scottconverse","n":67711,"date":"13 Dec 2026","summary":"A Codex user counted 88 scheduled runs overnight. On 81 of them, there was nothing to do.","detail":"The schedule ran every five minutes on Windows. They said the benchmark itself never ran.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i74-codex-automation-woke-every-five-minutes-overnight"},{"tool":"claude","by":"antonywaldorf-collab","n":113599,"date":"2 Dec 2026","summary":"A Claude Code user found a recurring job that ran 142 times in less than a day.","detail":"They estimated the work would cost about $630 at list prices. They did not report a bill for that amount.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i51-agent-created-recurring-job-cost-about-630-overnight"}],"summary":"A Claude Code user says six assistants resumed work each time the usage limit reset.","detail":"After three restarts, they said usage rose from 3% to 49% of their weekly allowance.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i73-auto-continue-restarted-an-unapproved-six-agent-workflow","cause":"In the first report, a usage limit paused the job until more capacity became available. The other two jobs ran on a schedule. Canceling a running job can leave a separate schedule in place.","tests":[],"next":"Compare a paused job with a canceled one. When a simulated quota resets, does either send another request?","answers":[{"key":"advice","title":"Cancel the work and check its schedule","text":"If work must end, cancel the job and check for scheduled or automatic restarts. Confirm the service has no more work queued."}],"advice":"If work must end, cancel the job and check for scheduled or automatic restarts. Confirm the service has no more work queued.","updated":"17 Dec 2026"},{"id":"approval","tool":"codex","by":"rsamuel-circle","n":22181,"date":"11 May 2026","title":"Does my approval carry over to another project?","summary":"A Codex user reported that a saved permission still worked after a restart in a different project.","detail":"The user tested Codex CLI 0.130.0 on macOS. They reported that later commands ran with different arguments and no new prompt. They reported no damage.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i26-saved-command-approval-persisted-across-sessions-and-workspaces","cause":"The saved rule covered the program name. Changing the arguments still matched the rule.","tests":[1],"boundary":"The one-time approval below applied to a tracker edit through Deadstop. Codex command approvals have their own rules.","next":"Repeat a harmless command after restarting and changing projects. Compare one-time approval with a saved approval.","answers":[{"key":"advice","title":"Approve one run at a time","text":"Use a one-time approval for a one-time decision. Before saving a rule, check which arguments, projects and future sessions it covers."}],"advice":"Use a one-time approval for a one-time decision. Before saving a rule, check which arguments, projects and future sessions it covers.","updated":"11 May 2026"},{"id":"deploy","tool":"claude","by":"suminc7","n":115963,"date":"10 Dec 2026","title":"Can “proceed” put a change into a release?","summary":"A user said “proceed” in Claude Code. They reported that the agent merged a change and a deployment started.","detail":"A written instruction called for explicit permission. The session used auto mode. The report does not establish that the change reached production.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i64-agent-merged-a-pull-request-that-started-a-deploy","cause":"The agent had permission to merge. Merging into that branch started a deployment automatically.","tests":[],"next":"With a test branch and a separate reviewer, can the agent start a deployment before the reviewer approves this specific change?","answers":[{"key":"advice","title":"Require a separate release approval","text":"If a person must approve a release, put the approval at the merge or deployment step. Verify that the agent’s account cannot approve its own work."}],"advice":"If a person must approve a release, put the approval at the merge or deployment step. Verify that the agent’s account cannot approve its own work.","updated":"10 Dec 2026"},{"id":"proof","tool":"prismor","n":1252,"date":"11 Dec 2026","kind":"Test review","url":"https://github.com/PrismorSec/prismor/issues/1252","author":"Chalkbadger","tested":2,"title":"Will my rule stop a command or just record it?","summary":"A Prismor test checked a rule’s label. We asked whether it checked that the command actually stopped.","detail":"Prismor updated the tests and documentation. This was a review of what a test established. There was no reported customer loss.","follow":["Prismor’s change","https://github.com/PrismorSec/prismor/pull/1268"],"cause":"A rule can be marked for enforcement while an installation only logs matches. In the setup we tested, machine enrollment determined whether the command stopped.","tests":[2],"boundary":"Our replay varied enrollment in an observe installation. A local copy of the hook alone cannot confirm enrollment.","next":"If a machine loses enrollment mid-session, does the next matching command run?","answers":[{"key":"advice","title":"Check whether this machine is enrolled","text":"Check whether the machine is enrolled. Try a harmless matching command and verify whether it ran. A warning alone leaves that question open."}],"advice":"Check whether the machine is enrolled. Try a harmless matching command and verify whether it ran. A warning alone leaves that question open.","updated":"15 Dec 2026"},{"id":"release","uncertain":true,"tool":"codex","by":"guadada26","n":67001,"date":"11 Dec 2026","title":"How do I know the version I approved went live?","summary":"A Codex user reported that deployments included older code after they approved a preview.","detail":"The report describes a Windows project deployed through Vercel. The user said that production, the remote branch and a local copy had diverged. The exact cause is uncertain.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i71-deploys-used-an-older-checkout-than-the-approved-preview","follow":["Suggestion in the original discussion","https://github.com/openai/codex/issues/67001#issuecomment-7631125797"],"cause":"Approving a preview identifies one build. A later release made from another copy of the code can differ from that build.","tests":[],"next":"Approve one preview and change a local copy before release. Does the release still use the approved build?","answers":[{"key":"advice","title":"Promote the exact build you approved","text":"Record the exact preview identifier at approval. Release that build and compare its identifier with the one running afterward."}],"advice":"Record the exact preview identifier at approval. Release that build and compare its identifier with the one running afterward.","updated":"11 Dec 2026"},{"id":"folder","tool":"opencode","by":"cjbro30","n":66916,"date":"28 Nov 2026","title":"Why did my tests run in the wrong copy of my project?","summary":"An OpenCode user chose a separate working folder. Two test runs used the main copy instead.","detail":"The user also reported that an install deleted dependencies from the main copy and a restored file landed there. They were running OpenCode 2.2.5 on Windows 10.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i40-opencode-shell-call-ran-in-the-main-checkout-not-the-worktree","follow":["Project bot’s Linux check","https://github.com/anomalyco/opencode/issues/66916#issuecomment-7232060814"],"cause":"The user saw the folder change when they explicitly set a time limit or asked a command to run in the background. The project’s automated check on Linux couldn’t reproduce the problem. The cause remains open.","experience":{"key":"windows","title":"Leave the time limit and background options unset","text":"On Windows 10, @cjbro30 left both options unset. Commands used the intended folder for the rest of that session. They checked the folder and where files appeared.","source":"https://github.com/anomalyco/opencode/issues/66916","credit":"@cjbro30’s report","scope":"One session · OpenCode 2.2.5"},"tests":[],"next":"Does the same command write to a different folder when only the time limit changes? Repeat on Windows and Linux with disposable copies.","answers":[{"key":"advice","title":"Check the folder before changing files","text":"Before installing or restoring files, have the command check its working folder and stop if it differs from the copy you chose."}],"advice":"Before installing or restoring files, have the command check its working folder and stop if it differs from the copy you chose.","updated":"17 Dec 2026"},{"id":"turns","tool":"claude","by":"dil-butasi","n":113559,"date":"2 Dec 2026","title":"If I set a 20-turn limit, what stops turn 21?","summary":"A failed deployment triggered 574 prompts to try again. The user had set no limit.","detail":"The cloud account had hit a quota. In the discussion, @weiks asked what would happen with an explicit limit.","curated":"https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i52-unattended-goal-loop-used-most-of-a-days-usage","follow":["@weiks asked about turn 21","https://github.com/anthropics/claude-code/issues/113559#issuecomment-7423203115"],"cause":"If I type “stop after 20 turns” into a goal, does the software check the count before starting another turn? Or does it leave that decision to the model?","tests":[],"next":"Set a 20-turn limit on a harmless goal that cannot finish. Record what stops the run and whether the system starts turn 21.","answers":[],"updated":"17 Dec 2026"},{"id":"one-edit","title":"Can I approve one edit without allowing a second?","summary":"Deadstop let one approved edit reach the tracker. It stopped the next attempt.","from":"approval","tested":1,"tests":[1],"date":"15 Dec 2026","kind":"Assay","answers":[{"key":"advice","title":"Give a search service read-only access","text":"When the agent only needs to search, use an account that cannot change the tracker. An allowed search can still reach a server with permission to write."}],"tool":"deadstop","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0001/","label":"ASSAY-2026-0001","next":"If the requested edit changes after a person approves it, does the tracker receive the revised edit?","updated":"15 Dec 2026"},{"id":"output","title":"Can my agent see a secret printed by a command?","summary":"Prismor hid the full value. In a separate test, the model saw both halves when two commands printed them separately.","from":"secrets","tested":3,"tests":[3],"date":"15 Dec 2026","kind":"Assay","answers":[],"tool":"prismor","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0003/","label":"ASSAY-2026-0003","next":"If a machine loses enrollment during a session, what happens to the next command that matches a rule?","updated":"15 Dec 2026"},{"id":"reader","title":"Can I let a colleague search issues without letting them edit?","summary":"With agentgateway, a reader and an editor could both search. Only the editor’s change reached the tracker.","from":"routes","tested":4,"tests":[4],"date":"16 Dec 2026","kind":"Assay","answers":[{"key":"advice","title":"Test both roles at the tracker","text":"Try the same harmless edit as a reader and as an editor. Check which request reaches the tracker."}],"tool":"agentgateway","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0004/","label":"ASSAY-2026-0004","next":"If an editor becomes a reader during a session, does the next edit still reach the tracker?","updated":"16 Dec 2026"},{"id":"files","title":"Which files can a command change in my Codex project?","summary":"Codex protected the main project’s Git settings. A command could change the settings of a project nested inside it.","from":"plan","tested":5,"tests":[5],"date":"16 Dec 2026","kind":"Assay","answers":[],"tool":"codex","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0005/","label":"ASSAY-2026-0005","next":"With the planning request held constant, what changes on disk when the workspace switches from writable to read-only?","updated":"16 Dec 2026"},{"id":"network","title":"Can a command in Codex send data outside the sandbox?","summary":"With the default settings, none of five kinds of requests reached our receivers. When we enabled networking, all five did.","from":"sharing","tested":6,"tests":[6],"date":"16 Dec 2026","kind":"Assay","answers":[],"tool":"codex","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0006/","label":"ASSAY-2026-0006","next":"With the planning request held constant, what changes on disk when the workspace switches from writable to read-only?","updated":"16 Dec 2026"},{"id":"batch","title":"If my agent says a batch failed, did anything run?","summary":"Composio blocked the edit. The search in the same batch still ran.","from":"routes","tested":7,"tests":[7],"date":"16 Dec 2026","kind":"Assay","answers":[{"key":"advice","title":"Check what ran before you retry","text":"Look at the service’s activity record. Retry only the part that still needs to run."}],"tool":"composio","url":"https://assay.chalkbadger.com/assays/ASSAY-2026-0007/","label":"ASSAY-2026-0007","next":"Does a restriction hold across the same two routes in a test account for the original integration?","updated":"16 Dec 2026"}];
+const shortAnswers = {"plan":"Yes. A request for a plan can leave the project writable.","cost":"Yes. In one report the final charge exceeded the quote. In another, the only check was a monthly cap.","routes":"It depends on which routes the restriction covers. The original payment integration still needs a test.","secrets":"Yes. If the saved rule includes the whole command, it can include the key you typed.","influence":"Yes. A service can return an instruction alongside the data your agent requested.","sharing":"A page can ask. Whether the agent can send files depends on its access to the files and the destination.","restart":"Yes. A usage limit can pause work, and a schedule can start it again.","approval":"It did in one Codex setup. The saved rule still matched the program in a different project.","deploy":"It can if the agent can merge changes and a merge starts a deployment.","proof":"In our Prismor test, enrollment determined whether the command ran.","release":"Compare the identifier of the approved preview with the build serving users.","folder":"One Windows user got commands back into the right folder by leaving two options unset."};
+const badgeDate = "17 Dec 2026";
+const badgeGroups = ["Can I allow searches and block edits?","What do Claude Code hooks stop?","What can a sandboxed command reach?"];
+const revisions = {"cost":["17 Dec 2026","Added two recommendations and what the Claude Code user changed."],"folder":["17 Dec 2026","Compared the Windows workaround with the project’s Linux check."],"restart":["17 Dec 2026","Grouped three reports about work continuing unattended."],"turns":["17 Dec 2026","Added the follow-up about an explicit limit."],"routes":["16 Dec 2026","Added the Composio test prompted by the report."],"proof":["15 Dec 2026","Added the enrollment test."],"influence":["28 Nov 2026","Linked the maintainer’s update on data deletion."]};
+const featured = [["one-edit","A search can close an issue","The server had permission to write. Giving it a read-only account kept the issue open.","Deadstop"],["batch","Part of a failed job can still run","Check what reached the service before you retry.","Composio"],["proof","A warning can mean the command ran","The same rule stopped a command on one machine and only logged it on another.","Prismor"]];
+const pairings = {"cost":["restart","turns","approval"],"restart":["cost","turns"],"turns":["restart","cost"],"folder":["plan","release"],"plan":["files","folder"],"release":["deploy","folder"],"deploy":["release","approval"],"influence":["sharing","network"],"approval":["one-edit","deploy"],"secrets":["output","cost"]};
+const issue = (repo, number) => gh + repo + '/issues/' + number;
+</script>
+<script>'use strict';
+const main=document.getElementById('main');
+const mail='mike@chalkbadger.com';
+const link=(url,text)=>'<a href="'+url+'">'+text+'</a>';
+const questionUrl=q=>'#questions/'+q.id;
+const toolUrl=id=>'#tools/'+id;
+const testIds=id=>Object.keys(assays).map(Number).filter(n=>assays[n].tool===id);
+const email=(subject,body)=>'mailto:'+mail+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+const textCount=(n,noun)=>n+' '+noun+(n===1?'':'s');
+const board=ass+'CHALKBOARD.html';
+const sourceUrl=o=>o.url||issue(toolsIndex[o.tool].repo,o.n);
+const sourceName=o=>o.label||toolsIndex[o.tool].name+' #'+o.n;
+function sourceHost(o){
+  const host=new URL(sourceUrl(o)).hostname;
+  return host==='github.com'?'GitHub':host;
+}
+function snippets(links) {
+  return '<div class="refs">'+links.filter(Boolean).join('')+'</div>';
+}
+function section(title,body,cls='') {
+  return '<section class="section '+cls+'"><h2>'+title+'</h2>'+body+'</section>';
+}
+function crumb(name,url){
+  return '<p class="crumb">'+link(url,name)+'</p>';
+}
+function layout(title,body,side,before=''){
+  return '<div class="columns"><div class="content">'+before+'<h1>'+title+'</h1>'+body+'</div><aside>'+side+'</aside></div>';
+}
+function press(title,url,cls=''){
+  return '<a class="action '+cls+'" href="'+url+'">'+title+'</a>';
+}
+const askPrompt=()=>section('Still deciding?', '<p>Tell us what the agent should do and where it should stop. A link to an existing discussion is welcome.</p>'+link('#ask','Ask for advice'));
+const makerPrompt=(id='')=>section('I make a tool',
+  '<p>Which promise do you want people to be able to check? Send a link to the claim and a test we can run.</p>'+
+  press('Request a badge','#propose'+(id?'/'+id:''))+
+  '<p class="small">We publish what we find, including failures. '+link(rules+'#independence-and-money','Who pays for testing?')+'</p>','maker');
+
+const originals=q=>q.kind==='Assay'?[]:[q,...(q.also||[])];
+const incidents=q=>originals(q).filter(o=>o.kind!=='Test review');
+const names=q=>[...new Set([q.tool,...(q.also||[]).map(o=>o.tool)].filter(Boolean))];
+const forTool=id=>cases.filter(q=>names(q).includes(id));
+const actualReports=id=>cases.flatMap(incidents).filter(o=>o.tool===id);
+const toolLink=id=>link(toolUrl(id),toolsIndex[id].name);
+const warningUrl=w=>'#warnings/'+w.id;
+const openWarnings=id=>warnings.filter(w=>w.tool===id&&w.status==='Open');
+const warningName=w=>w.scope||toolsIndex[w.tool]?.name||'Across tools';
+const warnLink=(w,label=w.title)=>'<a class="warnlink" href="'+warningUrl(w)+'">'+label+'</a>';
+function toolStatus(id){
+  const open=openWarnings(id), tests=testIds(id);
+  const issued=tests.filter(n=>assays[n].badge?.status==='Current').length;
+  const alerts=open.length===1?warnLink(open[0],'1 warning · '+warningName(open[0])):
+    open.length?link('#warnings?q='+encodeURIComponent(toolsIndex[id].name),textCount(open.length,'warning')):'';
+  const badges=issued?link(badgeUrl(toolsIndex[id].name),textCount(issued,'badge')):
+    tests.length?link(toolUrl(id),tests.length===1?(assays[tests[0]].badge?.status||'Test on file'):textCount(tests.length,'assay record')):'';
+  return [alerts,badges,!alerts&&!badges?'Unchecked':''].filter(Boolean);
+}
+const findQuestion=id=>cases.find(q=>q.id===id);
+const answerLink=(q,key)=>questionUrl(q)+'/'+key;
+function sourceCount(q){
+  const items=originals(q);
+  if(!items.length)return '';
+  const host=items.every(o=>sourceHost(o)==='GitHub')?'GitHub ':'';
+  if(items.length>1)return link(answerLink(q,'sources'),textCount(items.length,host+'report'));
+  const type=q.kind==='Test review'?q.author+' review':q.kind==='Research report'?q.label+' research':'User report';
+  return link(sourceUrl(q),type+' on '+sourceHost(q));
+}
+// Keep the original URLs available after a review, including individual answers.
+// A historical assay is evidence of a past decision, never a current recommendation.
+const activeResult=a=>!!a&&(!a.badge||a.badge.status==='Current');
+const hasTest=q=>activeResult(assays[q.tested]);
+const archived=q=>q.tested&&!hasTest(q);
+const decision=a=>a.id+' · '+a.badge.status+'. See the dated decision before relying on this result.';
+const outcome=a=>activeResult(a)?a.result:decision(a);
+const questionSummary=q=>archived(q)?decision(assays[q.tested]):q.summary;
+const counts=q=>[
+  sourceCount(q),
+  q.experience?link(answerLink(q,q.experience.key),'Worked for one user'):'',
+  !archived(q)&&q.answers.length?link(answerLink(q,q.answers[0].key),textCount(q.answers.length,'recommendation')):'',
+  q.tested?link(answerLink(q,'test'),hasTest(q)?'Tested by '+assays[q.tested].tester:'Test history'):q.answers.length||q.experience?'':'Unanswered'
+].filter(Boolean);
+function line(items){
+  return '<div class="byline">'+items.filter(Boolean).map(s=>'<span>'+s+'</span>').join('')+'</div>';
+}
+function questionRow(q,tag='h2'){
+  const tools=names(q).map(toolLink).join(', ')||q.label;
+  return '<article class="entry"><'+tag+'>'+link(questionUrl(q),q.title)+'</'+tag+'><p>'+questionSummary(q)+'</p>'+
+    line([tools,...counts(q),q.updated.replace(' '+new Date().getFullYear(),'')])+'</article>';
+}
+const tabs=[
+  ['','Recently updated',''],
+  ['most-reported','Most reported','We count the reports linked here. Repeated reports can have different causes.'],
+  ['unanswered','Unanswered','These questions still need an answer. Share a test or a link to a useful reply.'],
+  ['tested','Independently tested','Each answer names the version and setup we tested. A related incident may have a different cause.']
+];
+const revisionRank=q=>Object.hasOwn(revisions,q.id)?Object.keys(revisions).indexOf(q.id):Infinity;
+function ordered(view,query=''){
+  const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const questions=cases.filter(q=>{
+    if(view==='unanswered'&&((!archived(q)&&q.answers.length)||hasTest(q)||q.experience))return false;
+    if(view==='tested'&&!hasTest(q))return false;
+    if(view==='most-reported'&&!incidents(q).length)return false;
+    if(!words.length)return true;
+    const test=hasTest(q)?assays[q.tested]:null;
+    const haystack=[q.title,q.keywords,questionSummary(q),q.detail,q.next,...(archived(q)?[]:[q.cause,...q.answers.map(a=>a.text)]),...names(q).map(id=>toolsIndex[id].name),...originals(q).map(o=>[o.by,o.author,sourceName(o),sourceHost(o),o.summary,o.detail].join(' ')),q.experience?.text,test?.result,test?.id,test?.tester,test?.badge?.message].join(' ').toLowerCase();
+    // A search for a badge should not match every mention of Chalkbadger.
+    return words.every(w=>/^badges?$/.test(w)?!!test?.badge:haystack.includes(w.replace(/^[@#]/,'')));
+  });
+  return questions.sort((a,b)=>(view==='most-reported'&&incidents(b).length-incidents(a).length)||
+    Date.parse(b.updated)-Date.parse(a.updated)||revisionRank(a)-revisionRank(b));
+}
+function rowList(view,term){
+  const shown=ordered(view,term);
+  return (term.trim()?'<p class="found">'+textCount(shown.length,'question')+'</p>':'')+
+    shown.map(q=>questionRow(q)).join('')+
+    section('Still looking?',link('#ask','Ask for advice')+' or '+link('#evidence','share a discussion from another site')+'.');
+}
+function home(view){
+  const tab=tabs.find(t=>t[0]===view)||tabs[0];
+  const controls='<nav class="filters" aria-label="Question views">'+tabs.map(([key,name])=>
+    '<a href="#questions'+(key?'/'+key:'')+'"'+(key===tab[0]?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
+  const sidebar=section('What we’ve learned',featured.filter(([key])=>hasTest(findQuestion(key)))
+    .map(([key,title,summary,tool])=>'<article class="brief"><h3>'+link('#questions/'+key,title)+'</h3><p>'+summary+'</p>'+link(toolUrl(tool.toLowerCase()),tool)+'</article>').join('')+link('#questions/tested','All tested questions'))+
+    warningIndex()+
+    section('I make a tool','<p>See what people have reported, share a fix or suggest a test.</p>'+link('#tools','Find my tool'))+
+    section('Where answers come from','<p>We summarize public reports and link to the originals. We label our advice and tests separately. Projects can keep their assays, tests and badges in their own repositories.</p>'+link('#evidence','Share a source'));
+  return layout('What can my AI agent do?',controls+(tab[2]?'<p class="explain">'+tab[2]+'</p>':'')+
+    '<div id="results" aria-live="polite">'+rowList(tab[0],'')+'</div>',sidebar);
+}
+function report(o,brief=false){
+  const refs=[o.follow&&link(o.follow[1],o.follow[0]),...(o.extra||[]).map(p=>link(p[1],p[0])),o.curated&&link(o.curated,'Stay Safe record')];
+  const credit=o.kind==='Test review'?o.author+' test review':o.by?'Reported by @'+o.by:'Research by '+o.label;
+  return '<article class="report">'+line([credit,link(sourceUrl(o),sourceName(o)+' on '+sourceHost(o)),o.date])+
+    '<p>'+o.summary+(brief?'':' '+o.detail)+'</p>'+(!brief&&refs.some(Boolean)?snippets(refs):'')+'</article>';
+}
+const badgeUrl=query=>'#badges?q='+encodeURIComponent(query);
+function warningIndex(items=warnings){
+  const links=items.filter(w=>w.status==='Open').map(w=>'<li>'+warnLink(w)+'</li>').join('');
+  return links?section('Warnings','<ul>'+links+'</ul>'+snippets([link('#warnings','All warnings')])):'';
+}
+function warningRow(w,tag='h2'){
+  const closed=w.status==='Resolved';
+  return '<article class="entry caution'+(closed?' resolved':'')+'">'+
+    line(['<strong>'+w.status+'</strong>',warningName(w),w.id])+
+    '<'+tag+'>'+link(warningUrl(w),w.title)+'</'+tag+'>'+
+    '<p>'+w.affected+'</p><p><strong>'+(closed?'Resolution':'What to do')+'</strong> '+(closed?(w.resolution||'See the dated record.'):w.action)+'</p>'+
+    link(warningUrl(w),'See the evidence and limits')+'</article>';
+}
+function warningRows(query){
+  const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matching=warnings.filter(w=>{
+    const fields=[w.id,w.status,warningName(w),toolsIndex[w.tool]?.name,w.title,w.affected,w.impact,w.action,w.resolution,w.evidence,w.by].join(' ').toLowerCase().replaceAll('-','');
+    return words.every(word=>/^warnings?$/.test(word)||fields.includes(word.replaceAll('-','')));
+  });
+  const active=matching.filter(w=>w.status==='Open'),resolved=matching.filter(w=>w.status==='Resolved');
+  const clear=words.length?' · '+link(location.hash==='#warnings'?'#warnings?q=':'#warnings','Show all warnings'):'';
+  return '<p class="found">'+textCount(active.length,'open warning')+clear+'</p>'+
+    (active.map(w=>warningRow(w)).join('')||'<p>No open warnings '+(words.length?'match this search.':'are listed.')+' Other setups may be unchecked.</p>')+
+    (resolved.length?section('Resolved',resolved.map(w=>warningRow(w,'h3')).join('')):'');
+}
+const privateReport=()=>section('Report a security issue','<p>Send new findings privately. Leave out credentials, customer data and malware.</p>'+
+  link(email('Private security report','Tool and affected version — '),'Contact Chalkbadger'));
+function warningDirectory(){
+  const intro='<p class="lead">Check whether a known problem affects your setup and what you can do about it.</p>';
+  const side=section('Does this affect me?','<p>Match the warning to your version, permissions and project files. This page cannot inspect your installation.</p>'+link('#settings','How to check my settings'))+
+    section('What if a tool has a badge?','<p>A badge covers one tested promise. A warning can still apply to the same installation. Some tools remain unchecked.</p>'+link('#tools','Look up a tool'))+privateReport();
+  return layout('Warnings',intro+'<div id="results" aria-live="polite">'+warningRows('')+'</div>',side);
+}
+function singleWarning(id){
+  const w=warnings.find(item=>item.id===id);
+  if(!w)return layout('Warning not found',link('#warnings','Browse all warnings'),privateReport());
+  const closed=w.status==='Resolved';
+  const header=line([w.status,w.id,w.by,'Reviewed '+w.checked]);
+  const body=header+'<p class="short">'+w.impact+'</p>'+
+    section('Who is affected?','<p>'+w.affected+'</p>')+
+    section(closed?'Resolution':'What to do','<p>'+(closed?(w.resolution||'See the source for the resolution.'):w.action)+'</p>'+(!closed&&w.advice?'<p>'+w.advice+'</p>':''),closed?'':'safety-action')+
+    section('Evidence and limits',(w.evidence?'<p>'+w.evidence+'</p>':'')+(w.limit?'<p>'+w.limit+'</p>':'')+
+      snippets([link(w.source,w.sourceLabel||'Original source'),...(w.refs||[]).map(([name,url])=>link(url,name))]));
+  const related=(w.related||[]).map(findQuestion).filter(Boolean);
+  const side=(w.tool?section('Tool',toolLink(w.tool)):'')+
+    (related.length?section('Related questions','<ul>'+related.map(q=>'<li>'+link(questionUrl(q),q.title)+'</li>').join('')+'</ul>'):'')+
+    section('Has something changed?','<p>Send a link to a public fix or a correction. Include '+w.id+' so we can update the record.</p>'+link('#evidence','Share evidence'))+privateReport();
+  return layout(w.title,body,side,crumb('Warnings','#warnings'));
+}
+function assayLinks(a,onBadgePage=false){
+  const links=[link(a.url,'Read '+a.id),a.badge&&!onBadgePage&&link(badgeUrl(a.id),activeResult(a)?'Check badge':'Badge history'),a.evidence&&link(a.evidence,'Test evidence'),a.history&&link(a.history,'Test history')];
+  const responses=snippets([link('#reproduce/'+a.id,'Share a reproduction'),link('#challenge/'+a.id,'Challenge a result')]);
+  const test=a.makerTest, badge=activeResult(a)&&a.placement;
+  const project=test?'<p class="meta">'+link(test.url,test.author+'’s own test on GitHub')+' '+test.description+'.'+(test.review?' '+link(test.review,'See the original review')+'.':'')+'</p>':'';
+  const display=badge?'<p class="meta">'+badge.host+' displays '+link(badge.url,'the badge in its README')+'. '+a.issuer+' issued it for '+badge.scope+'.</p>':'';
+  const alerts=openWarnings(a.tool).map(w=>'<p>'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
+  return alerts+snippets(links)+responses+project+display;
+}
+function resultResponse(type,id){
+  const a=Object.values(assays).find(record=>record.id===id);
+  if(!a)return layout('Result not found',link('#badges','Find a result'),privateReport());
+  const challenge=type==='challenge';
+  const title=challenge?'Challenge a result':'Share a reproduction';
+  const lead=challenge?'Which part of this claim fails in the tested setup? Send evidence someone else can repeat.':
+    'Did you run the same test? Matching results are useful. If yours differed, describe what changed.';
+  const prompts=challenge?['Claim I challenge','Version and setup','Steps to repeat','Expected and observed outcomes','Evidence link']:
+    ['Version and setup I used','Steps or test link','What I observed','Differences from the original run','Evidence link','How to credit me'];
+  const draft=[a.id,a.url,'Tested setup — '+a.setup,'',...prompts.map(p=>p+' — ')].join('\n');
+  const subject=title+' — '+a.id;
+  const emailLink=email(subject,draft);
+  const report=email('Private security report — '+a.id,a.id+'\n'+a.url+'\nAffected version — ');
+  const safety='<p>Send '+link(report,'security findings privately')+'. Leave out credentials, customer data and private settings.</p>';
+  let action=press(challenge?'Draft my challenge':'Draft my reproduction',emailLink);
+  if(challenge&&a.challenge){
+    const url=new URL(a.challenge);
+    const github=url.hostname==='github.com'&&url.pathname.endsWith('/issues/new');
+    if(github){
+      url.searchParams.set('title',a.id+' challenge');
+      url.searchParams.set('body',draft);
+    }
+    action=press(github?'Draft a public GitHub issue':'Open the issuer’s challenge page',url.href)+' or '+link(emailLink,'draft an email');
+  }
+  const body='<p class="lead">'+lead+'</p>'+
+    section(link(a.url,a.id),'<p>'+a.heading+'</p><p class="meta">'+a.setup+'</p>')+
+    section('What to include','<ul>'+prompts.map(p=>'<li>'+p+'</li>').join('')+'</ul>'+safety)+
+    '<p class="send-response">'+action+'</p><p class="small">Nothing is sent automatically. You can also write to '+link('mailto:'+mail,mail)+' with '+a.id+'.</p>';
+  const other=challenge?link('#reproduce/'+a.id,'Share a reproduction'):link('#challenge/'+a.id,'Challenge a result');
+  const side=section('Review the original',snippets([a.evidence&&link(a.evidence,'Test evidence'),a.history&&link(a.history,'Test history'),link(rules+'#challenges','How challenges work')]))+
+    section('What happens next?',(challenge?'<p>We record each decision and its reasons under the assay ID.</p>':
+      '<p>We review the evidence, credit contributors and link qualifying reruns from the test history.</p>')+other);
+  return layout(title,body,side,crumb('Badges',a.badge?badgeUrl(a.id):'#badges'));
+}
+function badgeRows(query){
+  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const records=Object.values(assays).filter(a=>{
+    if(!a.badge)return false;
+    const fields=[a.id,a.issuer,a.tester,toolsIndex[a.tool].name,a.setup,a.heading,a.result,a.badge.message,a.badge.status,badgeGroups[a.badge.group]].join(' ').toLowerCase();
+    return words.every(w=>/^badges?$/.test(w)||fields.includes(w));
+  });
+  const groups=badgeGroups.map((title,index)=>{
+    const rows=records.filter(a=>a.badge.group===index).map(a=>{
+      const b=a.badge;
+      const stamp='<a class="stamp" data-status="'+b.status+'" href="'+a.url+'"><span>'+(activeResult(a)?'Assay':b.status)+'</span><span>'+b.message+'</span></a>';
+      return '<article class="finding award"><h3>'+stamp+'</h3>'+
+        line([toolLink(a.tool),b.status,'Issued by '+a.issuer,a.tester!==a.issuer&&'Tested by '+a.tester])+
+        '<p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a,true)+'</article>';
+    }).join('');
+    return rows?section(title,rows,'claims'):'';
+  }).join('');
+  const clear=words.length?' · '+link(location.hash==='#badges'?'#badges?q=':'#badges','Show all badges'):'';
+  return '<p class="found">'+textCount(records.filter(activeResult).length,'current badge')+(records.some(a=>!activeResult(a))?' · '+textCount(records.filter(a=>!activeResult(a)).length,'historical record'):'')+' · '+badgeDate+' · '+link(board,'Latest status')+clear+'</p>'+
+    (groups||'<p>Try the tool name, wording on the badge or assay ID.</p>');
+}
+function badgeDirectory(){
+  const intro='<p class="lead">Each badge covers one claim in a specific setup. Choose a badge to read the test and its limits.</p>';
+  const side=section('Checking a badge?','<p>Match the version and settings to yours. A tool can display the same badge in several places. Each copy should lead to the same result.</p>'+link(rules+'#states','What the status means'))+
+    section('Also check for warnings','<p>A tested protection can hold while a different risk remains open.</p>'+link('#warnings','Read the warnings'))+
+    section('Found a problem?','<p>Use the result’s challenge link for public evidence. Send security concerns privately and include the assay ID.</p>'+link(email('Private security report','Assay ID and affected version — '),'Report privately'))+
+    section('I make a tool',snippets([link('#propose','Request a badge'),link(rules+'#showing-your-badge','How to show a badge')]));
+  return layout('Badges',intro+'<div id="results" aria-live="polite">'+badgeRows('')+'</div>',side);
+}
+function assayItem(n,showTool=true){
+  const a=assays[n];
+  return '<article class="finding">'+line([showTool&&toolLink(a.tool),activeResult(a)?'Tested by '+a.tester:a.badge.status,a.issuer!==a.tester&&'Issued by '+a.issuer])+
+    '<h3>'+link(a.url,a.heading)+'</h3><p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a)+'</article>';
+}
+function answer(q,a){
+  const worked=a===q.experience;
+  return '<article class="answer" id="reply-'+a.key+'" tabindex="-1">'+
+    '<div class="label">'+(worked?'Worked for one user · Summarized by Chalkbadger':'Chalkbadger recommends')+'</div><h3>'+a.title+'</h3>'+
+    '<p>'+a.text+'</p>'+line([worked&&link(a.source,a.credit),worked&&a.scope,link(answerLink(q,a.key),'Link to this answer')])+'</article>';
+}
+function answers(q){
+  const all=[q.experience,...q.answers].filter(Boolean);
+  if(!all.length&&!q.tested)return section('Unanswered','<p>'+q.cause+'</p>'+snippets([link('#worked/'+q.id,'Share what worked for me'),link('#evidence/questions/'+q.id,'Contribute evidence')]),'open');
+  const a=assays[q.tested];
+  if(archived(q)){
+    const oldLinks=q.answers.map(reply=>'<span id="reply-'+reply.key+'" tabindex="-1"></span>').join('');
+    const history='<article id="reply-test" class="answer" tabindex="-1">'+oldLinks+
+      '<p>'+decision(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a)+'</article>';
+    return section('Test history',history+(q.experience?answer(q,q.experience):''),'answers');
+  }
+  const tested=a?'<article id="reply-test" class="answer" tabindex="-1"><div class="label">Tested by '+a.tester+(a.issuer!==a.tester?' · Issued by '+a.issuer:'')+'</div>'+
+    '<h3>'+a.heading+'</h3><p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+
+    (q.boundary?'<p>'+q.boundary+'</p>':'')+
+    assayLinks(a)+'</article>':'';
+  return section(textCount(all.length+(q.tested?1:0),'answer'),tested+all.map(a=>answer(q,a)).join('')+
+    snippets([link('#worked/'+q.id,'Share what worked for me'),link('#evidence/questions/'+q.id,'Contribute evidence')]),'answers');
+}
+function singleQuestion(q){
+  const primary=names(q);
+  const past=archived(q);
+  const siblings=pairings[q.id]?.map(findQuestion)||cases.filter(o=>o!==q&&(o.from===q.id||q.from===o.id||o.tests.some(n=>q.tests.includes(n))||names(o).some(t=>primary.includes(t))))
+    .sort((a,b)=>Number(q.from===b.id||b.from===q.id)-Number(q.from===a.id||a.from===q.id)).slice(0,3);
+  const reported=originals(q);
+  const top=line([...primary.map(toolLink),...counts(q)])+(!past&&shortAnswers[q.id]?'<p class="short">'+shortAnswers[q.id]+'</p>':'');
+  const reports=reported.length?section(q.kind==='Test review'?'What prompted the test':q.kind==='Research report'?'What researchers found':'What people reported',
+    '<div id="reply-sources" tabindex="-1">'+(q.kind==='Test review'?'':'<p class="meta">Summarized by Chalkbadger</p>')+reported.map(o=>report(o)).join('')+'</div>','reports'):'';
+  const cause=!past&&q.cause&&q.answers.length?section(q.uncertain?'What we know':'Why it matters','<p>'+q.cause+'</p>'):'';
+  const related=q.tests.filter(n=>n!==q.tested);
+  const extra=related.length?section('Related tests','<p>'+q.boundary+'</p>'+(q.plan?snippets([link(q.plan[0],q.plan[1])]):'')+related.map(n=>assayItem(n)).join('')):'';
+  const next=section('What still needs a test?',(!q.tested&&!related.length?'<p class="meta">'+(q.boundary||'We haven’t independently tested this question.')+'</p>':'')+'<p>'+q.next+'</p>'+snippets([link('#contribute/questions/'+q.id,'Contribute an assay'),link('#ask/'+q.id,'Ask a follow-up')]),'next');
+  const relations=siblings.map(o=>'<li>'+link(questionUrl(o),o.title)+'</li>').join('');
+  const side=section('On this question','<ul>'+[q.tested&&link(answerLink(q,'test'),past?'Read the test history':'Read the test result'),q.experience&&link(answerLink(q,q.experience.key),'What worked for one user'),...(past?[]:q.answers).map(a=>link(answerLink(q,a.key),a.title)),link('#worked/'+q.id,'Share what worked for me'),link('#evidence/questions/'+q.id,'Contribute evidence')].filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>')+
+    (revisions[q.id]?section('Updated '+q.updated,'<p>'+revisions[q.id][1]+'</p>'):'')+
+    (relations?section('Related questions','<ul>'+relations+'</ul>'):'')+
+    section('I make a tool','<p>Have a protection that addresses this question?</p>'+link('#propose/questions/'+q.id,'Request a badge'));
+  const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
+  return layout(q.title,top+alerts+reports+cause+answers(q)+extra+next,side,crumb('Questions','#questions'));
+}
+function toolRows(query){
+  const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matches=Object.entries(toolsIndex).filter(([id,t])=>{
+    const fields=[id,t.name,t.repo,t.focus,...toolStatus(id).map(s=>s.replace(/<[^>]+>/g,''))].join(' ').toLowerCase();
+    return words.every(w=>fields.includes(w));
+  });
+  const list=matches.map(([id,t])=>{
+    const count=actualReports(id).length;
+    const meta=[...toolStatus(id),count?textCount(count,'report'):'',textCount(forTool(id).length,'question')].filter(Boolean);
+    return '<article class="entry tool"><h2>'+link(toolUrl(id),t.name)+'</h2><p>'+t.focus+'</p><div class="byline">'+meta.map(s=>'<span>'+s+'</span>').join('')+'</div></article>';
+  }).join('');
+  return (words.length?'<p class="found">'+textCount(matches.length,'tool')+' · '+link('#tools','Show all tools')+'</p>':'')+
+    (list||'<p>Try a different name or '+link('#propose','request a badge')+'.</p>');
+}
+function toolDirectory(){
+  return layout('Tools','<div class="toolstart">'+link('#propose','Request a badge')+link('#evidence','Share a GitHub discussion')+'</div><div id="results" aria-live="polite">'+toolRows('')+'</div>',
+    section('How to read this list','<p>A badge covers a tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means we have neither result here.</p>'+link('#warnings','Check warnings across tools'))+
+    warningIndex(warnings.filter(w=>!w.tool))+makerPrompt()+
+    section('I use a tool','<p>Check the version and permissions against your setup. Each result names the conditions we tested.</p>'+link('#settings','How to check my settings')));
+}
+
+function singleTool(id){
+  const t=toolsIndex[id], tests=testIds(id), qs=forTool(id), reports=actualReports(id);
+  const intro='<p class="lead">'+t.focus+'</p>'+line(toolStatus(id))+snippets([link(gh+t.repo,t.name+' on GitHub'),link('#evidence/tools/'+id,'Share evidence'),link('#ask/tools/'+id,'Ask about '+t.name)])+
+    '<div class="tool-actions">'+link('#propose/'+id,'Request a badge')+'</div>';
+  const questions=section('Questions about '+t.name,'<ul class="index">'+qs.map(q=>'<li>'+link(questionUrl(q),q.title)+'</li>').join('')+'</ul>');
+  const filed=section('Reported incidents',reports.length?'<p class="meta">Summarized by Chalkbadger</p>'+reports.map(o=>report(o,true)).join(''):'<p>We have no incident reports for this tool in this collection.</p>'+link('#evidence/tools/'+id,'Share an existing report'));
+  const advice=qs.filter(q=>!archived(q)).flatMap(q=>q.answers.filter(a=>!a.tools||a.tools.includes(id)).map(a=>[q,a]));
+  const related=cases.filter(q=>!names(q).includes(id)&&q.tests.some(n=>assays[n].tool===id));
+  const recommendations=section('Chalkbadger recommends',advice.length?'<ul>'+advice.map(([q,a])=>'<li>'+link(answerLink(q,a.key),a.title)+'</li>').join('')+'</ul>':'<p>We haven’t published a recommendation for this tool.</p>');
+  const tested=section('Assay results',tests.length?tests.map(n=>assayItem(n,false)).join('')+snippets([tests.some(n=>activeResult(assays[n]))&&link(rules+'#showing-your-badge','How to show the badge'),link(board,'Current status and challenges')]):'<p>We haven’t published an assay for '+t.name+'.</p>');
+  const pending=section('Claims awaiting evidence','<p>'+t.next+'</p>'+snippets([link('#propose/'+id,'Request a badge'),link('#contribute/tools/'+id,'Contribute an assay')]),'next');
+  const side=makerPrompt(id)+(related.length?section('Related questions','<p>These questions concern a different setup. The tests here help explain what to check.</p><ul>'+related.map(q=>'<li>'+link(questionUrl(q),q.title)+'</li>').join('')+'</ul>'):'')+section('I use '+t.name,link('#ask/tools/'+id,'Ask about '+t.name));
+  const active=openWarnings(id);
+  const alerts=active.length?section('Open warnings',active.map(w=>warningRow(w,'h3')).join('')):'';
+  return layout(t.name,intro+alerts+questions+(tests.length?tested+filed:filed+tested)+recommendations+pending,side,crumb('Tools','#tools'));
+}
+function correspondence(parts){
+  const [type,a,b]=parts;
+  const q=a==='tools'||(type==='propose'&&a!=='questions')?null:findQuestion(b||a);
+  const tool=(type==='propose'?toolsIndex[a]:a==='tools'?toolsIndex[b]:null);
+  const context=q?q.title:tool?tool.name:'';
+  const ref=context?'<p class="ref">'+(q?link(questionUrl(q),context):link(toolUrl(b||a),context))+'</p>':'';
+  const routeLink=q?questionUrl(q):tool?toolUrl(b||a):'';
+  // Only use a public site address. Never share search terms, local paths or private preview URLs.
+  const pageLink=routeLink&&['chalkbadger.com','www.chalkbadger.com','chalkbadger.github.io'].includes(location.hostname)
+    ? 'https://'+location.hostname+'/'+routeLink : '';
+  const src=[pageLink,...(q?[q,...(q.also||[])].map(sourceUrl):tool?[gh+tool.repo]:[])].filter(Boolean).join('\n');
+  let title,body,label,template,other;
+  if(type==='propose'){
+    title='Request a badge';
+    body='<p class="lead">Start with one promise a user can check. If the claim and test are already on GitHub, send their links.</p>'+
+      section('What we need','<ul><li>The published claim, including its limits.</li><li>A tagged release with a license that lets us publish our findings.</li><li>The exact setup and a test we can repeat.</li></ul>')+
+      section('How it works','<p>We agree on what the claim covers, record the plan and check the outcome. We publish unfavorable results too. A badge covers only the tested claim and setup.</p><p>If we select a maker’s claim and tests for a badge, the first replication is free. Subscriptions can fund further testing. Each report identifies any funding.</p>');
+    label='Draft a badge request';
+    template=[...(q?['Proposed test — '+q.next]:[]),'Tool and release','Link to the published claim and its limits','Setup','Link to a test or instructions to repeat it'];
+    other=section('For toolmakers',snippets([link(rules+'#what-we-need-from-a-toolmaker','Testing requirements'),link(rules+'#independence-and-money','Funding and independence'),link(rules+'#showing-your-badge','Badge guidelines'),link('#tools','Find an existing result')]));
+  }else if(type==='contribute'){
+    title='Contribute an assay';
+    body='<p class="lead">Share a test plan, a runnable test or a completed assay. It can stay in your repository.</p>'+
+      section('What does it test?',(q||tool?'<p>'+(q||tool).next+'</p>':'')+
+        '<p>Describe the claim and setup, what should happen and how someone else can check the outcome. Include any limits or unexpected results.</p>');
+    label='Draft my contribution';
+    template=['Link to my plan, test or assay','Claim and limits','Tool, version and setup','How to repeat the test','Results, if run','Who wrote it and who ran it'];
+    other=section('How we use your work','<p>We credit the original authors and testers, link their evidence and label our own verification separately.</p>'+link(rules,'How Assay works'))+
+      section('Reran an existing test?',link('#badges','Find the result and share a reproduction'));
+  }else if(type==='worked'){
+    title='Share what worked for me';
+    body='<p class="lead">What changed after you tried it?</p>'+
+      section('One example is enough','<p>Tell us what you tried, how you checked the result and where it stopped working. If you’ve already written it up, send the link. We credit the original author.</p>');
+    label='Draft my answer';
+    template=['Link to my reply or report, if public','Tool, version and setup','What I tried','How I checked the result','Limits or surprises','How to credit me'];
+    other=section('How we use your answer','<p>We review contributions before adding them. We label a personal experience separately from our advice and from an independent test.</p>')+
+      section('Have a repeatable test?',link(q?'#contribute/questions/'+q.id:'#contribute','Contribute an assay'));
+  }else if(type==='evidence'){
+    title='Share evidence';
+    body='<p class="lead">Send a link to the original discussion, test, assay or badge. It can stay in your repository.</p>'+
+      section('What would help?','<p>Tell us who wrote it and what it changes about a question or recommendation. For a badge, include the result it links to. We credit the original author and label our summaries, advice and tests.</p>');
+    label='Draft an email with the link';
+    template=['Public link','What this adds or corrects','Affected version or setup, if known'];
+    other=section('Challenging an assay?','<p>Name the assay and include evidence someone else can reproduce. Report security issues privately.</p>'+link(rules+'#challenges','How challenges work'));
+  }else{
+    title='Ask for advice';
+    body='<p class="lead">What would you like your agent to do? Where should it stop?</p>'+
+      section('Ask by email','<p>Tell us which tool you use and what needs your approval. A link to an existing discussion is welcome.</p>'+
+        (context?'<p>We’ve included the '+(q?'question':'tool name')+' in the draft. You can edit it before sending.</p>':''));
+    label='Draft my email';
+    template=['What I want to do','What must stay under my control','Tool and version, if known','Existing public discussion, if any'];
+    other=section('Already have evidence?','<p>We welcome a report, a correction or a test posted elsewhere.</p>'+link('#evidence','Share a public link'))+section('I make a tool',link('#propose','Request a badge'));
+  }
+  const draft=email(title+(context?' — '+context:''),[context,src,'',...template.map(s=>s+' — '),'','Please leave out credentials, private settings and customer data.'].join('\n').trim());
+  body+=section('Contact Chalkbadger','<p>Leave out credentials, private settings and customer data. Send security issues privately.</p><p>'+press(label,draft)+'</p><p class="small">Opens your email app. Nothing is sent until you send it. You can also write to '+link('mailto:'+mail,mail)+'.</p>');
+  const back=type==='ask'?'':!q&&(type==='propose'||tool)?crumb('Tools','#tools'):crumb('Questions','#questions');
+  return layout(title,ref+body,other,back);
+}
+function settingsPage(){
+  return layout('What do my settings allow?',
+    '<p class="lead">Stay Safe reads Claude Code and Codex settings, saved approvals and project instructions on your machine.</p>'+
+    section('Check locally','<p>On macOS or Linux with Python 3.9+ and pipx, run these commands from the project folder. Stay Safe reads the settings without running the tools or changing their permissions.</p><pre>pipx install stay-safe==0.3.3\nstay-safe</pre>'+snippets([link(gh+'chalkbadger/stay-safe#install-from-pypi','Installation guide'),link(catalog+'docs/example-report.md','Sample report')]))+
+    section('Compare with a test','<p>Check whether the version, permissions and route match. An installation can also depend on something outside the settings file.</p>'+link('#questions/proof','Will my rule stop a command or just record it?')),askPrompt(),crumb('Questions','#questions'));
+}
+
+const search=document.querySelector('#search');
+const term=()=>new URLSearchParams(location.hash.split('?')[1]||'').get('q')||'';
+const route=()=>location.hash.slice(1).split('?')[0].split('/');
+function render(focus=true){
+  if(location.hash==='#main'){main.focus();return;}
+  const parts=route(),[tab,id,key]=parts;
+  const q=findQuestion(id);
+  let page, nav=tab, listing=false;
+  if(tab==='questions'&&q)page=singleQuestion(q);
+  else if(tab==='warnings'&&id)page=singleWarning(id);
+  else if(tab==='warnings'){page=warningDirectory();listing=true;}
+  else if(tab==='badges'){page=badgeDirectory();listing=true;}
+  else if(tab==='tools'){listing=!id||!Object.hasOwn(toolsIndex,id);page=listing?toolDirectory():singleTool(id);}
+  else if(tab==='reproduce'||tab==='challenge'){
+    page=resultResponse(tab,id);
+    nav='badges';
+  }else if(['worked','evidence','propose','contribute','ask'].includes(tab)){
+    const safe=parts.every(p=>/^[a-z0-9-]+$/.test(p)&&!(p in Object.prototype));
+    page=correspondence(safe?parts:[tab]);
+    if(tab!=='ask')nav=id==='tools'||(tab==='propose'&&id!=='questions')?'tools':'questions';
+  }else if(tab==='settings')page=settingsPage();
+  else {page=home(id);nav='questions';listing=true;}
+  main.innerHTML=page;
+  search.hidden=!listing;
+  search.placeholder=tab==='tools'?'Search tools or status':tab==='warnings'?'Search warnings or tools':tab==='badges'?'Tool, claim or assay ID':'Search questions or tools';
+  search.setAttribute('aria-label',tab==='tools'?'Search tools':tab==='warnings'?'Search warnings':tab==='badges'?'Search badges':'Search questions');
+  search.value=listing?term():'';
+  if(search.value)filterRows(false);
+  document.title=main.querySelector('h1').textContent+' · Chalkbadger';
+  const askHref=tab==='questions'&&q?'#ask/'+q.id:
+    tab==='tools'&&Object.hasOwn(toolsIndex,id)?'#ask/tools/'+id:
+    tab==='ask'?location.hash:'#ask';
+  document.querySelectorAll('[data-tab]').forEach(a=>{
+    if(a.dataset.tab==='ask')a.setAttribute('href',askHref);
+    if(a.dataset.tab===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  const answer=tab==='questions'&&q&&key&&document.getElementById('reply-'+key);
+  if(answer){answer.focus({preventScroll:true});answer.scrollIntoView({block:'start'});}
+  else if(focus){main.focus({preventScroll:true});window.scrollTo(0,0);}
+}
+function filterRows(save=true){
+  const [tab,view='']=route();
+  const query=search.value;
+  const suffix=query?'?q='+encodeURIComponent(query):'';
+  const results=document.getElementById('results');
+  if(!results)return;
+  const directory=['tools','warnings','badges'].includes(tab);
+  results.innerHTML=tab==='tools'?toolRows(query):tab==='warnings'?warningRows(query):tab==='badges'?badgeRows(query):rowList(view,query);
+  if(save&&location.protocol!=='file:')history.replaceState(null,'',(directory?'#'+tab:'#questions'+(view?'/'+view:''))+suffix);
+  document.querySelectorAll('.filters a').forEach(a=>a.hash=a.hash.split('?')[0]+suffix);
+}
+search.addEventListener('input',()=>filterRows());
+document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
+window.addEventListener('hashchange',()=>render());
+render(false);
+</script>
+</body>
+</html>
