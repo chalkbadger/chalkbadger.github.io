@@ -1,0 +1,3 @@
+# The default branch-based Pages host has no built site.
+User-agent: *
+Disallow: /

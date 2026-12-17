@@ -37,6 +37,7 @@ Follow [private notice and publication rules](https://github.com/chalkbadger/ass
 
 - Test the standalone preview on a phone and desktop. Ask a reader who wants to approve every edit to compare Deadstop and agentgateway, explain what the server can still do, and locate the relevant warning and challenge link.
 - In a disposable working copy, add a report, contribute a test, change a badge status and resolve a warning. Verify search, featured lessons, tested answers, old links and draft destinations. Keep synthetic records out of public commits.
-- The workflow tests pull requests and main. Publishing is disabled until launch. Set GitHub Pages to GitHub Actions, enable the repository variable `PUBLISH_PAGES=true`, and run the workflow on main. Only the static files in `dist/` are published.
+- The default branch-based Pages job runs Jekyll. The [Jekyll exclusions](_config.yml) keep the source template and editorial data out of that deployment. Its root [robots.txt](robots.txt) stays out of the built site.
+- The workflow tests pull requests and main. To launch, first switch **Settings → Pages → Source** to **GitHub Actions**, then enable the repository variable `PUBLISH_PAGES=true`, and run the workflow on main. Only the static files in `dist/` are published.
 - Check the Pages host before changing DNS. Preserve existing routing, verify domain ownership, configure the apex and www redirect, then check HTTPS, old question links, existing Assay report and badge URLs, and the contribution forms. The separate Assay host retains its records and domain.
 - If a release fails, disable publishing and restore the previous routing if needed. Revert the faulty change while preserving withdrawals and urgent corrections. Retest before publishing again.
