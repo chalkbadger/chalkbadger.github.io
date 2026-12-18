@@ -69,7 +69,13 @@ for(const hash of routes){
 }
 const qs=run('cases.map(q=>q.id)'), tools=run('Object.keys(toolsIndex)'), badges=run('Object.values(assays).filter(a=>a.badge)');
 assert(qs.length && tools.length && badges.length);
-for(const id of qs)assert(pages.get('#questions').includes('href="#questions/'+id+'"'),'missing question '+id);
+function collection(hash){
+ const all=[pages.get(hash)];
+ assert(all[0],hash+' unreachable');
+ for(let n=2;pages.has(hash+'?page='+n);n++)all.push(pages.get(hash+'?page='+n));
+ return all.join('');
+}
+for(const id of qs)assert(pages.has('#questions/'+id),'unreachable finding '+id);
 for(const id of tools)assert(pages.get('#tools').includes('href="#tools/'+id+'"'),'missing tool '+id);
 for(const a of badges){
  const card=pages.get('#badges');for(const s of [a.id,a.url,a.badge.message,a.badge.status])assert(card.includes(s),a.id+' missing '+s);
@@ -89,20 +95,37 @@ function search(hash,query){
 assert(search('#questions','@goonjzen').includes('#questions/routes'));
 assert(search('#badges','ASSAY-2026-0004').includes('ASSAY-2026-0004'));
 const records=run('cases');
+assert.equal(run('new Set(cases.filter(q=>q.incidentId).map(q=>q.incidentId)).size'),run('cases.filter(q=>q.incident).length'));
+assert(page('#questions/i52').includes('@dil-butasi'));
+assert(page('#questions/i37').includes('Proposed repair'));
+assert(page('#questions/i41').includes('What changed'));
+assert(page('#questions/i24').includes('Date unknown'));
+assert(page('#questions/i4').includes('Setting unknown'));
+assert(page('#questions/i16').includes('href="#tools/codex"'));
+assert(page('#tools/codex').includes('href="#questions/i16"'));
+assert(page('#tools/cursor').includes('href="https://cursor.com/"'));
+assert(page('#questions/i69').includes('SessionStart')||page('#questions/i69').includes('startup hooks'));
+assert(page('#questions/reports?page=2').includes('Previous'));
+assert(page('#questions/reports?page=10000000').includes('Previous'));
+assert(search('#questions','I5').includes('href="#questions/i5"'));
+assert(!search('#questions','I5').includes('href="#questions/turns"'));
+assert(search('#questions','@prevedsvef').includes('href="#questions/disk-59da24"'));
+assert(search('#questions','approval').includes('href="#questions/'));
+assert(page('#questions?page=2&q=Claude').includes('page=1&amp;q=Claude'));
 const entries=html=>Array.from(html.matchAll(/<article class="entry record">([\s\S]*?)<\/article>/g),m=>m[1]);
-const home=entries(pages.get('#questions'));
+const home=entries(collection('#questions'));
 assert.equal(home.length,records.length);
-assert.equal(entries(pages.get('#questions/reports')).length,records.filter(q=>!q.tested).length);
-assert.equal(entries(pages.get('#questions/tested')).length,run('cases.filter(hasTest).length'));
-assert.equal(entries(pages.get('#questions/unanswered')).length,run('cases.filter(openTest).length'));
+assert.equal(entries(collection('#questions/reports')).length,records.filter(q=>!q.tested).length);
+assert.equal(entries(collection('#questions/tested')).length,run('cases.filter(hasTest).length'));
+assert.equal(entries(collection('#questions/unanswered')).length,run('cases.filter(openTest).length'));
 assert.equal(plain(page('#questions/most-reported')),plain(page('#questions/reports')));
 for(const [key,label] of Object.entries(run('topics'))){
  const subset=records.filter(q=>q.topic===key);
  if(!subset.length)continue;
  const topic='#questions/topic/'+key;
- assert.equal(entries(pages.get(topic)).length,subset.length,label);
- for(const q of subset)assert(entries(pages.get(topic)).some(row=>row.includes('#questions/'+q.id+'"')));
- assert.equal(entries(pages.get(topic+'/reports')).length,subset.filter(q=>!q.tested).length);
+ assert.equal(entries(collection(topic)).length,subset.length,label);
+ for(const q of subset)assert(entries(collection(topic)).some(row=>row.includes('#questions/'+q.id+'"')));
+ assert.equal(entries(collection(topic+'/reports')).length,subset.filter(q=>!q.tested).length);
 }
 assert.equal(entries(search('#questions/topic/limits/reports','#113559')).length,1);
 assert.equal(entries(search('#questions/topic/access','@dil-butasi')).length,0);
@@ -227,10 +250,18 @@ for(const q of records){
  const author=q.by?'@'+q.by:q.authors||run('assays['+q.tested+'].tester');
  const source=run('sourceUrl(findQuestion('+JSON.stringify(q.id)+'))');
  for(const html of [row,detail]){
-   assert(html.includes(author)&&html.includes(source)&&html.includes(q.date),q.id+' credit');
+   assert(html.includes(author)&&html.includes(source)&&html.includes(q.date||'Date unknown'),q.id+' credit');
    assert(html.indexOf(author)<html.indexOf(q.title),q.id+' byline precedes title');
    if(q.quote)assert(html.includes(q.quote)&&html.includes(q.quoteUrl));
    assert(!html.includes('Summarized by')&&!html.includes('What still needs a test?'));
+ }
+ if(q.incident){
+   for(const v of [q.curated,q.incidentId,q.incident.condition,q.incident.control,q.incident.harness,q.incident.what]){
+     assert(detail.includes(v),q.id+' missing the archive field '+v);
+   }
+   if(q.incident.repair)assert(detail.includes(q.incident.repair));
+   for(const [,url] of q.refs||[])assert(detail.includes(url),q.id+' missing source');
+   assert(entries(search('#questions',q.incidentId)).some(row=>row.includes('#questions/'+q.id+'"')));
  }
  assert.equal(detail.includes('Chalkbadger analysis'),!!q.analysis);
  if(q.tested){
@@ -264,7 +295,7 @@ for(const q of records.filter(q=>q.tested)){
  if(!a.badge||a.badge.status!=='Current')continue;
  const featured=run('spotlight');
  if(featured.findings.includes(id)&&run('spotlight.findings.every(id=>hasTest(findQuestion(id)))'))assert(page('#questions').includes(featured.title));
- assert(page('#questions/tested').includes('#questions/'+id+'"'));
+ assert(collection('#questions/tested').includes('#questions/'+id+'"'));
  for(const state of ['Under review','Out of date','Withdrawn']){
    a.badge.status=state;
    if(featured.findings.includes(id))assert(!page('#questions').includes(featured.title));

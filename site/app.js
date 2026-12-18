@@ -25,7 +25,9 @@ function layout(title,body,side,before=''){
 function press(title,url,cls=''){
   return '<a class="action '+cls+'" href="'+url+'">'+title+'</a>';
 }
-const actualReports=id=>cases.filter(q=>q.tool===id&&q.kind==='Incident');
+const reportedTools=q=>[q.tool,...(q.alsoTools||[])].filter(Boolean);
+const actualReports=id=>cases.filter(q=>!q.tested&&reportedTools(q).includes(id));
+const projectUrl=tool=>tool.url||gh+tool.repo;
 const toolLink=id=>link(toolUrl(id),toolsIndex[id].name);
 const warningUrl=w=>'#warnings/'+w.id;
 const openWarnings=id=>warnings.filter(w=>w.tool===id&&w.status==='Open');
@@ -40,7 +42,7 @@ function toolStatus(id){
     tests.length?link(toolUrl(id),tests.length===1?(assays[tests[0]].badge?.status||'Test on file'):textCount(tests.length,'assay record')):'';
   return [alerts,badges,!alerts&&!badges?'Unchecked':''].filter(Boolean);
 }
-const findQuestion=id=>cases.find(q=>q.id===id);
+const findQuestion=id=>cases.find(q=>q.id===id)||cases.find(q=>q.incidentId&&q.incidentId.toLowerCase()===id?.toLowerCase());
 const activeResult=a=>!!a&&(!a.badge||a.badge.status==='Current');
 const hasTest=q=>activeResult(assays[q.tested]);
 const archived=q=>q.tested&&!hasTest(q);
@@ -55,15 +57,26 @@ function line(items){
 function credit(q){
   const a=assays[q.tested];
   if(a)return line(['Assay by <strong>'+a.tester+'</strong>',link(a.url,toolsIndex[a.tool].name+' · '+a.id),q.date]);
-  if(q.kind==='Research report')return line([link(sourceUrl(q),q.label+' research'),q.date,q.authors]);
+  if(q.authors){
+    const role=q.role||'Research by';
+    const author='<strong>'+link(sourceUrl(q),q.authors)+'</strong>';
+    return line([role+' '+author,q.label,q.date||'Date unknown']);
+  }
   return line(['Reported by <strong>'+link(q.quoteUrl||sourceUrl(q),'@'+q.by)+'</strong>',link(sourceUrl(q),sourceName(q)+' on GitHub'),q.date]);
 }
 const excerpt=q=>q.quote?'<blockquote cite="'+q.quoteUrl+'">“'+q.quote+'”</blockquote>':'';
+const evidenceLabels={Reported:'Reported condition',Partial:'Partial evidence',Inferred:'Proposed explanation',Unknown:'Setting unknown'};
+function settingLine(q){
+  const i=q.incident;
+  if(!i)return '';
+  const qualifier=i.confidence==='Reported'?'':' · '+evidenceLabels[i.confidence];
+  return '<p class="meta">'+i.control+qualifier+'</p>';
+}
 const openTest=q=>!archived(q)&&q.followups.find(f=>f.kind==='test');
 function questionRow(q,tag='h2',showTest=false){
   const a=assays[q.tested];
   const more=showTest?'<p class="prompt">'+link('#contribute/questions/'+q.id,openTest(q).label)+'</p>':
-    a?'<p class="meta">'+a.setup+'</p>':excerpt(q);
+    a?'<p class="meta">'+a.setup+'</p>':(excerpt(q)||settingLine(q));
   return '<article class="entry record">'+credit(q)+'<'+tag+'>'+link(questionUrl(q),headline(q))+'</'+tag+'>'+more+'</article>';
 }
 const tabs=[['','All findings'],['reports','Reports'],['tested','Assays'],['unanswered','Open tests']];
@@ -81,19 +94,32 @@ function ordered(view,query='',topic=''){
     if(view==='unanswered'&&!openTest(q))return false;
     if(view==='tested'&&!hasTest(q))return false;
     const a=assays[q.tested];
-    const fields=[headline(q),q.kind,q.label,topics[q.topic],q.date,toolsIndex[q.tool]?.name,
+    const i=q.incident;
+    const fields=[headline(q),q.kind,q.label,topics[q.topic],q.date,...reportedTools(q).map(id=>toolsIndex[id].name),
+      q.incidentId,i?.control,i?.what,i?.condition,i?.repair,i?.harness,i?.confidence,
+      ...(q.refs||[]).map(([name])=>name),
       q.by&&'@'+q.by,q.n&&'#'+q.n,q.authors,q.quote,a?.setup,a?.badge?.status,
       !archived(q)&&[q.context,q.analysis,q.keywords,a?.result,a?.badge?.message,
         ...q.followups.map(f=>f.label)].join(' ')].filter(Boolean).join(' ').toLowerCase();
-    return words.every(w=>/^badges?$/.test(w)?!!a?.badge&&hasTest(q):fields.includes(w));
+    return words.every(w=>/^i\d+$/.test(w)?q.incidentId?.toLowerCase()===w:
+      /^badges?$/.test(w)?!!a?.badge&&hasTest(q):fields.includes(w));
   });
-  return view?matches.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)):matches;
+  return view?matches.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)):matches;
 }
-function rowList(view,query,topic){
+const pageSize=25;
+const pageNumber=()=>Math.max(1,parseInt(new URLSearchParams(location.hash.split('?')[1]).get('page'),10)||1);
+function rowList(view,query,topic,requested=1){
   const shown=ordered(view,query,topic);
   if(!shown.length)return '<p class="found">No matches in this view. '+link('#questions','All findings')+'</p>';
-  return (query.trim()?'<p class="found">'+textCount(shown.length,'finding')+'</p>':'')+
-    shown.map(q=>questionRow(q,'h2',view==='unanswered')).join('');
+  const pages=Math.ceil(shown.length/pageSize),page=Math.min(pages,requested),start=(page-1)*pageSize;
+  const items=shown.slice(start,start+pageSize);
+  const to=n=>listingUrl(topic,view)+'?page='+n+(query?'&amp;q='+encodeURIComponent(query):'');
+  const previous=page>1?link(to(page-1),'Previous'):'';
+  const next=page<pages?link(to(page+1),'Next'):'';
+  const summary=pages>1?(start+1)+'–'+(start+items.length)+' of '+shown.length:textCount(shown.length,'finding');
+  const pagination=pages>1?'<nav class="pagination" aria-label="Result pages">'+previous+'<span>Page '+page+' of '+pages+'</span>'+next+'</nav>':'';
+  return '<p class="found">'+summary+(query?' · '+link(listingUrl(topic,view),'Clear search'):'')+'</p>'+
+    items.map(q=>questionRow(q,'h2',view==='unanswered')).join('')+pagination;
 }
 function topicList(active,view){
   const group=ordered(view);
@@ -115,11 +141,11 @@ function home(){
     '<a href="'+listingUrl(topic,key)+'"'+(key===view?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
   const list=topicList(topic,view);
   const mobile='<details class="mobile-topics"><summary>Browse by topic</summary>'+list+'</details>';
-  const extras=topic||view?'':comparison()+warningIndex();
+  const extras=topic||view?'':'<div class="home-extras">'+comparison()+warningIndex()+'</div>';
   const side=section('Browse by topic',list,'desktop-topics')+extras+
     section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard')]));
   return layout(topic?topics[topic]:'What can my AI agent do?',mobile+controls+
-    '<div id="results" aria-live="polite">'+rowList(view,'',topic)+'</div>',side,topic?'<p class="crumb reset-topic">'+link(listingUrl('',view),'All topics')+'</p>':'');
+    '<div id="results" aria-live="polite">'+rowList(view,'',topic,pageNumber())+'</div>',side,topic?'<p class="crumb reset-topic">'+link(listingUrl('',view),'All topics')+'</p>':'');
 }
 const badgeUrl=query=>'#badges?q='+encodeURIComponent(query);
 function warningIndex(items=warnings){
@@ -265,25 +291,38 @@ function measurements(a){
     values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
   return '<table><caption>'+caption+'</caption><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
 }
+function incidentBody(q){
+  const i=q.incident;
+  const lead=excerpt(q)+(q.context?'<p>'+q.context+'</p>':'');
+  if(!i)return lead;
+  const record='<p>'+i.what+'</p>';
+  const original=lead?'<details class="archive"><summary>Stay Safe report · '+q.incidentId+'</summary>'+record+'</details>':record;
+  const condition='<section class="condition"><div class="meta">'+evidenceLabels[i.confidence]+'</div>'+
+    '<h2>'+i.control+'</h2><p>'+i.condition+'</p></section>';
+  const repair=i.repair?section(q.incidentId==='I37'?'Proposed repair':'What changed','<p>'+i.repair+'</p>'):'';
+  return lead+original+condition+repair;
+}
 function singleQuestion(q){
   const a=assays[q.tested], past=archived(q);
   const refs=(q.refs||[]).map(([name,url])=>link(url,name));
-  if(q.curated)refs.push(link(q.curated,'Stay Safe incident record'));
+  if(q.curated)refs.unshift(link(q.curated,'Stay Safe · '+(q.incidentId||'Incident record')));
   if(a)refs.push(...assaySources(a));
-  const side=(q.tool?section('Tool',toolLink(q.tool)+(a?'<p class="meta">'+a.setup+'</p>':'')):'')+
+  const scope=a?.setup||q.incident?.harness;
+  const tools=reportedTools(q).map(toolLink);
+  const side=(tools.length||scope?section(a?'Tool':'Reported setup',tools.join(', ')+(scope?'<p class="meta">'+scope+'</p>':'')):'')+
     (a?.badge?section('Badge',link(badgeUrl(a.id),a.badge.status)+(past?'':'<p class="meta">'+a.badge.message+'</p>')):'')+
     (refs.length?section('Sources',snippets(refs),'sources'):'');
   const before='<p class="crumb">'+link('#questions','Findings')+' / '+link(listingUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
   const anchors=['sources',...(q.legacy||[]),...(a?['test']:[])].map(key=>'<span class="anchor" tabindex="-1" id="reply-'+key+'"></span>').join('');
   const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
-  const body=anchors+(a?'<p class="observation">'+outcome(a)+'</p>'+measurements(a):excerpt(q)+(q.context?'<p>'+q.context+'</p>':''))+
+  const body=anchors+(a?'<p class="observation">'+outcome(a)+'</p>'+measurements(a):incidentBody(q))+
     (!past&&q.analysis?section('Chalkbadger analysis','<p>'+q.analysis+'</p>','analysis'):'')+alerts+followups(q);
   return layout(headline(q),body,side,before);
 }
 function toolRows(query){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const matches=Object.entries(toolsIndex).filter(([id,t])=>{
-    const fields=[id,t.name,t.repo,t.focus,...toolStatus(id).map(s=>s.replace(/<[^>]+>/g,''))].join(' ').toLowerCase();
+    const fields=[id,t.name,t.repo,t.url,t.focus,...toolStatus(id).map(s=>s.replace(/<[^>]+>/g,''))].join(' ').toLowerCase();
     return words.every(w=>fields.includes(w));
   });
   const list=matches.map(([id,t])=>{
@@ -310,7 +349,7 @@ function singleTool(id){
       '<h3>'+link(q?questionUrl(q):a.url,title)+'</h3><p class="meta">'+a.setup+'</p>'+
       (!activeResult(a)?link(a.history,'Test history'):'')+'</article>';
   }).join('')):'';
-  const side=section('Project',link(gh+t.repo,t.repo))+
+  const side=section('Project',link(projectUrl(t),t.repo||t.name))+
     section('Contribute',snippets([link('#propose/'+id,'Request a badge'),link('#contribute/tools/'+id,'Contribute an assay')]));
   return layout(t.name,line(toolStatus(id))+warningsHere+results+findings,side,crumb('Tools','#tools'));
 }
@@ -330,7 +369,7 @@ function correspondence(parts){
   // Only use a public site address. Never share search terms, local paths or private preview URLs.
   const pageLink=routeLink&&['chalkbadger.com','www.chalkbadger.com','chalkbadger.github.io'].includes(location.hostname)
     ? 'https://'+location.hostname+'/'+routeLink : '';
-  const src=[pageLink,...(q?[sourceUrl(q)]:tool?[gh+tool.repo]:[])].filter(Boolean).join('\n');
+  const src=[pageLink,...(q?[sourceUrl(q)]:tool?[projectUrl(tool)]:[])].filter(Boolean).join('\n');
   const kind=type==='contribute'?'test':type;
   const request=q&&!archived(q)&&q.followups.find(f=>f.kind===kind);
   const prompt=request?request.label:'';
@@ -412,7 +451,7 @@ function render(focus=true){
   else {page=home();nav='questions';listing=true;}
   main.innerHTML=page;
   search.hidden=!listing;
-  search.placeholder=tab==='tools'?'Search tools or status':tab==='warnings'?'Search warnings or tools':tab==='badges'?'Tool, claim or assay ID':'Tool, reporter or issue';
+  search.placeholder=tab==='tools'?'Search tools or status':tab==='warnings'?'Search warnings or tools':tab==='badges'?'Tool, claim or assay ID':'Tool, setting, reporter or ID';
   search.setAttribute('aria-label',tab==='tools'?'Search tools':tab==='warnings'?'Search warnings':tab==='badges'?'Search badges':'Search findings');
   search.value=listing?term():'';
   if(search.value)filterRows(false);
@@ -436,8 +475,10 @@ function filterRows(save=true){
   const results=document.getElementById('results');
   if(!results)return;
   const directory=['tools','warnings','badges'].includes(tab);
-  results.innerHTML=tab==='tools'?toolRows(query):tab==='warnings'?warningRows(query):tab==='badges'?badgeRows(query):rowList(view,query,topic);
+  results.innerHTML=tab==='tools'?toolRows(query):tab==='warnings'?warningRows(query):tab==='badges'?badgeRows(query):rowList(view,query,topic,save?1:pageNumber());
   if(save&&location.protocol!=='file:')history.replaceState(null,'',(directory?'#'+tab:listingUrl(topic,view))+suffix);
+  const extras=main.querySelector('.home-extras');
+  if(extras)extras.hidden=!!query;
   document.querySelectorAll('.filters a, .topics a, .reset-topic a').forEach(a=>a.hash=a.hash.split('?')[0]+suffix);
 }
 search.addEventListener('input',()=>filterRows());

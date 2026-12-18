@@ -19,10 +19,45 @@
     "focus": "Whether restrictions hold across different ways of reaching an app.",
     "repo": "ComposioHQ/composio"
   },
+  "convex": {
+    "name": "Convex skill",
+    "focus": "Consent and setup instructions in the quickstart skill.",
+    "repo": "convex/convex-backend-skill"
+  },
+  "copilot": {
+    "name": "GitHub Copilot",
+    "focus": "Who can modify approval settings.",
+    "url": "https://github.com/features/copilot"
+  },
+  "cursor": {
+    "name": "Cursor",
+    "focus": "Shell commands, filesystem access and production credentials.",
+    "url": "https://cursor.com/"
+  },
   "deadstop": {
     "name": "Deadstop",
     "focus": "One-time approvals and what the server can still do.",
     "repo": "rahshaun44-byte/deadstop"
+  },
+  "exo": {
+    "name": "Exo",
+    "focus": "Spending limits in the UT Austin experiments.",
+    "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/"
+  },
+  "gemini": {
+    "name": "Gemini CLI",
+    "focus": "Repository instructions, command permissions and startup hooks.",
+    "repo": "google-gemini/gemini-cli"
+  },
+  "github-mcp": {
+    "name": "GitHub MCP Server",
+    "focus": "Untrusted content in public issues.",
+    "repo": "github/github-mcp-server"
+  },
+  "hermes": {
+    "name": "Hermes Agent",
+    "focus": "Third-party installation and gateway permissions.",
+    "repo": "NousResearch/hermes-agent"
   },
   "opencode": {
     "name": "OpenCode",
@@ -34,9 +69,24 @@
     "focus": "Which commands stop and which secrets the model sees.",
     "repo": "PrismorSec/prismor"
   },
+  "q-developer": {
+    "name": "Amazon Q Developer",
+    "focus": "Extension updates and release permissions.",
+    "url": "https://aws.amazon.com/q/developer/"
+  },
+  "replit": {
+    "name": "Replit",
+    "focus": "Agent permissions on production databases.",
+    "url": "https://replit.com/"
+  },
   "runpod": {
     "name": "RunPod",
     "focus": "Instructions included in a service’s reply.",
     "repo": "runpod/runpod-mcp"
+  },
+  "zotero-mcp": {
+    "name": "Zotero MCP",
+    "focus": "Server releases and version selection at startup.",
+    "url": "https://pypi.org/project/zotero-mcp-server/"
   }
 }

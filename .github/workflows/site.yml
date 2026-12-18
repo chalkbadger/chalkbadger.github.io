@@ -21,9 +21,13 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm test
-      - name: Confirm the public review copy matches this build
+      - name: Confirm the published copy matches this build
         if: hashFiles('index.html') != ''
         run: cmp preview.html index.html || { echo 'Run npm run snapshot and commit index.html'; exit 1; }
+      - name: Check the public Chalkbadger domain
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: npm run domain
       - name: Package the tested static files
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_PAGES == 'true'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

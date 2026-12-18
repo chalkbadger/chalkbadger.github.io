@@ -26,6 +26,46 @@ test('compiling unchanged records reproduces the deployed data', () => {
 const incident = rows => rows.find(q => q.kind === 'Incident');
 const direct = rows => rows.find(q => q.kind === 'Assay');
 const report = rows => rows.find(q => q.kind === 'Research report');
+const archived = rows => rows.find(q => q.incidentId);
+const firstRecord = archive => Object.values(archive.records)[0];
+const exampleTool = { name: 'Example', focus: 'Testing', url: 'https://example.com/' };
+
+function addExternal(rows, changes = {}) {
+  rows.push({
+    id: 'example-external', kind: 'External report', topic: incident(rows).topic, title: 'Example report',
+    role: 'Reported by', authors: 'Example author', label: 'Source publication', url: exampleTool.url,
+    followups: [], ...changes
+  });
+}
+
+test('external reports support explicit attribution, optional dates and multiple tools', t => {
+  const { dir, update } = fixture(t);
+  update('tools', tools => tools.example = exampleTool);
+  update('questions', rows => {
+    incident(rows).alsoTools = ['example'];
+    report(rows).alsoTools = ['example'];
+    addExternal(rows, { tool: 'example', alsoTools: ['codex'] });
+    addExternal(rows, { id: 'example-research', role: 'Research by', date: '1 Dec 2026' });
+    addExternal(rows, { id: 'example-coverage', role: 'Covered by' });
+    addExternal(rows, { id: 'example-source', role: 'Source' });
+  });
+  const cases = runInNewContext(compileContent(dir) + 'cases');
+  const q = cases.find(q => q.id === 'example-external');
+  assert.equal(q.date, undefined);
+  assert.equal(q.updated, undefined);
+  assert.equal(q.tool, 'example');
+  assert.equal(q.alsoTools[0], 'codex');
+  assert.equal(cases.find(q => q.id === 'example-research').updated, '1 Dec 2026');
+});
+
+test('compiled reports contain each incident once and retain the source revision', () => {
+  const archive = JSON.parse(readFileSync('content/incidents.json', 'utf8'));
+  const { cases, archiveRevision } = runInNewContext(compileContent() + '({ cases, archiveRevision })');
+  assert.equal(archiveRevision, archive.revision);
+  const linked = cases.filter(q => q.incidentId);
+  assert.equal(linked.length, Object.keys(archive.records).length);
+  for (const q of linked) assert.deepEqual(structuredClone(q.incident), archive.records[q.incidentId]);
+});
 
 test('zero follow-ups stays empty and direct assays inherit their evidence', t => {
   const { dir, update } = fixture(t);
@@ -100,6 +140,36 @@ for (const [name, collection, edit, reason] of [
   ['duplicate question', 'questions', q => q.push(q[0]), /unique question IDs/],
   ['reports route collision', 'questions', q => incident(q).id = 'reports', /Invalid question ID/],
   ['topic route collision', 'questions', q => incident(q).id = 'topic', /Invalid question ID/],
+  ['undated incident', 'questions', q => delete incident(q).date, /\.date/],
+  ['undated research', 'questions', q => delete report(q).date, /\.date/],
+  ['undated assay', 'questions', q => delete direct(q).date, /\.date/],
+  ['invalid external date', 'questions', q => addExternal(q, { date: '31 Feb 2026' }), /real date/],
+  ['missing role', 'questions', q => addExternal(q, { role: undefined }), /attribution role/],
+  ['invalid role', 'questions', q => addExternal(q, { role: 'Rewritten by' }), /attribution role/],
+  ['unattributed external report', 'questions', q => addExternal(q, { authors: '' }), /authors/],
+  ['missing external label', 'questions', q => addExternal(q, { label: '' }), /label/],
+  ['non-HTTPS external report', 'questions', q => addExternal(q, { url: 'http://example.com/' }), /HTTPS/],
+  ['invalid external tool', 'questions', q => addExternal(q, { tool: 'unknown-tool' }), /unknown tool/],
+  ['unknown additional tool', 'questions', q => report(q).alsoTools = ['unknown-tool'], /unknown additional tool/],
+  ['repeated primary tool', 'questions', q => incident(q).alsoTools = [incident(q).tool], /primary tool/],
+  ['duplicate additional tool', 'questions', q => addExternal(q, { alsoTools: ['codex', 'codex'] }), /unique.*tools/],
+  ['tool with no source', 'tools', tools => delete tools.codex.repo, /exactly one/],
+  ['tool with two sources', 'tools', tools => tools.codex.url = exampleTool.url, /exactly one/],
+  ['non-HTTPS tool', 'tools', tools => tools.example = { ...exampleTool, url: 'http://example.com/' }, /HTTPS/],
+  ['GitHub issue without a repo', 'tools', tools => tools.codex = exampleTool, /GitHub repository/],
+  ['invalid archive revision', 'incidents', a => a.revision = 'z'.repeat(40), /revision/],
+  ['extra archive field', 'incidents', a => a.extra = 'Example', /unexpected field/],
+  ['invalid incident ID', 'incidents', a => a.records['Bad ID'] = firstRecord(a), /Invalid incident ID/],
+  ['missing incident field', 'incidents', a => delete firstRecord(a).control, /\.control/],
+  ['unknown incident field', 'incidents', a => firstRecord(a).extra = 'Example', /unexpected field/],
+  ['blank repair', 'incidents', a => firstRecord(a).repair = ' ', /\.repair/],
+  ['invalid confidence', 'incidents', a => firstRecord(a).confidence = 'Verified', /confidence/],
+  ['markup in archive', 'incidents', a => firstRecord(a).what = '<em>Example</em>', /plain text/],
+  ['unreferenced record', 'questions', q => delete archived(q).incidentId, /Unreferenced incident/],
+  ['missing record', 'questions', q => archived(q).incidentId = 'I99999999', /missing incident/],
+  ['missing curation link', 'questions', q => delete archived(q).curated, /\.curated/],
+  ['duplicate incident reference', 'questions', q => q.push({ ...archived(q), id: 'same-incident' }), /Repeated incident/],
+  ['archive on an assay', 'questions', q => direct(q).incidentId = 'I1', /unexpected field/],
   ['unattributed incident', 'questions', q => delete incident(q).by, /\.by/],
   ['invalid handle', 'questions', q => incident(q).by = '@example', /GitHub handle/],
   ['invalid issue', 'questions', q => incident(q).n = 0, /issue number/],

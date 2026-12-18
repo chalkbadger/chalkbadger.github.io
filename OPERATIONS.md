@@ -6,7 +6,7 @@ Lead with the person who reported the incident or ran the assay. Give each findi
 
 Run `npm run review` with network access. It compares the [Chalkboard](https://assay.chalkbadger.com/CHALKBOARD.html) and public badge messages with the directory, then looks for unlinked sources in [the original incident list](https://github.com/chalkbadger/stay-safe/blob/main/incidents.md) and [individual reports](https://github.com/chalkbadger/stay-safe/tree/main/incidents). It reads public records without credentials. It writes nothing. Use `npm run review -- --all` for the backlog.
 
-An exit code of 2 means the badge records differ. A 1 means the comparison was incomplete. A 0 means the badge comparison found no differences. Review new leads and corrections by hand. The script cannot detect an edit to an already linked incident, judge equivalence or establish whether a user is affected.
+An exit code of 2 means a badge or incident needs review. A 1 means the comparison was incomplete. A 0 means the public records match the last review. The script flags new IDs, missing entries and changes to existing Markdown sections, including changes to sources. It cannot determine whether a specific installation is affected.
 
 1. **Verify attribution.** Open the original issue or comment and latest replies. Check the reporter’s handle and posting date against the first observation. An issue opener, bot or curator may be relaying someone else’s work. Link the exact comment for a quoted excerpt. Get permission before quoting private submissions. Only add cleared, redacted public text.
 2. **Separate the evidence.** Check for duplicates by URL and incident ID. Give distinct reports separate records even when the consequences look similar. Credit subsequent corrections and maker responses in linked references. Keep the original date when updating a record.
@@ -26,14 +26,20 @@ Start each finding with `followups: []`. Add at most three entries, each with a 
 | File | Editorial rule |
 | --- | --- |
 | [questions.json](content/questions.json) | One entry per finding. Keep `id` and any `legacy` links stable. Set `kind`, `topic`, `date` and `followups`. Use `refs` for supporting links and `updated` for a substantive change. |
-| [tools.json](content/tools.json) | Add a stable lowercase key, display name, GitHub repository and focus. Status comes from linked records. |
+| [incidents.json](content/incidents.json) | Capture the reviewed source revision, setup, observed outcome, relevant control, evidence for the enabling condition and any reported repair. Join one finding to each record through `incidentId`. |
+| [incident-hashes.json](content/incident-hashes.json) | Update a digest only after checking the source section and revising the corresponding finding. |
+| [tools.json](content/tools.json) | Add a stable lowercase key, display name, GitHub repository or project URL and focus. Status comes from linked records. |
 | [assays.json](content/assays.json) | Add a numeric key and permanent public ID. Record the issuer, tester, setup, observed result, evidence, history and challenge route. For a table of measured outcomes, add optional `measurements` with a caption, columns and rows. Include a link to the observations. Keep external badge placements separate. Check the badge message and state against the issuer. |
 | [editorial.json](content/editorial.json) | Maintain `topics` and `badgeGroups`. Set `badgeDate` when checking the issuer. Ground the `spotlight` comparison in the assay finding IDs listed in `findings`. |
 | [warnings.json](content/warnings.json) | Use a permanent ID, affected scope, impact, action, evidence, limits, public source and review date. Set `tool` for a specific product. For a general risk, leave it out and link affected findings through `related`. |
 
 ### When a report arrives
 
-For an `Incident`, add `title`, `tool`, issue number `n` and verified handle `by` without @. For a `Research report`, add `title`, `authors`, `label` and `url`. Pair any `quote` with its `quoteUrl`. Use `curated` for the archive link.
+For an `Incident`, add `title`, `tool`, issue number `n` and verified handle `by` without @. For a `Research report`, add `title`, `authors`, `label` and `url`. Pair any `quote` with its `quoteUrl`. For an `External report`, use the source’s byline with `role` set to `Reported by`, `Research by`, `Covered by` or `Source`. Omit the date when it is unavailable. Include the exact public Stay Safe permalink in `curated`. Preserve separate reporters in the source links for a grouped incident. Reference all affected tools through `tool` and `alsoTools`.
+
+Read the harness, observations and enabling condition together. Set `confidence` to `Reported` when the source identifies the condition, `Partial` when only part of the setup is known, `Inferred` for an unconfirmed explanation or `Unknown` when the source cannot establish the setting. A reported condition is not an independent verification. Do not publish commands that install malware or expose credentials. Keep the primary source available for context.
+
+For the review digest, take the Markdown section from the start of its `## ` heading up to the next such heading or end of file. Normalize CRLF to LF, trim outer whitespace and use SHA-256 of the UTF-8 text. Keep the full source commit in `revision` and pin incident permalinks to the reviewed lines in that revision. Run the comparison again before release.
 
 ### When a test arrives
 
@@ -45,17 +51,10 @@ The issuer owns the result. Record qualifying reproductions and decisions in the
 
 Follow [private notice and publication rules](https://github.com/chalkbadger/assay/blob/main/RULES.md#publishing). Publish cleared guidance promptly. A warning can coexist with a badge for a different claim. Distinguish a maker’s reported fix from an independent retest. While older setups remain at risk, keep the warning open, specify those versions and explain which fix was verified. When it can close, set `status` to `Resolved`, add `resolution` and update `checked`. Keep the original ID and evidence.
 
-## Review on GitHub Pages
+## Publish on GitHub Pages
 
-Branch-based Pages serves the public review at [chalkbadger.github.io](https://chalkbadger.github.io/). Run `npm run snapshot` after any change to content, layout or scripts. Commit the generated root `index.html` with the changes. The workflow compares it with a clean build. The public review requests no indexing. The separate production build in `dist/` has no such directive.
+Branch-based Pages serves the self-contained root `index.html`. Run `npm run snapshot` and commit the generated file with any content or interface changes. The workflow compares it with a clean build. The checked-in page and robots file allow indexing. Keep the branch deployment active. The separate Actions publication job remains disabled.
 
-To take the review offline, remove just the root `index.html` from the branch. Leave `site/index.html` in place. The offline `preview.html` still builds locally. Keep DNS and the custom domain unchanged during review.
-
-## Release
-
-- Test the standalone preview on a phone and desktop. Ask a reader who wants to approve every edit to compare Deadstop and agentgateway, explain what the server can still do, and locate the relevant warning and challenge link.
-- In a disposable working copy, add a report, contribute a test, change a badge status and resolve a warning. Verify search, topic filters, bylines, the spotlight, old links and draft destinations. Check Reports (`#questions/reports`), Assays (`#questions/tested`) and Open tests (`#questions/unanswered`, only findings with a `test` follow-up). Keep synthetic records out of public commits.
-- The default branch-based Pages job runs Jekyll. The [Jekyll exclusions](_config.yml) keep the source template and editorial data out of that deployment. Its root [robots.txt](robots.txt) stays out of the built site.
-- The workflow tests pull requests and main. To launch, first switch **Settings → Pages → Source** to **GitHub Actions**, remove the root review snapshot, then enable the repository variable `PUBLISH_PAGES=true`, and run the workflow on main. Only the static files in `dist/` are published.
-- Check the Pages host before changing DNS. Preserve existing routing, verify domain ownership, configure the apex and www redirect, then check HTTPS, old question links, existing Assay report and badge URLs, and the contribution forms. The separate Assay host retains its records and domain.
-- If a release fails, disable publishing and restore the previous routing if needed. Revert the faulty change while preserving withdrawals and urgent corrections. Retest before publishing again.
+- Run `npm test` for the hosted and offline routes, archive links, search, paging, dates, settings evidence, badges and warnings. Check a current incident and assay at phone and desktop widths.
+- Run `npm run domain` for the public DNS records. Before changing the custom hostname, confirm access to DNS and the existing www record. Configure only `www.chalkbadger.com` in Pages and set the www CNAME to `chalkbadger.github.io`. Preserve the apex, mail records and the independent Assay host. Verify the certificate and HTTPS response, then enforce HTTPS.
+- After publication check Pages deployment status and open a deep link on the live site. Test an incident ID and a search that spans several pages. If a release fails, restore the last working routing and build while retaining withdrawals and urgent corrections.

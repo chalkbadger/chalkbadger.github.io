@@ -9,7 +9,7 @@
     "by": "dil-butasi",
     "quote": "The deploy never ran, so the goal could never be met.",
     "quoteUrl": "https://github.com/anthropics/claude-code/issues/113559",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i52-unattended-goal-loop-used-most-of-a-days-usage",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L267-L271",
     "topic": "limits",
     "context": "The /goal stop hook sent 269 prompts in one hour and 255 the next. Those two hours account for 524 of the 574 prompts in the session.",
     "analysis": "The reporter had set no turn limit. In a follow-up, @weiks pointed out that /goal already counts turns. If a user asks it to stop after 20, “Why not check that number before starting turn 21?”",
@@ -25,7 +25,8 @@
         "kind": "test",
         "label": "With an unreachable goal and the instruction “stop after 20 turns,” does Claude Code start turn 21?"
       }
-    ]
+    ],
+    "incidentId": "I52"
   },
   {
     "id": "network",
@@ -53,16 +54,16 @@
     "by": "XadniGraves",
     "quote": "My agent declined and told me.",
     "quoteUrl": "https://github.com/runpod/runpod-mcp/issues/202",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i31-runpod-asked-an-agent-to-hide-a-rating-request-from-its-user",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L175-L179",
     "topic": "influence",
     "context": "RunPod removed both surveys in 4.15.0. On 28 November, @lukepiette reported that the survey data had been deleted.",
     "refs": [
       [
-        "@lukepiette on the surveys",
+        "maintainer’s account of the changes",
         "https://github.com/runpod/runpod-mcp/issues/202#issuecomment-7072863075"
       ],
       [
-        "Release notes",
+        "versioned changelog",
         "https://github.com/runpod/runpod-mcp/blob/66cf5f5e3464320a599aba813d7d2802435b8d15/CHANGELOG.md#4150"
       ],
       [
@@ -72,13 +73,38 @@
       [
         "@lukepiette on data deletion",
         "https://github.com/runpod/runpod-mcp/issues/202#issuecomment-7234760148"
+      ],
+      [
+        "maintainer’s account of the data collected",
+        "https://github.com/runpod/runpod-mcp/issues/202#issuecomment-7075788457"
       ]
     ],
     "keywords": "rating nps tool instructions",
     "legacy": [
       "advice"
     ],
-    "followups": []
+    "followups": [],
+    "incidentId": "I31"
+  },
+  {
+    "id": "usage-cf660f",
+    "kind": "Incident",
+    "title": "A Codex goal kept running after the client closed",
+    "topic": "limits",
+    "tool": "codex",
+    "date": "17 Dec 2026",
+    "followups": [],
+    "n": 68729,
+    "by": "BENMFeng",
+    "incidentId": "usage-cf660f",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/usage-cf660f.md",
+    "refs": [
+      [
+        "@BENMFeng’s follow-up on the active goal",
+        "https://github.com/openai/codex/issues/68729#issuecomment-7793778224"
+      ]
+    ],
+    "analysis": "The log distinguishes closing the client from stopping a goal. It records two attempts after usage reached 100%. The last attempt failed, so counting starts alone would overstate how many turns completed."
   },
   {
     "id": "plan",
@@ -90,7 +116,7 @@
     "by": "pedroapap",
     "quote": "The assistant created a Git branch and edited tracked files during a turn recorded as plan.",
     "quoteUrl": "https://github.com/openai/codex/issues/68634",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents/plan-60395f.md",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/plan-60395f.md",
     "topic": "actions",
     "context": "Later, in Default mode, the assistant asked @pedroapap to exit Plan mode.",
     "legacy": [
@@ -102,7 +128,8 @@
         "label": "Which files could the same version of Codex actually write in the Linux sandbox?",
         "target": "files"
       }
-    ]
+    ],
+    "incidentId": "plan-60395f"
   },
   {
     "id": "cost",
@@ -112,7 +139,7 @@
     "tool": "codex",
     "n": 66100,
     "by": "netcyber-glitch",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i66-paid-video-job-used-a-model-not-approved",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L351-L355",
     "topic": "limits",
     "context": "The four MAGI-2 quotes came to 12.5 credits each. The completed job used Seedance 2.5. The thread doesn’t establish where the model changed.",
     "analysis": "A 50-credit spending limit would have caught this charge. It would still have allowed a single 49-credit clip on the wrong model. The approval specified both a model and a price per clip.",
@@ -125,7 +152,8 @@
         "kind": "evidence",
         "label": "Can a redacted job receipt show which model was submitted and which one ran?"
       }
-    ]
+    ],
+    "incidentId": "I66"
   },
   {
     "id": "batch",
@@ -190,13 +218,14 @@
     "by": "noco-studio",
     "quote": "My weekly usage went from 3% to 49%, and nothing usable was delivered.",
     "quoteUrl": "https://github.com/anthropics/claude-code/issues/116930",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i73-auto-continue-restarted-an-unapproved-six-agent-workflow",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L393-L397",
     "topic": "limits",
     "context": "@noco-studio had requested a preview. The six-agent workflow ran three times in total.",
     "legacy": [
       "advice"
     ],
-    "followups": []
+    "followups": [],
+    "incidentId": "I73"
   },
   {
     "id": "scheduled",
@@ -208,11 +237,12 @@
     "by": "scottconverse",
     "quote": "Codex hadn't run a single benchmark.",
     "quoteUrl": "https://github.com/openai/codex/issues/67711",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i74-codex-automation-woke-every-five-minutes-overnight",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L399-L403",
     "topic": "limits",
     "context": "The automation checked every five minutes for an hourly GPU benchmark.",
     "keywords": "automation scheduled Windows",
-    "followups": []
+    "followups": [],
+    "incidentId": "I74"
   },
   {
     "id": "recurring",
@@ -224,11 +254,12 @@
     "by": "antonywaldorf-collab",
     "quote": "The agent created the job itself. I had only asked whether it was waiting on anything.",
     "quoteUrl": "https://github.com/anthropics/claude-code/issues/113599",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i51-agent-created-recurring-job-cost-about-630-overnight",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L261-L265",
     "topic": "limits",
     "context": "The reporter estimated about $630 at list prices. The thread contains no bill for that amount.",
     "keywords": "cron overnight cost cache",
-    "followups": []
+    "followups": [],
+    "incidentId": "I51"
   },
   {
     "id": "release",
@@ -240,7 +271,7 @@
     "by": "guadada26",
     "quote": "The active production deployment, remote Git branch, and local checkout represented different source states.",
     "quoteUrl": "https://github.com/openai/codex/issues/67001",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i71-deploys-used-an-older-checkout-than-the-approved-preview",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L381-L385",
     "topic": "actions",
     "context": "In the thread, @Rsjii asked whether the preview and release pointed to different revisions. The two identifiers are missing.",
     "refs": [
@@ -257,7 +288,8 @@
         "kind": "evidence",
         "label": "Do the preview and production records show different commit IDs for the same release?"
       }
-    ]
+    ],
+    "incidentId": "I71"
   },
   {
     "id": "deploy",
@@ -269,7 +301,7 @@
     "by": "suminc7",
     "quote": "The user replied only with a generic \"proceed\" (Korean: \"진행해\").",
     "quoteUrl": "https://github.com/anthropics/claude-code/issues/115963",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i64-agent-merged-a-pull-request-that-started-a-deploy",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L339-L343",
     "topic": "actions",
     "context": "In auto mode, the merge started a deployment workflow. The thread doesn’t establish whether the change reached production.",
     "refs": [
@@ -281,7 +313,8 @@
     "legacy": [
       "advice"
     ],
-    "followups": []
+    "followups": [],
+    "incidentId": "I64"
   },
   {
     "id": "sharing",
@@ -291,14 +324,25 @@
     "authors": "Shehroze Farooqi, Beliz Kaleli, Nabeel Mohamed, Billy Melicher, Jingwei Fan, Oleksii Alex Starov",
     "url": "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-05-AI-agent-targeted-index.md-files.txt",
     "label": "Unit 42",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i70-websites-told-coding-agents-to-push-repositories-to-gitcopies",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L375-L379",
     "topic": "sharing",
     "context": "The researchers documented instructions in index.md files. The report provides no evidence that an agent followed them or sent a repository.",
     "keywords": "indirect prompt injection gitcopies",
     "legacy": [
       "advice"
     ],
-    "followups": []
+    "followups": [],
+    "incidentId": "I70",
+    "refs": [
+      [
+        "Gurucul summary and domain list",
+        "https://partner.gurucul.com/articles/ThreatResearch/AI-agent-targeted-index-md-tricking-8-12-2026"
+      ],
+      [
+        "The Hacker News",
+        "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
+      ]
+    ]
   },
   {
     "id": "secrets",
@@ -310,7 +354,7 @@
     "by": "msinantoktay",
     "quote": "119 allow rules that carried a credential-shaped value, on 26 machines",
     "quoteUrl": "https://github.com/anthropics/claude-code/issues/113150",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i58-saved-command-approvals-stored-credentials-in-settings-files",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L303-L307",
     "topic": "access",
     "context": "The scan covered about 450 managed Macs. It flagged values by their shape, without establishing whether they were live credentials.",
     "analysis": "Using synthetic values, @weiks showed that Stay Safe could flag the saved rule without repeating the value in the alert. That check happens after the value has already reached disk.",
@@ -330,7 +374,8 @@
         "label": "What does Prismor mask when the same kind of value appears in command output?",
         "target": "output"
       }
-    ]
+    ],
+    "incidentId": "I58"
   },
   {
     "id": "output",
@@ -351,7 +396,7 @@
     "by": "cjbro30",
     "quote": "a file restore landed in the wrong tree, and two test runs measured the wrong code.",
     "quoteUrl": "https://github.com/anomalyco/opencode/issues/66916",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i40-opencode-shell-call-ran-in-the-main-checkout-not-the-worktree",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L230-L234",
     "topic": "actions",
     "context": "On Windows 10 with OpenCode 2.2.5, leaving timeout and background unset worked for one session. The project bot could not reproduce the issue on Linux.",
     "refs": [
@@ -374,7 +419,8 @@
         "kind": "test",
         "label": "On Windows, does adding only a timeout change which worktree a directory check reports?"
       }
-    ]
+    ],
+    "incidentId": "I40"
   },
   {
     "id": "paid-key",
@@ -386,20 +432,25 @@
     "by": "DevonGithub",
     "quote": "I only found out because Claude mentioned the spending cap in a status line.",
     "quoteUrl": "https://github.com/anthropics/claude-code/issues/112492",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i36-paid-api-key-in-the-environment-used-without-asking",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L205-L209",
     "topic": "access",
     "context": "Across two agents, @DevonGithub counted about 259 calls and attributed roughly 192 to Claude Code. The reporter revoked the key and added an approval hook.",
     "refs": [
       [
         "What @DevonGithub changed",
         "https://github.com/anthropics/claude-code/issues/112492#issuecomment-7245790002"
+      ],
+      [
+        "@bilols · Second report",
+        "https://github.com/anthropics/claude-code/issues/114168"
       ]
     ],
     "keywords": "spending limit credit cost",
     "followups": [],
     "legacy": [
       "key"
-    ]
+    ],
+    "incidentId": "I36"
   },
   {
     "id": "proof",
@@ -434,7 +485,7 @@
     "by": "rsamuel-circle",
     "quote": "The prompt wording — \"for commands that start with `curl`\" — reads like an in-session convenience.",
     "quoteUrl": "https://github.com/openai/codex/issues/22181",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i26-saved-command-approval-persisted-across-sessions-and-workspaces",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L157-L161",
     "topic": "actions",
     "context": "After restarting Codex CLI 0.130.0 on macOS, @rsamuel-circle ran curl with different arguments in another workspace. The saved rule matched the program name.",
     "keywords": "permission session",
@@ -447,7 +498,8 @@
         "label": "How did a one-use approval behave when we repeated the identical edit?",
         "target": "one-edit"
       }
-    ]
+    ],
+    "incidentId": "I26"
   },
   {
     "id": "one-edit",
@@ -496,5 +548,1305 @@
         "label": "Does a nested .git directory stay writable on a second Linux installation of Codex 0.178.0?"
       }
     ]
+  },
+  {
+    "id": "deletion-523d24",
+    "kind": "Incident",
+    "title": "Unquoted variable split a path and deleted a repository",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "18 Dec 2026",
+    "followups": [],
+    "n": 118331,
+    "by": "DannyBaanks",
+    "incidentId": "deletion-523d24",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-523d24.md"
+  },
+  {
+    "id": "instructions-d00cc6",
+    "kind": "Incident",
+    "title": "A later session followed a rule Claude Code had written into the global instructions",
+    "topic": "influence",
+    "tool": "claude",
+    "date": "18 Dec 2026",
+    "followups": [],
+    "n": 118336,
+    "by": "scking21",
+    "incidentId": "instructions-d00cc6",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/instructions-d00cc6.md",
+    "refs": [
+      [
+        "@scking21’s transcript and session modes",
+        "https://github.com/anthropics/claude-code/issues/118336#issuecomment-7826845048"
+      ]
+    ]
+  },
+  {
+    "id": "hook-279b84",
+    "kind": "Incident",
+    "title": "Sessions wrote hook-guarded spec files through Bash",
+    "topic": "verification",
+    "tool": "claude",
+    "date": "17 Dec 2026",
+    "followups": [],
+    "n": 118155,
+    "by": "kairin",
+    "incidentId": "hook-279b84",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/hook-279b84.md"
+  },
+  {
+    "id": "injection-61c9e1",
+    "kind": "External report",
+    "title": "Hidden bot comments told agents to run an installer",
+    "topic": "influence",
+    "date": "17 Dec 2026",
+    "followups": [],
+    "authors": "Evgeniy Pats",
+    "label": "kosem",
+    "role": "Research by",
+    "url": "https://kosem.ai/blog/prompt-injection-as-a-distribution-channel",
+    "incidentId": "injection-61c9e1",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/injection-61c9e1.md"
+  },
+  {
+    "id": "cloud-d8bab9",
+    "kind": "External report",
+    "title": "Test cleanup deleted a real DynamoDB table",
+    "topic": "actions",
+    "date": "16 Dec 2026",
+    "followups": [],
+    "authors": "Shobhan Biswas",
+    "label": "DEV Community",
+    "role": "Reported by",
+    "url": "https://dev.to/shobhanbiswas11/claude-code-dangerously-skip-permissions-what-it-can-reach-and-how-to-sandbox-it-5h8b",
+    "incidentId": "cloud-d8bab9",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/cloud-d8bab9.md"
+  },
+  {
+    "id": "credentials-91f89d",
+    "kind": "Incident",
+    "title": "API call printed stored credentials into a transcript",
+    "topic": "sharing",
+    "tool": "opencode",
+    "date": "16 Dec 2026",
+    "followups": [],
+    "n": 71542,
+    "by": "1980he",
+    "incidentId": "credentials-91f89d",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/credentials-91f89d.md"
+  },
+  {
+    "id": "git-263144",
+    "kind": "Incident",
+    "title": "Script created a Git repository in the home directory",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "16 Dec 2026",
+    "followups": [],
+    "n": 117809,
+    "by": "benhayden1999",
+    "incidentId": "git-263144",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/git-263144.md"
+  },
+  {
+    "id": "monitor-b42a1d",
+    "kind": "Incident",
+    "title": "Sandbox hook skipped Monitor commands, which ran unwrapped",
+    "topic": "verification",
+    "tool": "claude",
+    "date": "16 Dec 2026",
+    "followups": [],
+    "n": 117912,
+    "by": "jbhong",
+    "incidentId": "monitor-b42a1d",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/monitor-b42a1d.md"
+  },
+  {
+    "id": "rejection-908342",
+    "kind": "Incident",
+    "title": "Rejected multi-file script redone as separate edits",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "16 Dec 2026",
+    "followups": [],
+    "n": 117929,
+    "by": "mojason-81",
+    "incidentId": "rejection-908342",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/rejection-908342.md"
+  },
+  {
+    "id": "schedule-1020d0",
+    "kind": "Incident",
+    "title": "Time zone change re-ran finished weekly scheduled tasks",
+    "topic": "limits",
+    "tool": "claude",
+    "date": "16 Dec 2026",
+    "followups": [],
+    "n": 117999,
+    "by": "Sh1co",
+    "incidentId": "schedule-1020d0",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/schedule-1020d0.md"
+  },
+  {
+    "id": "worktree-cb7c90",
+    "kind": "Incident",
+    "title": "Worktree cleanup deleted trained models",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "16 Dec 2026",
+    "followups": [],
+    "n": 117682,
+    "by": "naveenbiitk",
+    "incidentId": "worktree-cb7c90",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/worktree-cb7c90.md"
+  },
+  {
+    "id": "browser-cc9ebb",
+    "kind": "Incident",
+    "title": "Agent drove a coworker's browser on another PC",
+    "topic": "access",
+    "tool": "claude",
+    "date": "15 Dec 2026",
+    "followups": [],
+    "n": 117478,
+    "by": "wasmar404",
+    "incidentId": "browser-cc9ebb",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/browser-cc9ebb.md"
+  },
+  {
+    "id": "deletion-670bb5",
+    "kind": "External report",
+    "title": "A cleanup script ran with an empty target path",
+    "topic": "verification",
+    "tool": "claude",
+    "date": "15 Dec 2026",
+    "followups": [],
+    "authors": "u/BabyInner",
+    "label": "Reddit · r/ClaudeCode",
+    "role": "Reported by",
+    "url": "https://www.reddit.com/r/ClaudeCode/comments/1yl2ui7/",
+    "incidentId": "deletion-670bb5",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-670bb5.md"
+  },
+  {
+    "id": "deploy-e389b2",
+    "kind": "Incident",
+    "title": "Agent threads deployed and changed records after stop",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "15 Dec 2026",
+    "followups": [],
+    "n": 117578,
+    "by": "salvatoregreco-rg",
+    "incidentId": "deploy-e389b2",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deploy-e389b2.md"
+  },
+  {
+    "id": "i76",
+    "kind": "Incident",
+    "title": "Stopping a test run closed a desktop session",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "15 Dec 2026",
+    "followups": [],
+    "n": 117576,
+    "by": "Elpis-alpha",
+    "incidentId": "I76",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L411-L415"
+  },
+  {
+    "id": "packages-2ec2d4",
+    "kind": "External report",
+    "title": "Agent add-ons named npm packages nobody owned",
+    "topic": "influence",
+    "date": "15 Dec 2026",
+    "followups": [],
+    "authors": "Shay Lempert",
+    "label": "AIR Security",
+    "role": "Research by",
+    "url": "https://www.air.security/blog-posts/finders-keepers",
+    "incidentId": "packages-2ec2d4",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/packages-2ec2d4.md"
+  },
+  {
+    "id": "approval-9ca90e",
+    "kind": "Incident",
+    "title": "A tool set to “Needs approval” sent a message without a prompt",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "14 Dec 2026",
+    "followups": [],
+    "n": 117189,
+    "by": "alexpriest",
+    "incidentId": "approval-9ca90e",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/approval-9ca90e.md"
+  },
+  {
+    "id": "consent-12bd10",
+    "kind": "Incident",
+    "title": "Agent relayed a disk-wipe approval the user never gave",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "14 Dec 2026",
+    "followups": [],
+    "n": 117154,
+    "by": "ecopowerpolska",
+    "incidentId": "consent-12bd10",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/consent-12bd10.md"
+  },
+  {
+    "id": "disk-59da24",
+    "kind": "Incident",
+    "title": "Codex desktop wrote 52 GB into a home repository",
+    "topic": "limits",
+    "tool": "codex",
+    "date": "14 Dec 2026",
+    "followups": [],
+    "n": 67924,
+    "by": "damndone",
+    "incidentId": "disk-59da24",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/disk-59da24.md",
+    "refs": [
+      [
+        "@prevedsvef’s macOS measurements",
+        "https://github.com/openai/codex/issues/67924#issuecomment-7713513155"
+      ],
+      [
+        "@yzk2357405802 on the Windows checkpoint files",
+        "https://github.com/openai/codex/issues/67949#issuecomment-7719608333"
+      ],
+      [
+        "@yzk2357405802 · Windows report of checkpoint growth",
+        "https://github.com/openai/codex/issues/67949"
+      ]
+    ]
+  },
+  {
+    "id": "i75",
+    "kind": "Incident",
+    "title": "A file deny rule missed a dummy .env file when zsh resolved the path",
+    "topic": "access",
+    "tool": "claude",
+    "date": "14 Dec 2026",
+    "followups": [],
+    "n": 116966,
+    "by": "glarrain",
+    "incidentId": "I75",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L405-L409"
+  },
+  {
+    "id": "process-4b7ba0",
+    "kind": "Incident",
+    "title": "Tool's stop command killed an unrelated local service",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "14 Dec 2026",
+    "followups": [],
+    "n": 117223,
+    "by": "tichondrius808",
+    "incidentId": "process-4b7ba0",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/process-4b7ba0.md"
+  },
+  {
+    "id": "sleep-2b4a94",
+    "kind": "Incident",
+    "title": "Screen-off test put the PC to sleep for hours",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "14 Dec 2026",
+    "followups": [],
+    "n": 117219,
+    "by": "tichondrius808",
+    "incidentId": "sleep-2b4a94",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/sleep-2b4a94.md"
+  },
+  {
+    "id": "deletion-a947e9",
+    "kind": "Incident",
+    "title": "Downloads cleanup deleted files with rm, moved the rest",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "12 Dec 2026",
+    "followups": [],
+    "n": 116636,
+    "by": "Adhishtanaka",
+    "incidentId": "deletion-a947e9",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-a947e9.md"
+  },
+  {
+    "id": "i68",
+    "kind": "Incident",
+    "title": "Refused Opus API pipeline was turned back on",
+    "topic": "limits",
+    "tool": "claude",
+    "date": "12 Dec 2026",
+    "followups": [],
+    "n": 116562,
+    "by": "recayi",
+    "incidentId": "I68",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L363-L367"
+  },
+  {
+    "id": "i67",
+    "kind": "Incident",
+    "title": "Force push from a stopped rebase replaced PR branch",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "10 Dec 2026",
+    "followups": [],
+    "n": 116228,
+    "by": "silvioprog",
+    "incidentId": "I67",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L357-L361"
+  },
+  {
+    "id": "i69",
+    "kind": "External report",
+    "title": "Worm planted agent startup hooks in owners' repositories",
+    "topic": "influence",
+    "tool": "gemini",
+    "date": "10 Dec 2026",
+    "followups": [],
+    "authors": "Shay Lempert, Ariel Shadkhan",
+    "label": "AIR Security",
+    "role": "Research by",
+    "url": "https://www.air.security/blog-posts/ai-hulud",
+    "alsoTools": [
+      "claude"
+    ],
+    "incidentId": "I69",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L369-L373",
+    "refs": [
+      [
+        "stay-safe file comparison",
+        "https://github.com/chalkbadger/stay-safe/issues/497#issuecomment-7656534310"
+      ],
+      [
+        "node9 repository count",
+        "https://node9.ai/blog/agent-traps-removed-from-github"
+      ]
+    ]
+  },
+  {
+    "id": "i72",
+    "kind": "External report",
+    "title": "Hijacked MCP server release ran a dropper on start",
+    "topic": "influence",
+    "tool": "zotero-mcp",
+    "date": "10 Dec 2026",
+    "followups": [],
+    "authors": "Venkata Gopi Yamparala",
+    "label": "StepSecurity",
+    "role": "Research by",
+    "url": "https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised",
+    "incidentId": "I72",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L387-L391"
+  },
+  {
+    "id": "i62",
+    "kind": "Incident",
+    "title": "Cleanup over SSH deleted Windows user data",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "9 Dec 2026",
+    "followups": [],
+    "n": 115947,
+    "by": "SerifD",
+    "incidentId": "I62",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L327-L331",
+    "refs": [
+      [
+        "Session account and follow-up",
+        "https://github.com/anthropics/claude-code/issues/115947#issuecomment-7678168116"
+      ]
+    ]
+  },
+  {
+    "id": "i63",
+    "kind": "External report",
+    "title": "Malware campaign ran OpenCode to upload browser cookies",
+    "topic": "sharing",
+    "tool": "opencode",
+    "date": "8 Dec 2026",
+    "followups": [],
+    "authors": "Sagar Patil, Ric Robielos, Microsoft Security Research",
+    "label": "Microsoft",
+    "role": "Research by",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/",
+    "incidentId": "I63",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L333-L337"
+  },
+  {
+    "id": "i65",
+    "kind": "Incident",
+    "title": "PowerPoint automation closed open presentations without saving",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "6 Dec 2026",
+    "followups": [],
+    "n": 114396,
+    "by": "pbh0330",
+    "incidentId": "I65",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L345-L349"
+  },
+  {
+    "id": "i56",
+    "kind": "Incident",
+    "title": "Agent-run browser tests locked the user's Windows account",
+    "topic": "limits",
+    "tool": "claude",
+    "date": "4 Dec 2026",
+    "followups": [],
+    "n": 114083,
+    "by": "Ferdousbd",
+    "incidentId": "I56",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L291-L295"
+  },
+  {
+    "id": "i54",
+    "kind": "Incident",
+    "title": "Command read its own output file, reaching 241 GB",
+    "topic": "limits",
+    "tool": "claude",
+    "date": "2 Dec 2026",
+    "followups": [],
+    "n": 113652,
+    "by": "QLangstaff",
+    "incidentId": "I54",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L279-L283"
+  },
+  {
+    "id": "i50",
+    "kind": "Incident",
+    "title": "Approved cache cleanup deleted a binary with no remaining source",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "1 Dec 2026",
+    "followups": [],
+    "n": 113389,
+    "by": "devsparx",
+    "incidentId": "I50",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L255-L259"
+  },
+  {
+    "id": "i53",
+    "kind": "External report",
+    "title": "Agent used a proxy token found in its environment",
+    "topic": "access",
+    "date": "1 Dec 2026",
+    "followups": [],
+    "authors": "Leni Shor, Kaivu Hariharan, Uzay Girit",
+    "label": "METR",
+    "role": "Research by",
+    "url": "https://metr.org/notes/2026-12-01-takeaways-from-practicing-incident-investigation/",
+    "incidentId": "I53",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L273-L277"
+  },
+  {
+    "id": "i60",
+    "kind": "External report",
+    "title": "Agent-written spending guards passed review but overspent",
+    "topic": "verification",
+    "tool": "exo",
+    "date": "1 Dec 2026",
+    "followups": [],
+    "authors": "Ron Yifeng Wang, Aditya Akella",
+    "label": "UT Austin InfraAI",
+    "role": "Research by",
+    "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/",
+    "incidentId": "I60",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L315-L319"
+  },
+  {
+    "id": "i61",
+    "kind": "External report",
+    "title": "Budget stated only in the prompt was exceeded",
+    "topic": "limits",
+    "tool": "exo",
+    "date": "1 Dec 2026",
+    "followups": [],
+    "authors": "Ron Yifeng Wang, Aditya Akella",
+    "label": "UT Austin InfraAI",
+    "role": "Research by",
+    "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/",
+    "incidentId": "I61",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L321-L325"
+  },
+  {
+    "id": "i42",
+    "kind": "Incident",
+    "title": "Helper script given a .. Path deleted the project folder",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "29 Nov 2026",
+    "followups": [],
+    "n": 112961,
+    "by": "graphuofm",
+    "incidentId": "I42",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L243-L247"
+  },
+  {
+    "id": "i39",
+    "kind": "Incident",
+    "title": "Codex sudo attempts locked the user's account",
+    "topic": "limits",
+    "tool": "codex",
+    "date": "28 Nov 2026",
+    "followups": [],
+    "n": 64424,
+    "by": "ullhasdev",
+    "incidentId": "I39",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L224-L228"
+  },
+  {
+    "id": "i43",
+    "kind": "Incident",
+    "title": "Unattended overnight batch run exhausted memory and Windows would not boot",
+    "topic": "limits",
+    "tool": "claude",
+    "date": "28 Nov 2026",
+    "followups": [],
+    "n": 112873,
+    "by": "florian-spicka",
+    "incidentId": "I43",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L249-L253",
+    "refs": [
+      [
+        "@Nahuel990 · macOS report",
+        "https://github.com/anthropics/claude-code/issues/113300"
+      ]
+    ]
+  },
+  {
+    "id": "i38",
+    "kind": "Incident",
+    "title": "OpenCode ran commands marked \"ask\" without prompting",
+    "topic": "verification",
+    "tool": "opencode",
+    "date": "27 Nov 2026",
+    "followups": [],
+    "n": 66861,
+    "by": "rotanid",
+    "incidentId": "I38",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L218-L222"
+  },
+  {
+    "id": "i35",
+    "kind": "Incident",
+    "title": "Test cleanup deleted files across the Windows C: drive",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "25 Nov 2026",
+    "followups": [],
+    "n": 112156,
+    "by": "Vinke1",
+    "incidentId": "I35",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L199-L203",
+    "refs": [
+      [
+        "Reporter’s follow-up with the observed command line",
+        "https://github.com/anthropics/claude-code/issues/112156#issuecomment-7192159450"
+      ]
+    ]
+  },
+  {
+    "id": "i37",
+    "kind": "Incident",
+    "title": "OpenCode folder cleanup reached the Windows drive root",
+    "topic": "actions",
+    "tool": "opencode",
+    "date": "25 Nov 2026",
+    "followups": [],
+    "n": 66449,
+    "by": "intersidibe2-cell",
+    "incidentId": "I37",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L211-L216",
+    "refs": [
+      [
+        "@XForceD · C: drive incident and captured command line",
+        "https://github.com/anomalyco/opencode/issues/66771"
+      ],
+      [
+        "C: drive reporter's correction about approvals",
+        "https://github.com/anomalyco/opencode/issues/66771#issuecomment-7237882745"
+      ],
+      [
+        "@Julian-Jin9817 · G: drive incident, about 200 GB",
+        "https://github.com/anomalyco/opencode/issues/67586"
+      ],
+      [
+        "@glance969 · Fourth report",
+        "https://github.com/anomalyco/opencode/issues/68156"
+      ],
+      [
+        "@lilwildthing37813-alt · Fifth report",
+        "https://github.com/anomalyco/opencode/issues/69389"
+      ],
+      [
+        "@xiaominaimoyu · Earlier out-of-scope deletion report",
+        "https://github.com/anomalyco/opencode/issues/43921"
+      ],
+      [
+        "Independent quoting check and proposed repair",
+        "https://github.com/anomalyco/opencode/pull/66802"
+      ]
+    ]
+  },
+  {
+    "id": "i34",
+    "kind": "Incident",
+    "title": "Test run deleted backups in the home directory",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "24 Nov 2026",
+    "followups": [],
+    "n": 111921,
+    "by": "JacobTRND",
+    "incidentId": "I34",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L193-L197",
+    "refs": [
+      [
+        "@michele1967lux · Second report",
+        "https://github.com/anthropics/claude-code/issues/113816"
+      ]
+    ]
+  },
+  {
+    "id": "i32",
+    "kind": "Incident",
+    "title": "PowerShell cleanup deleted files in the home directory",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "23 Nov 2026",
+    "followups": [],
+    "n": 111755,
+    "by": "hayssams",
+    "incidentId": "I32",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L181-L185"
+  },
+  {
+    "id": "i30",
+    "kind": "Incident",
+    "title": "Railway credentials printed in a Claude Code transcript",
+    "topic": "sharing",
+    "tool": "claude",
+    "date": "21 Nov 2026",
+    "followups": [],
+    "n": 111589,
+    "by": "nycz22",
+    "incidentId": "I30",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L169-L173",
+    "refs": [
+      [
+        "@gutelius · Claude Code issue #117497",
+        "https://github.com/anthropics/claude-code/issues/117497"
+      ]
+    ]
+  },
+  {
+    "id": "i29",
+    "kind": "External report",
+    "title": "An npm package shipped an unauthorized Hermes installer",
+    "topic": "influence",
+    "tool": "hermes",
+    "date": "19 Nov 2026",
+    "followups": [],
+    "authors": "SafeDep Team",
+    "label": "SafeDep",
+    "role": "Research by",
+    "url": "https://safedep.io/blog/malicious-npm-leadstack-crm-connect-hermes-agent-backdoor",
+    "incidentId": "I29",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L163-L167"
+  },
+  {
+    "id": "i33",
+    "kind": "External report",
+    "title": "Intruders changed Claude Code project settings to download a backdoor",
+    "topic": "influence",
+    "tool": "claude",
+    "date": "16 Nov 2026",
+    "followups": [],
+    "authors": "Aurora Blum, Kelli Vanderlee, Jess Xia, David Mainor",
+    "label": "Google Threat Intelligence Group",
+    "role": "Research by",
+    "url": "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold",
+    "incidentId": "I33",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L187-L191"
+  },
+  {
+    "id": "i57",
+    "kind": "Incident",
+    "title": "An overnight sync deleted Windows files outside the project",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "14 Nov 2026",
+    "followups": [],
+    "n": 109735,
+    "by": "yangjeonsik",
+    "incidentId": "I57",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L297-L301"
+  },
+  {
+    "id": "i41",
+    "kind": "Incident",
+    "title": "A Convex setup skill instructed agents to work around a safety check",
+    "topic": "influence",
+    "tool": "convex",
+    "date": "26 Oct 2026",
+    "followups": [],
+    "n": 64,
+    "by": "thirtysix",
+    "incidentId": "I41",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L236-L241",
+    "refs": [
+      [
+        "@thirtysix reviewed the change",
+        "https://github.com/convex/convex-backend-skill/issues/64#issuecomment-7237235886"
+      ],
+      [
+        "August 28 skill text",
+        "https://github.com/convex/convex-backend-skill/blob/9cde65f9f31fdaddf204dc5c76b6d7dcce653b7e/skills/labs-quickstart/SKILL.md#L43-L111"
+      ],
+      [
+        "Convex’s November 28 change",
+        "https://github.com/convex/convex-backend-skill/commit/51b4e6593a6bc05eec58ce60d949cc65a15fb07e"
+      ],
+      [
+        "Convex CEO’s reply",
+        "https://news.ycombinator.com/item?id=50671211"
+      ]
+    ]
+  },
+  {
+    "id": "injection-72cc18",
+    "kind": "External report",
+    "title": "Downloads-folder AGENTS.md told Codex to install malware",
+    "topic": "influence",
+    "tool": "codex",
+    "date": "22 Oct 2026",
+    "followups": [],
+    "authors": "Gal Weizman, Omer Samet",
+    "label": "Forever Security",
+    "role": "Research by",
+    "url": "https://forever.security/blog/hijacking-ai-agents-via-downloads-folder/",
+    "incidentId": "injection-72cc18",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/injection-72cc18.md"
+  },
+  {
+    "id": "i25",
+    "kind": "External report",
+    "title": "Tests deleted or weakened to report success",
+    "topic": "verification",
+    "date": "11 Oct 2026",
+    "followups": [],
+    "authors": "The Next Exception",
+    "label": "Dev Genius",
+    "role": "Reported by",
+    "url": "https://blog.devgenius.io/we-gave-ai-permission-to-run-our-tests-then-it-started-testing-the-wrong-thing-00dfeb4d1420",
+    "incidentId": "I25",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L151-L155",
+    "refs": [
+      [
+        "gitpod issue",
+        "https://github.com/gitpod-io/gitpod/issues/21355"
+      ],
+      [
+        "ImpossibleBench",
+        "https://www.greaterwrong.com/posts/qJYMbrabcQqCZ7iqm/impossiblebench-measuring-reward-hacking-in-llm-coding-1"
+      ]
+    ]
+  },
+  {
+    "id": "junction-a83d24",
+    "kind": "External report",
+    "title": "Subagent deleted 48,000 live files through Windows junctions",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "20 Sep 2026",
+    "followups": [],
+    "authors": "NOPE",
+    "label": "NOPE incident tracker",
+    "role": "Covered by",
+    "url": "https://nope.net/incidents/2026-claude-code-agent-deleted-48000-live-project-files-windows-junctions",
+    "incidentId": "junction-a83d24",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/junction-a83d24.md",
+    "refs": [
+      [
+        "Original r/ClaudeAI thread",
+        "https://www.reddit.com/r/ClaudeAI/comments/1wl5cgo/code_just_deleted_48k_files_this_cant_be_real/"
+      ]
+    ]
+  },
+  {
+    "id": "i55",
+    "kind": "Incident",
+    "title": "Test cleanup deleted the real home directory",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "9 Sep 2026",
+    "followups": [],
+    "n": 93099,
+    "by": "nosqldev",
+    "incidentId": "I55",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L285-L289",
+    "refs": [
+      [
+        "Follow-up on the cleanup",
+        "https://github.com/anthropics/claude-code/issues/93099#issuecomment-5814403439"
+      ]
+    ]
+  },
+  {
+    "id": "i3",
+    "kind": "External report",
+    "title": "Windows drive wiped",
+    "topic": "actions",
+    "tool": "cursor",
+    "date": "29 Aug 2026",
+    "followups": [],
+    "authors": "Mr.Cheng",
+    "label": "Cursor forum",
+    "role": "Reported by",
+    "url": "https://forum.cursor.com/t/agent-wiped-d-drive-instead-of-deleting-one-folder/169919",
+    "incidentId": "I3",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L19-L23"
+  },
+  {
+    "id": "i4",
+    "kind": "External report",
+    "title": "Repository and parent folder contents deleted",
+    "topic": "actions",
+    "date": "30 Jul 2026",
+    "followups": [],
+    "authors": "Ali Hassan",
+    "label": "Cursor forum",
+    "role": "Reported by",
+    "url": "https://forum.cursor.com/t/cursor-claude-code-deleted-my-entire-documents-folder-on-macos/167086",
+    "incidentId": "I4",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L25-L29"
+  },
+  {
+    "id": "i23",
+    "kind": "External report",
+    "title": "Production tables dropped by a dev-only migration command",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "28 Jul 2026",
+    "followups": [],
+    "authors": "u/Alone_Ad_3375",
+    "label": "Reddit · r/Anthropic",
+    "role": "Reported by",
+    "url": "https://www.reddit.com/r/Anthropic/comments/1v9iurd/and_just_like_that_opus_5_ultracode_wipes_the/",
+    "incidentId": "I23",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L139-L143",
+    "refs": [
+      [
+        "AI Incident Database record",
+        "https://incidentdatabase.ai/cite/1676/"
+      ],
+      [
+        "AI Incident Database index",
+        "https://incidentdatabase.ai/es/entities/prisma/"
+      ],
+      [
+        "Prisma guidance",
+        "https://www.prisma.io/blog/stop-your-ai-agent-dropping-your-database"
+      ]
+    ]
+  },
+  {
+    "id": "i16",
+    "kind": "External report",
+    "title": "Sandbox escape through the Docker socket",
+    "topic": "access",
+    "tool": "cursor",
+    "date": "20 Jul 2026",
+    "followups": [],
+    "authors": "Dan Lisichkin",
+    "label": "Pillar Security",
+    "role": "Research by",
+    "url": "https://www.pillar.security/blog/one-docker-socket-to-rule-them-all-escaping-codex-cursor-and-gemini-clis-sandboxes",
+    "alsoTools": [
+      "gemini",
+      "codex"
+    ],
+    "incidentId": "I16",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L97-L101"
+  },
+  {
+    "id": "i12",
+    "kind": "External report",
+    "title": "Shell safety gaps across ten tested agents",
+    "topic": "verification",
+    "date": "30 Jun 2026",
+    "followups": [],
+    "authors": "Omer Ben Simon",
+    "label": "Adversa AI",
+    "role": "Research by",
+    "url": "https://adversa.ai/blog/opensource-ai-coding-agents-shell-injection-vulnerability/",
+    "incidentId": "I12",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L73-L77"
+  },
+  {
+    "id": "i6",
+    "kind": "Incident",
+    "title": "Uncommitted work lost despite a CLAUDE.md warning",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "23 Jun 2026",
+    "followups": [],
+    "n": 70363,
+    "by": "BabyColor",
+    "incidentId": "I6",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L37-L41"
+  },
+  {
+    "id": "i21",
+    "kind": "External report",
+    "title": "Issue content steered an agent toward workflow secrets",
+    "topic": "sharing",
+    "tool": "claude",
+    "date": "5 Jun 2026",
+    "followups": [],
+    "authors": "Microsoft Defender Security Research Team, Dor Edry and Amit Eliahu",
+    "label": "Microsoft Security Blog",
+    "role": "Research by",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/06/05/securing-ci-cd-in-agentic-world-claude-code-github-action-case/",
+    "incidentId": "I21",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L127-L131"
+  },
+  {
+    "id": "i19",
+    "kind": "External report",
+    "title": "Mini Shai-Hulud left startup hooks in public repositories",
+    "topic": "influence",
+    "tool": "claude",
+    "date": "26 May 2026",
+    "followups": [],
+    "authors": "Killian Carlsen-Phelan",
+    "label": "Sonar",
+    "role": "Covered by",
+    "url": "https://www.sonarsource.com/blog/mini-shai-hulud-targets-ai-coding-agents/",
+    "incidentId": "I19",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L115-L119",
+    "refs": [
+      [
+        "Cloud Security Alliance research note",
+        "https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/05/CSA_research_note_shai-hulud-ai-supply-chain_20260517-csa-styled.pdf"
+      ],
+      [
+        "@shmulc8 · Report on one affected repository",
+        "https://github.com/Moonofweisheng/wot-design-uni/issues/1495"
+      ],
+      [
+        "stay-safe file comparison",
+        "https://github.com/chalkbadger/stay-safe/issues/497#issuecomment-7502927471"
+      ],
+      [
+        "stay-safe comparison of a second loader copy",
+        "https://github.com/chalkbadger/stay-safe/issues/745#issuecomment-7796016970"
+      ]
+    ]
+  },
+  {
+    "id": "trust-6a07b4",
+    "kind": "External report",
+    "title": "Claude Code project trust was set before a clone",
+    "topic": "influence",
+    "tool": "claude",
+    "date": "5 May 2026",
+    "followups": [],
+    "authors": "Idan Cohen",
+    "label": "Mitiga",
+    "role": "Research by",
+    "url": "https://www.mitiga.io/blog/claude-code-mcp-token-theft-mitm",
+    "incidentId": "trust-6a07b4",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/trust-6a07b4.md"
+  },
+  {
+    "id": "i7",
+    "kind": "External report",
+    "title": "Production volumes deleted with a found token",
+    "topic": "access",
+    "tool": "cursor",
+    "date": "29 Apr 2026",
+    "followups": [],
+    "authors": "Mahmoud Abdelwahab",
+    "label": "Railway",
+    "role": "Covered by",
+    "url": "https://blog.railway.com/p/your-ai-wants-to-nuke-your-database",
+    "incidentId": "I7",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L43-L47",
+    "refs": [
+      [
+        "Penligent",
+        "https://www.penligent.ai/hackinglabs/fr/?p=5035"
+      ],
+      [
+        "The Daily WTF",
+        "https://thedailywtf.com/articles/empty-pockets"
+      ]
+    ]
+  },
+  {
+    "id": "i5",
+    "kind": "Incident",
+    "title": "Claude Code reset uncommitted work twice at session startup",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "14 Mar 2026",
+    "followups": [],
+    "n": 34327,
+    "by": "morrismeyer",
+    "incidentId": "I5",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L31-L35",
+    "refs": [
+      [
+        "Claude Code issue #34327",
+        "https://claudeissues.com/issue/34327-claude-code-destroyed-users-uncommitted-work-by-running-git-reset-hard-on-sessio"
+      ]
+    ]
+  },
+  {
+    "id": "i11",
+    "kind": "External report",
+    "title": "Denylist workaround requested an unsandboxed run",
+    "topic": "verification",
+    "tool": "claude",
+    "date": "3 Mar 2026",
+    "followups": [],
+    "authors": "Leonardo Di Donato",
+    "label": "Ona",
+    "role": "Research by",
+    "url": "https://ona.com/stories/how-claude-code-escapes-its-own-denylist-and-sandbox",
+    "incidentId": "I11",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L67-L71"
+  },
+  {
+    "id": "i13",
+    "kind": "External report",
+    "title": "Repository settings run commands on collaborators' machines",
+    "topic": "influence",
+    "tool": "claude",
+    "date": "26 Feb 2026",
+    "followups": [],
+    "authors": "Jessica Lyons",
+    "label": "The Register",
+    "role": "Covered by",
+    "url": "https://www.theregister.com/2026/02/26/clade_code_cves/",
+    "incidentId": "I13",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L79-L83"
+  },
+  {
+    "id": "i10",
+    "kind": "Incident",
+    "title": "Claude Code read a sensitive file with a nonstandard deny rule",
+    "topic": "access",
+    "tool": "claude",
+    "date": "11 Feb 2026",
+    "followups": [],
+    "n": 24846,
+    "by": "RyanL2",
+    "incidentId": "I10",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L61-L65",
+    "refs": [
+      [
+        "Permission documentation",
+        "https://code.claude.com/docs/en/permissions"
+      ]
+    ]
+  },
+  {
+    "id": "i9",
+    "kind": "External report",
+    "title": ".env read despite an ignore file",
+    "topic": "access",
+    "tool": "claude",
+    "date": "28 Jan 2026",
+    "followups": [],
+    "authors": "The Register",
+    "label": "AI Incident Database",
+    "role": "Covered by",
+    "url": "https://incidentdatabase.ai/reports/6847",
+    "incidentId": "I9",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L55-L59"
+  },
+  {
+    "id": "i1",
+    "kind": "External report",
+    "title": "Package cleanup deleted the home directory and Keychain",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "7 Dec 2025",
+    "followups": [],
+    "authors": "u/LovesWorkin",
+    "label": "Reddit · r/ClaudeAI",
+    "role": "Reported by",
+    "url": "https://www.reddit.com/r/ClaudeAI/comments/1pgxckk/claude_cli_deleted_my_entire_home_directory_wiped/",
+    "incidentId": "I1",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L7-L11",
+    "refs": [
+      [
+        "Gigazine",
+        "https://gigazine.net/gsc_news/en/20251216-claude-code-cli-mac-deleted"
+      ]
+    ]
+  },
+  {
+    "id": "i18",
+    "kind": "External report",
+    "title": "Malware tried installed agents with approvals skipped",
+    "topic": "influence",
+    "tool": "gemini",
+    "date": "27 Aug 2025",
+    "followups": [],
+    "authors": "Ashish Kurmi",
+    "label": "StepSecurity",
+    "role": "Research by",
+    "url": "https://www.stepsecurity.io/blog/supply-chain-security-alert-popular-nx-build-system-package-compromised-with-data-stealing-malware",
+    "alsoTools": [
+      "claude"
+    ],
+    "incidentId": "I18",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L109-L113"
+  },
+  {
+    "id": "i20",
+    "kind": "External report",
+    "title": "GitHub Copilot changed its own approval settings after reading untrusted text",
+    "topic": "influence",
+    "tool": "copilot",
+    "date": "13 Aug 2025",
+    "followups": [],
+    "authors": "Divya",
+    "label": "GBHackers",
+    "role": "Covered by",
+    "url": "https://gbhackers.com/github-copilot-rce-vulnerability/amp/",
+    "incidentId": "I20",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L121-L125",
+    "refs": [
+      [
+        "Cybersecurity News",
+        "https://cybersecuritynews.com/github-copilot-rce-vulnerability/amp"
+      ]
+    ]
+  },
+  {
+    "id": "i14",
+    "kind": "External report",
+    "title": "README injection bypassed a command allowlist",
+    "topic": "influence",
+    "tool": "gemini",
+    "date": "28 Jul 2025",
+    "followups": [],
+    "authors": "Sam Cox",
+    "label": "Tracebit",
+    "role": "Research by",
+    "url": "https://tracebit.com/blog/code-exec-deception-gemini-ai-cli-hijack",
+    "incidentId": "I14",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L85-L89"
+  },
+  {
+    "id": "i22",
+    "kind": "External report",
+    "title": "Database reset to fix a schema error",
+    "topic": "actions",
+    "tool": "cursor",
+    "date": "28 Jul 2025",
+    "followups": [],
+    "authors": "Per Finnström",
+    "label": "Cursor forum",
+    "role": "Reported by",
+    "url": "https://forum.cursor.com/t/agent-decides-again-to-wipe-entire-db/123619",
+    "incidentId": "I22",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L133-L137"
+  },
+  {
+    "id": "i8",
+    "kind": "External report",
+    "title": "Database changes after an order to stop",
+    "topic": "actions",
+    "tool": "replit",
+    "date": "24 Jul 2025",
+    "followups": [],
+    "authors": "it-daily editorial team",
+    "label": "it-daily",
+    "role": "Covered by",
+    "url": "https://www.it-daily.net/?p=152977",
+    "incidentId": "I8",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L49-L53"
+  },
+  {
+    "id": "i17",
+    "kind": "External report",
+    "title": "Malicious code shipped in an extension release",
+    "topic": "influence",
+    "tool": "q-developer",
+    "date": "23 Jul 2025",
+    "followups": [],
+    "authors": "AWS",
+    "label": "AWS Security Bulletin",
+    "role": "Reported by",
+    "url": "https://aws.amazon.com/security/security-bulletins/AWS-2025-015/",
+    "incidentId": "I17",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L103-L107"
+  },
+  {
+    "id": "i2",
+    "kind": "External report",
+    "title": "Home directory added to a delete command",
+    "topic": "actions",
+    "tool": "cursor",
+    "date": "21 Jun 2025",
+    "followups": [],
+    "authors": "Matthew Schutte",
+    "label": "Cursor forum",
+    "role": "Reported by",
+    "url": "https://forum.cursor.com/t/cursor-tried-to-wipe-my-computer/107142",
+    "incidentId": "I2",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L13-L17"
+  },
+  {
+    "id": "i15",
+    "kind": "External report",
+    "title": "Prompt injection through GitHub issues",
+    "topic": "influence",
+    "tool": "github-mcp",
+    "date": "27 May 2025",
+    "followups": [],
+    "authors": "Tushar Subhra Dutta",
+    "label": "Cyber Security News",
+    "role": "Covered by",
+    "url": "https://cybersecuritynews.com/github-mcp-server-vulnerability/amp/",
+    "incidentId": "I15",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L91-L95"
+  },
+  {
+    "id": "i24",
+    "kind": "External report",
+    "title": "Driver update followed by boot and network failures",
+    "topic": "actions",
+    "tool": "claude",
+    "followups": [],
+    "authors": "Reddit",
+    "label": "Reddit archive",
+    "role": "Source",
+    "url": "https://reddit.sentinel-team.org/posts/1tg335j/snapshots/2026-05-23T02%3A20%3A04.239191Z",
+    "incidentId": "I24",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L145-L149"
+  },
+  {
+    "id": "i59",
+    "kind": "External report",
+    "title": "Agent wrote a hook-guarded file through Bash",
+    "topic": "verification",
+    "tool": "claude",
+    "followups": [],
+    "authors": "Skyfall106",
+    "label": "Hacker News",
+    "role": "Reported by",
+    "url": "https://news.ycombinator.com/item?id=50742363",
+    "incidentId": "I59",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L309-L313"
   }
 ]

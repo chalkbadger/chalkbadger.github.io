@@ -72,12 +72,12 @@ function unique(values, label) {
 }
 
 function onlyFields(record, fields, label) {
+  assert(record && typeof record === 'object' && !Array.isArray(record), label + ' must be an object');
   const allowed = fields.split(' ');
   for (const key of Object.keys(record)) assert(allowed.includes(key), label + ' has an unexpected field: ' + key);
 }
 
 function checkMeasurements(table, label) {
-  assert(table && typeof table === 'object' && !Array.isArray(table), label + ' must be a table');
   onlyFields(table, 'caption columns rows', label);
   const { caption, columns, rows } = table;
   text(caption, label + '.caption');
@@ -137,10 +137,72 @@ function checkFollowups(q, ids) {
   unique(q.followups.map(a => a.kind === 'compare' ? 'compare/' + a.target : a.kind), label + ' destinations');
 }
 
+function checkReport(q, tools, common) {
+  const fields = common + ' title quote quoteUrl curated incidentId alsoTools';
+  text(q.title, q.id + '.title');
+  if (q.kind === 'Incident') {
+    onlyFields(q, fields + ' by tool n', q.id);
+    requireText(q, 'by tool', q.id);
+    assert(/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i.test(q.by), q.id + ' needs a GitHub handle without @');
+    assert(Number.isSafeInteger(q.n) && q.n > 0, q.id + ' needs a positive issue number');
+  } else {
+    const external = q.kind === 'External report';
+    assert(external || q.kind === 'Research report', q.id + ' has an unknown kind');
+    onlyFields(q, fields + ' label url authors' + (external ? ' role tool' : ''), q.id);
+    requireText(q, 'label authors', q.id);
+    link(q.url, q.id + '.url');
+    if (external) {
+      assert(['Reported by', 'Research by', 'Covered by', 'Source'].includes(q.role), q.id + ' needs an attribution role');
+    }
+  }
+  if (q.tool !== undefined) {
+    assert(typeof q.tool === 'string' && Object.hasOwn(tools, q.tool), q.id + ' has an unknown tool');
+    if (q.kind === 'Incident') assert(tools[q.tool].repo, q.id + ' needs a tool with a GitHub repository');
+  }
+  if (q.alsoTools !== undefined) {
+    unique(q.alsoTools, q.id + ' additional tools');
+    for (const tool of q.alsoTools) {
+      assert(typeof tool === 'string' && Object.hasOwn(tools, tool), q.id + ' has an unknown additional tool');
+      assert(tool !== q.tool, q.id + ' repeats its primary tool');
+    }
+  }
+  if (q.quote !== undefined || q.quoteUrl !== undefined) {
+    text(q.quote, q.id + '.quote');
+    link(q.quoteUrl, q.id + '.quoteUrl');
+  }
+  if (q.curated !== undefined || q.incidentId !== undefined) link(q.curated, q.id + '.curated');
+}
+
+function attachIncidents(cases, archive) {
+  onlyFields(archive, 'revision records', 'incidents');
+  const { revision, records } = archive;
+  assert(typeof revision === 'string' && /^[0-9a-f]{40}$/i.test(revision), 'Invalid incident archive revision');
+  assert(records && typeof records === 'object' && !Array.isArray(records), 'Expected an incident dictionary');
+  const used = new Set();
+  for (const q of cases) {
+    const id = q.incidentId;
+    if (id === undefined) continue;
+    text(id, q.id + '.incidentId');
+    assert(Object.hasOwn(records, id), q.id + ' refers to a missing incident ' + id);
+    assert(!used.has(id), 'Repeated incident reference ' + id);
+    used.add(id);
+    q.incident = records[id];
+  }
+  for (const [id, record] of Object.entries(records)) {
+    assert(/^(?:I[1-9]\d*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*-[a-f0-9]{6})$/.test(id), 'Invalid incident ID ' + id);
+    onlyFields(record, 'harness what control condition confidence repair', id);
+    requireText(record, 'harness what control condition', id);
+    assert(['Reported', 'Partial', 'Unknown', 'Inferred'].includes(record.confidence), id + ' has invalid confidence');
+    if (record.repair !== undefined) text(record.repair, id + '.repair');
+    assert(used.has(id), 'Unreferenced incident ' + id);
+  }
+  return revision;
+}
+
 function checkQuestion(q, tools, assays, topics, ids) {
   requireText(q, 'kind topic', q.id);
   assert(Object.hasOwn(topics, q.topic), q.id + ' has an unknown topic');
-  date(q.date, q.id + '.date');
+  if (q.kind !== 'External report' || q.date !== undefined) date(q.date, q.id + '.date');
   if (q.updated !== undefined) date(q.updated, q.id + '.updated');
   else q.updated = q.date;
   for (const field of ['analysis', 'context', 'keywords']) {
@@ -163,25 +225,7 @@ function checkQuestion(q, tools, assays, topics, ids) {
     const { tool, url, id, heading } = assays[q.tested];
     Object.assign(q, { tool, url, label: id, title: heading });
   } else {
-    const report = common + ' title quote quoteUrl curated';
-    text(q.title, q.id + '.title');
-    if (q.kind === 'Incident') {
-      onlyFields(q, report + ' by tool n', q.id);
-      requireText(q, 'by tool', q.id);
-      assert(/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i.test(q.by), q.id + ' needs a GitHub handle without @');
-      assert(Object.hasOwn(tools, q.tool), q.id + ' has an unknown tool');
-      assert(Number.isSafeInteger(q.n) && q.n > 0, q.id + ' needs a positive issue number');
-    } else {
-      assert(q.kind === 'Research report', q.id + ' has an unknown kind');
-      onlyFields(q, report + ' label url authors', q.id);
-      requireText(q, 'label authors', q.id);
-      link(q.url, q.id + '.url');
-    }
-    if (q.quote !== undefined || q.quoteUrl !== undefined) {
-      text(q.quote, q.id + '.quote');
-      link(q.quoteUrl, q.id + '.quoteUrl');
-    }
-    if (q.curated !== undefined) link(q.curated, q.id + '.curated');
+    checkReport(q, tools, common);
   }
   checkFollowups(q, ids);
 }
@@ -200,10 +244,16 @@ export function compileContent(dir = 'content') {
 
   for (const [id, tool] of Object.entries(toolsIndex)) {
     assert(slug.test(id) && !['tools', 'questions'].includes(id), 'Invalid tool ID ' + id);
-    onlyFields(tool, 'name repo focus', id);
-    requireText(tool, 'name repo focus', id);
-    assert(/^[\w-]+\/[\w.-]+$/.test(tool.repo) && !/\/\.{1,2}$/.test(tool.repo), id + ' needs a GitHub owner/repository');
-    link(gh + tool.repo, id + '.repo');
+    onlyFields(tool, 'name repo url focus', id);
+    requireText(tool, 'name focus', id);
+    assert((tool.repo === undefined) !== (tool.url === undefined), id + ' needs exactly one of repo or url');
+    if (tool.repo === undefined) {
+      link(tool.url, id + '.url');
+    } else {
+      text(tool.repo, id + '.repo');
+      assert(/^[\w-]+\/[\w.-]+$/.test(tool.repo) && !/\/\.{1,2}$/.test(tool.repo), id + ' needs a GitHub owner/repository');
+      link(gh + tool.repo, id + '.repo');
+    }
   }
   unique(Object.values(assays).map(a => a.id), 'assay IDs');
   for (const [key, assay] of Object.entries(assays)) {
@@ -224,6 +274,7 @@ export function compileContent(dir = 'content') {
     ids.add(id);
   }
   for (const q of cases) checkQuestion(q, toolsIndex, assays, topics, ids);
+  const archiveRevision = attachIncidents(cases, read(dir, 'incidents'));
 
   onlyFields(spotlight, 'title text findings', 'spotlight');
   requireText(spotlight, 'title text', 'spotlight');
@@ -245,7 +296,7 @@ export function compileContent(dir = 'content') {
     for (const pair of w.refs ?? []) reference(pair, w.id + '.refs', true);
   }
 
-  const records = { ass, gh, rules, catalog, toolsIndex, assays, warnings, cases, topics, spotlight,
+  const records = { ass, gh, rules, catalog, archiveRevision, toolsIndex, assays, warnings, cases, topics, spotlight,
     badgeDate, badgeGroups };
   return Object.entries(records).map(([name, value]) => 'const ' + name + ' = ' + JSON.stringify(value) + ';\n').join('') +
     "const issue = (repo, number) => gh + repo + '/issues/' + number;\n";

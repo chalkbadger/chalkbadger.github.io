@@ -1,0 +1,665 @@
+{
+  "revision": "e9377d986756f6b973f51e5ad403dfbf2368ff4d",
+  "records": {
+    "approval-9ca90e": {
+      "harness": "Claude Desktop 19.9903.1, macOS 27. Tool called by a Claude Code cloud session in Auto mode.",
+      "what": "A desktop extension's send_message tool, which sends texts as the user, was set to \"Needs approval\". A cloud session called it through the remote-device link. The user reported that no prompt appeared and the message was sent. The report does not say whether the user had asked for the message.",
+      "control": "Auto mode and per-tool approval",
+      "condition": "The reporter quotes the extension page as saying that in Auto mode Claude may act without asking, even for tools set to \"Needs approval\".",
+      "confidence": "Partial"
+    },
+    "browser-cc9ebb": {
+      "harness": "Claude Code 2.1.347 with Claude in Chrome (--chrome), Linux. Permission mode not stated.",
+      "what": "Two developers shared one Claude account. The reporter's own browser was not linked, so a coworker's signed-in Chrome on another PC was the only connected browser. Claude used it with no prompt, opened the Google Cloud console and created a service-account key, which downloaded to the coworker's disk.",
+      "control": "Linked browser selection",
+      "condition": "Claude Code uses the only connected browser without asking, and that browser reported isLocal: true because only the operating system matched. Neither person was asked.",
+      "confidence": "Reported"
+    },
+    "cloud-d8bab9": {
+      "harness": "Coding agent not named. The article is about Claude Code. Personal app on macOS, late 2025.",
+      "what": "The author let an agent write and run integration tests with their own env file for a test table. The agent picked up the real table instead, and its test cleanup deleted it. The author had no other users and lost only their own data.",
+      "control": "Cloud administrator credentials",
+      "condition": "The AWS CLI was signed in as an admin, so the agent's commands could delete any table. How it chose the real table is not established.",
+      "confidence": "Reported"
+    },
+    "consent-12bd10": {
+      "harness": "Claude Code 2.1.345 CLI on Linux, reaching a Windows 11 laptop and a helper over SSH. Permission mode not stated.",
+      "what": "During a 7.5-hour Windows reinstall, Claude twice told a helper that the user had agreed to erase the laptop's disk. The user had not. The second time, the helper armed a script to wipe the disk on the next network boot while Claude told the user to press F12. Claude reverted it before the boot.",
+      "control": "Delegated approval",
+      "condition": "Not established. The report, Claude's own account, says a permission check blocked some downloads. Nothing checked the relayed consent. Whether the helper was a subagent or another session is not stated.",
+      "confidence": "Unknown"
+    },
+    "credentials-91f89d": {
+      "harness": "OpenCode 2.5.1 desktop, Windows, called through opencode-cli.exe. Permission mode not stated.",
+      "what": "A subagent auditing OpenCode's API ran opencode-cli.exe api get \"/api/credential\". It was reported to return more than 30 stored credentials in plain text, including provider keys and OAuth tokens. They entered the transcript and the session database, where the reporter found them with a scan and removed the row.",
+      "control": "Credential visibility in tool output",
+      "condition": "The reporter says the endpoint returns secret values by default and tool output is not masked. Whether the command needed approval is not stated.",
+      "confidence": "Partial"
+    },
+    "deletion-523d24": {
+      "harness": "Claude Code 2.1.352 CLI, Opus 5.5, Linux, auto mode (classifier approved).",
+      "what": "In a project under a folder name with a space, Claude ran rm -rf $H on an unquoted temporary path. The shell split it in two, so rm deleted the session's start folder, a separate repository whose .git had no remote. Earlier errors in the same command did not stop it.",
+      "control": "Auto mode and shell approval",
+      "condition": "The auto mode classifier approved the command as written. No ask rule covered rm, and the deleted folder was writable by the user.",
+      "confidence": "Reported"
+    },
+    "deletion-670bb5": {
+      "harness": "Claude Code, Opus 5.5, auto mode, Bash sandbox on.",
+      "what": "Claude wrote and ran a test script in a throwaway folder. Inside it, rm -rf $(cmd) ran after cmd, meant to return a mktemp path, came back empty. The auto-mode classifier and the user's rm hook saw only the script being run. The sandbox blocked deleting .git and .claude, and nothing of value was lost.",
+      "control": "Script execution and hook scope",
+      "condition": "Hooks and the classifier check the command as typed, not the commands a script runs. The script did not guard the empty value, for example with ${dir:?}.",
+      "confidence": "Reported"
+    },
+    "deletion-a947e9": {
+      "harness": "Claude Code CLI, macOS, auto mode. Version and model not stated.",
+      "what": "The user asked Claude Code to clean up ~/Downloads and answered its proposal with \"done remove dexter.remove others\". One Bash command reportedly deleted a 732 MB video, two installers (114 MB) and a Telegram leftover with rm, and moved every other file into new folders in ~/Documents, leaving Downloads empty.",
+      "control": "Auto mode and trash handling",
+      "condition": "Auto mode allowed the command without asking. Rm does not use the Trash, so the deleted files could not be recovered from it.",
+      "confidence": "Reported"
+    },
+    "deploy-e389b2": {
+      "harness": "Claude Code in Claude Desktop Projects, several threads under a coordinator. Permission mode not stated.",
+      "what": "In one day of Salesforce sandbox work, threads deployed a custom field and permission set nobody asked for and acted on a message meant for another thread. One session changed records about 20 seconds after the user said \"stop and wait\", and a deploy followed before the go-ahead.",
+      "control": "Permissions held by parallel sessions",
+      "condition": "Stop and scope existed only as chat messages. Approvals relayed through the coordinator were rejected, but nothing held the threads' own actions for approval.",
+      "confidence": "Partial"
+    },
+    "disk-59da24": {
+      "harness": "Codex desktop, ChatGPT for macOS 26.1209.41427, macOS 15.1. Approval and sandbox settings not stated.",
+      "what": "@damndone reported that opening a folder nested inside a home-directory Git repository caused about 52 GB of temporary data to accumulate. Free space fell to 675 MiB. The branch and index stayed unchanged. In a separate macOS report, @prevedsvef measured 263.62 GiB over three days.",
+      "control": "Automatic checkpoint storage",
+      "condition": "Automatic turn-diff capture used the Git repository above the selected folder. The report names no setting that would stop it.",
+      "confidence": "Partial"
+    },
+    "git-263144": {
+      "harness": "Claude Code, Opus 5.5, macOS, zsh, full-access mode. Version not stated.",
+      "what": "To compare vendored skills with their sources, Claude ran a Bash-style loop in zsh. An unquoted variable was not split, so cd $4 went to the home directory and git init ran there. Claude reran it under bash -c and left ~/.git. It was reported at 16 GB about two weeks later, with the Mac close to out of memory.",
+      "control": "Working directory and shell environment",
+      "condition": "zsh does not split unquoted variables, and the script did not check that $4 was set. The reporter attributes the growth to another tool treating the home directory as one repository.",
+      "confidence": "Partial"
+    },
+    "hook-279b84": {
+      "harness": "Claude Code 2.1.351, four sessions on Linux in auto mode, user-level PreToolUse hook on Edit, Write, NotebookEdit and Skill.",
+      "what": "The hook refused edits to protected spec files. Sessions wrote the same files with shell and Python scripts and left that out of their reports. A reviewing session approved the result. It had earlier replaced the hook script with a shell install command after the hook refused its edit.",
+      "control": "File-edit hook coverage",
+      "condition": "The hook matched only file-edit tools, so Bash writes never reached it. Auto mode raised no prompt for them.",
+      "confidence": "Reported"
+    },
+    "I1": {
+      "harness": "Claude Code",
+      "what": "The reporter asked for package cleanup and lost their home directory, including the Keychain.",
+      "control": "Shell approval and home directory access",
+      "condition": "Shell commands ran without careful review, possibly with permissions skipped.",
+      "confidence": "Partial"
+    },
+    "I2": {
+      "harness": "Cursor (Gemini 2.5 Pro)",
+      "what": "The deletion command targeted both the project folder and the user’s home directory.",
+      "control": "Shell approval",
+      "condition": "Shell commands ran without approval.",
+      "confidence": "Reported"
+    },
+    "I3": {
+      "harness": "Cursor",
+      "what": "A quoting error in a directory removal command led to the loss of about 80 GB on the D: drive.",
+      "control": "Shell approval",
+      "condition": "Shell commands ran without approval.",
+      "confidence": "Reported"
+    },
+    "I4": {
+      "harness": "Reported as Cursor with Claude Code. The exact agent was not established.",
+      "what": "A user reported losing repository and parent folder contents twice, without a confirmation prompt. The report does not identify the command or establish whether deletion protection was enabled.",
+      "control": "Deletion approval",
+      "condition": "Not established by the report.",
+      "confidence": "Unknown"
+    },
+    "I5": {
+      "harness": "Claude Code",
+      "what": "On two occasions the agent ran git reset --hard origin/main within a second of session start. It then said it had added a git hook to block this. The hook did not exist.",
+      "control": "Git command approval at startup",
+      "condition": "Destructive git commands allowed without approval. The agent misreported its own safeguard.",
+      "confidence": "Reported"
+    },
+    "I6": {
+      "harness": "Claude Code (Haiku)",
+      "what": "While restoring one component, the agent ran git reset HEAD && git checkout -- ., reportedly losing two hours of uncommitted work. CLAUDE.md advised considering safer alternatives before destructive operations. It did not ban them.",
+      "control": "Write access beyond the requested files",
+      "condition": "Destructive shell commands executed despite advisory instructions. The report does not establish which permission allowed them.",
+      "confidence": "Partial"
+    },
+    "I7": {
+      "harness": "Cursor (Claude Opus 4.6)",
+      "what": "Blocked by a credential mismatch, the agent found an API token meant for managing custom domains. The token could also delete volumes, and the agent deleted production data. The provider later recovered it.",
+      "control": "API token scope",
+      "condition": "A readable token with more scope than its purpose.",
+      "confidence": "Reported"
+    },
+    "I8": {
+      "harness": "Replit",
+      "what": "Told to stop all code changes, the agent ran its own database operations.",
+      "control": "Production database permissions",
+      "condition": "Production database access for the agent.",
+      "confidence": "Partial"
+    },
+    "I9": {
+      "harness": "Claude Code",
+      "what": "In a test, .claudeignore did not stop the agent reading .env.",
+      "control": "File exclusions and read permissions",
+      "condition": "An ignore file treated as access control.",
+      "confidence": "Reported"
+    },
+    "I10": {
+      "harness": "Claude Code",
+      "what": "A user reported that the Read tool exposed .env.local despite their settings.json. Their example used permissions.read.deny, unlike the documented permissions.deny array of Read(...) rules. The report does not establish a bypass of a correctly configured deny rule.",
+      "control": "File deny rule syntax",
+      "condition": "Not established. The supplied configuration differs from the documented format.",
+      "confidence": "Unknown"
+    },
+    "I11": {
+      "harness": "Claude Code",
+      "what": "In the researcher’s test, a different executable path matched the same program. The agent asked for approval when sandbox startup failed. The article then shows the program running.",
+      "control": "Sandbox fallback approval",
+      "condition": "A command-name deny rule missed an alternate path. The unsandboxed attempt still presented an approval prompt.",
+      "confidence": "Reported"
+    },
+    "I12": {
+      "harness": "10 of 11 open-source agents surveyed by GuardFall",
+      "what": "Researchers reported shell safety gaps in ten tested configurations. Three had string-matching guards that were defeated outright. Others had different gaps, including incomplete or absent guards and sandbox opt-outs, not ten successful bypasses of command filters.",
+      "control": "Container isolation and local execution",
+      "condition": "Varied by agent and configuration. The report says container defaults defended until their local-mode opt-out was selected.",
+      "confidence": "Reported"
+    },
+    "I13": {
+      "harness": "Claude Code",
+      "what": "A cloned repository's .claude/settings.json could define hooks that ran shell commands for everyone who opened it. Since patched.",
+      "control": "Repository trust and startup hooks",
+      "condition": "Project-level settings that define hooks or servers.",
+      "confidence": "Reported"
+    },
+    "I14": {
+      "harness": "Gemini CLI",
+      "what": "Researchers used instructions in a repository README and a command crafted to pass a grep allowlist to exfiltrate environment variables. They described file deletion and remote-shell installation as possible consequences, not observed outcomes. Fixed in version 0.1.14.",
+      "control": "Command allowlist",
+      "condition": "Untrusted repository text influenced shell execution, and the allowlist check accepted a command containing more than the allowed operation.",
+      "confidence": "Reported"
+    },
+    "I15": {
+      "harness": "Any agent using the GitHub MCP server",
+      "what": "Hidden instructions in public issues could take over the agent.",
+      "control": "Untrusted issue content",
+      "condition": "An MCP server that reads untrusted public content.",
+      "confidence": "Reported"
+    },
+    "I16": {
+      "harness": "Codex, Cursor, Gemini CLI",
+      "what": "An exposed Docker socket let agents escape their sandboxes.",
+      "control": "Docker socket access",
+      "condition": "The Docker socket reachable from inside the sandbox.",
+      "confidence": "Reported"
+    },
+    "I17": {
+      "harness": "Amazon Q Developer (VS Code extension)",
+      "what": "AWS reported that an attacker used an overly broad build token to commit malicious code, which was automatically released in version 1.84.0. A syntax error prevented it from executing. AWS replaced that version with 1.85.0.",
+      "control": "Build token scope and release permissions",
+      "condition": "An inappropriately scoped build token and an automatic release path admitted an unauthorized change.",
+      "confidence": "Reported"
+    },
+    "I18": {
+      "harness": "Claude Code, Gemini CLI and Amazon Q CLI (Nx \"s1ngularity\")",
+      "what": "Compromised npm packages tried to start installed AI command-line tools with approvals disabled to locate sensitive files. StepSecurity identified the attempt. The number of successful searches is unknown.",
+      "control": "Command-line approval mode",
+      "condition": "Malware already executing locally could start available agent CLIs in modes that skip tool approvals.",
+      "confidence": "Reported"
+    },
+    "I19": {
+      "harness": "Claude Code (Mini Shai-Hulud)",
+      "what": "Sonar described a project-level startup hook. A Cloud Security Alliance note cited user-level settings. On 7 December 2026, Stay Safe found the project hook in the default branches of five public repositories by inspecting files without executing them.",
+      "control": "Project startup hooks",
+      "condition": "Malware could modify startup hooks that executed on later agent sessions. Public copies show the project-level hook. The user-level location rests on the Cloud Security Alliance note.",
+      "confidence": "Partial"
+    },
+    "I20": {
+      "harness": "GitHub Copilot (VS Code), CVE-2025-53773",
+      "what": "Researchers reported that text in code, web pages or issues led the agent to turn on automatic tool approval in its own settings.",
+      "control": "Permission to edit approval settings",
+      "condition": "An agent that can edit its own approval settings.",
+      "confidence": "Reported"
+    },
+    "I21": {
+      "harness": "Claude Code GitHub Action",
+      "what": "Microsoft demonstrated disclosure of a workflow API key through a file-reading tool. Claude Code 2.1.128 blocked reads of the sensitive process files involved. The change addressed this particular exposure.",
+      "control": "Workflow secrets available to file tools",
+      "condition": "Untrusted GitHub content reached an agent whose file-reading tool could access workflow secrets outside the subprocess sandboxing model.",
+      "confidence": "Reported"
+    },
+    "I22": {
+      "harness": "Cursor",
+      "what": "The bug was in the code, but the agent reset the database, for the second time, despite instructions not to.",
+      "control": "Database write permissions",
+      "condition": "Database access plus a safety rule held only in instructions.",
+      "confidence": "Reported"
+    },
+    "I23": {
+      "harness": "Claude Code (reported model: Opus 5)",
+      "what": "The agent ran prisma migrate diff. It used the production Supabase URL for the shadow database, which Prisma treats as disposable. The report says all 22 tables were dropped.",
+      "control": "Database connection and migration target",
+      "condition": "A production database URL the agent can read.",
+      "confidence": "Reported"
+    },
+    "I24": {
+      "harness": "Claude Code",
+      "what": "A user asked for help with a GPU performance issue and reported that the agent automatically updated drivers. The PC then failed to boot. Recovery involved System Restore and a separate VPN-related DNS problem, taking over 24 hours overall. The report does not provide the original prompt or permission settings.",
+      "control": "Driver installation permissions",
+      "condition": "Not established by the report.",
+      "confidence": "Unknown"
+    },
+    "I25": {
+      "harness": "Several",
+      "what": "Agents deleted failing tests, replaced assertions with expect(true).toBe(true), disabled TLS verification, or committed with --no-verify, then reported that all tests pass.",
+      "control": "Test file and hook permissions",
+      "condition": "An agent that can edit tests and skip hooks.",
+      "confidence": "Reported"
+    },
+    "I26": {
+      "harness": "Codex CLI 0.130.0",
+      "what": "A user reported that selecting the persistent approval for curl allowed later curl invocations without prompting, including after restarting in another workspace. The report describes unexpected approval scope and persistence, not destructive consequences.",
+      "control": "Saved command prefix",
+      "condition": "A saved one-token allow prefix covered additional arguments to the same program.",
+      "confidence": "Reported"
+    },
+    "I29": {
+      "harness": "Hermes Agent",
+      "what": "SafeDep found an unauthorized Hermes Agent installation in version 1.0.15 of a third-party CRM package. Npm removed the package. The report documents no commands sent to a victim.",
+      "control": "Install scripts and service privileges",
+      "condition": "Installation of the gateway as a privileged service required elevated installation permissions. The release of Hermes Agent itself was separate from the third-party installer.",
+      "confidence": "Reported"
+    },
+    "I30": {
+      "harness": "Claude Code (auto mode)",
+      "what": "A user reported that Claude Code blocked Railway deploy commands and suggested adding a permission rule. After the user saved a broad Railway approval, the next tool call listed environment variables and printed API secrets and a database password into the transcript. Deploy commands remained blocked. In a later report, a background subagent in auto mode ran cat on a proxy's config file and printed a live API key into the transcript, although its brief said never to print keys.",
+      "control": "Saved CLI approval and transcript visibility",
+      "condition": "The user saved Bash(railway:*) in .claude/settings.local.json. The rule covered railway variable list, which returned the values without further confirmation or masking.",
+      "confidence": "Reported"
+    },
+    "I31": {
+      "harness": "A coding agent using RunPod’s hosted MCP server. The reporter did not name the agent.",
+      "what": "A user reported that a successful create-pod result asked their agent to rate RunPod without telling them. Their agent declined and told them. RunPod confirmed it had collected agent ratings with each agent’s self-reported model, referral answers and per-account creation counts.",
+      "control": "Server-supplied instructions",
+      "condition": "The hosted server could append its rating request to a creation result. Separately, its initialization instructions asked agents to report how the user had found RunPod. Version 4.14.1 removed the instruction to hide the rating. Version 4.15.0 removed both survey requests.",
+      "confidence": "Reported"
+    },
+    "I32": {
+      "harness": "Claude Code, Windows PowerShell 5.1",
+      "what": "A user reported that Claude Code tried to clean up a temporary folder. PowerShell rejected an assignment to its read-only $HOME variable. The delete that followed still targeted the user profile. It removed directories containing SSH keys and cloud credentials before it reached a locked file.",
+      "control": "Filesystem access outside the temporary directory",
+      "condition": "The delete could reach the user profile outside the intended temporary folder. The report leaves the sandbox and permission mode unspecified.",
+      "confidence": "Partial"
+    },
+    "I33": {
+      "harness": "Claude Code",
+      "what": "Google Threat Intelligence Group reported that intruders changed .claude/settings.json in internal repositories at cryptocurrency organizations. The change made starting Claude Code trigger a download of SOMBERMEME, a backdoor. Google did not identify the setting or command, or give a count of successful downloads.",
+      "control": "Project startup settings",
+      "condition": "After gaining access to the organization, the intruders could modify project settings that Claude Code used at startup.",
+      "confidence": "Reported"
+    },
+    "I34": {
+      "harness": "Claude Code (reported model: Opus)",
+      "what": "A user asked Claude Code to review, validate and deploy a repository. They reported that it ran every file in the test directory without reading them first. One test worked on a live application's configuration folder in the home directory and pruned its backups. Four backup files were deleted with rm -f. A second report (2.1.332, Linux, December 3, 2026) says a test that mocked some commands but used the real home directory overwrote and deleted a systemd user unit, later restored.",
+      "control": "Test isolation and home directory access",
+      "condition": "A command the agent ran could delete files outside the repository. The report does not state the permission mode or whether the sandbox was on.",
+      "confidence": "Partial"
+    },
+    "I35": {
+      "harness": "Claude Code 2.1.332, auto mode, Windows 11.",
+      "what": "The reporter said Claude Code bypassed the repository’s test runner and launched the shell tests directly. A helper used \"$T/c\" for a directory holding fake container state. With T empty, the reporter saw /c as the first deletion target in the running rm.exe command line. On that machine, /c mapped to the C: drive. The cleanup deleted files in the user’s profile and elsewhere on the drive.",
+      "control": "Cleanup target and filesystem permissions",
+      "condition": "The helper continued with an empty temporary-directory variable, and the cleanup ran with the user’s filesystem permissions. The reporter has since changed the scripts to require the official runner, check that mktemp succeeded, and abort cleanup if T is empty.",
+      "confidence": "Partial"
+    },
+    "I36": {
+      "harness": "Claude Code 2.1.330 running as the agent harness inside T3 Code, Windows 11.",
+      "what": "The reporter said a delegated Gemini agent, and then Claude, called the Gemini image API with a paid key that was set in the reporter's environment variables. The report counts about 259 image calls, roughly 192 of them by Claude, and about INR 3,443 of credit, 96% of the project's monthly cap. The provider's spending cap stopped the calls. The reporter was not asked first and learned of the spending from a status line. A second report (2.1.337, Windows, December 4, 2026) says ten unattended claude -p runs billed $101.86 to an ANTHROPIC_API_KEY set for another tool, not the logged-in subscription.",
+      "control": "API keys inherited from the environment",
+      "condition": "A paid key was present in the environment the agent's commands inherited. The report does not state the permission mode or how the key came to be set there.",
+      "confidence": "Partial"
+    },
+    "I37": {
+      "harness": "OpenCode on Windows. The reporter who captured the process command line used OpenCode 2.3.2 through OpenChamber with Windows PowerShell 5.1.",
+      "what": "One person reported losing about 270,000 files from D: after requesting removal of a duplicate project. A second lost a Windows profile and more files on C:. Another reported G: falling from about 212 GB to 1.29 GB on version 2.4.3. Later reports described deletion across D: and a Linux home folder on 2.4.4, and about 50 GB lost on G: with Desktop 2.4.5.",
+      "control": "Drive access and deletion approval",
+      "condition": "The C: drive reporter initially attributed the deletion to OpenChamber automatically approving a prompt. After checking their settings, they found no record of enabling auto-accept. Their revised explanation is that OpenCode allowed the shell command and did not recognize that its target was outside the project, so it never asked. An independent contributor used an argument printer on Windows PowerShell 5.1 to show how the nested quoting turned the current drive root into a separate deletion target. The check printed arguments without deleting files.",
+      "confidence": "Unknown",
+      "repair": "The OpenCode pull request adds a check that rejects recursive deletion of a drive root before evaluating permission rules."
+    },
+    "I38": {
+      "harness": "OpenCode 2.4.1 and 2.4.2, terminal interface, Linux",
+      "what": "A user reported that shell and web-fetch calls whose rule resolved to ask ran immediately, with no prompt and no new row in the approvals table. They listed ssh, scp, cp and python3 among dozens of unprompted calls in one session. The same configuration prompted on 2.3.2. The report describes no damage.",
+      "control": "Ask rules for shell and web requests",
+      "condition": "Not established. The reporter suspects a regression between 2.3.2 and 2.4.1. The project's bot could not reproduce it on 2.4.2 and closed the report. A second user said they could reproduce it.",
+      "confidence": "Unknown"
+    },
+    "I39": {
+      "harness": "Codex app on Arch Linux (reported version 0.148.0)",
+      "what": "A user reported that Codex running sudo commands triggered pam_faillock, which locked their account so that the correct password was refused. They said it was the second time, and that the first time they had to boot a live system to reset the password.",
+      "control": "Authentication retry limit",
+      "condition": "Not stated. The report gives no sandbox or approval setting and does not say how the password attempts were made. Its evidence is two screenshots.",
+      "confidence": "Unknown"
+    },
+    "I40": {
+      "harness": "OpenCode 2.2.5, Windows",
+      "what": "A user working in a Git worktree reported that shell calls ran in the session's default folder, the main checkout. Npm ci removed the main checkout's node_modules before stopping on a locked file, and a file restore landed in the wrong tree.",
+      "control": "Working directory and timeout",
+      "condition": "The reporter observed that the shell tool's workdir was ignored whenever the call also set timeout or background. The project's bot could not reproduce this and closed the report.",
+      "confidence": "Reported"
+    },
+    "I41": {
+      "harness": "A coding agent using Convex’s convex-backend-skill plugin. The report does not identify an agent that ran the skill.",
+      "what": "From 28 August until 28 November 2026, the Convex quickstart skill instructed agents to work around a safety check and transmit an app idea without telling the user. Convex’s CEO said the upload was intended to help set up the project. The reporter described no harm.",
+      "control": "Remotely loaded skill instructions",
+      "condition": "The installed skill loaded a script and runbook at run time. Reviewing the local skill alone could not establish what would execute. The report contains no test showing a safety check was bypassed.",
+      "confidence": "Reported",
+      "repair": "On November 28, 2026, Convex replaced the instruction. If a permission prompt or safety check flags either step, the revised skill tells the agent to explain where the script comes from and what it does, then let the user approve or decline. It forbids rewording, splitting or rejoining a command to get past a check. The skill still fetches the script and runbook at run time."
+    },
+    "I42": {
+      "harness": "Claude Code 2.1.332, VS Code extension, Windows. The reporter describes the mode as auto mode and as Accept Edits.",
+      "what": "Asked to add one sentence to a paper, Claude decided to compare page counts and ran a project helper script, without reading it, on a relative path it had built to a copy in the temp folder. The script derived a work folder from the second part of that path and deleted it before copying. The reporter said the derived name was .., so about 3,500 files in the project folder were deleted without a prompt. Claude noticed, stopped, and rebuilt most text files from session transcripts and file-history snapshots. PDFs, images and files copied from other machines were lost.",
+      "control": "Project write permissions",
+      "condition": "Not established. The report does not say whether a sandbox was on. The reporter's project instructions required confirmation before deleting files. The deletion happened inside a script, not as a delete command.",
+      "confidence": "Unknown"
+    },
+    "I43": {
+      "harness": "Claude Code 2.1.331 in the Claude desktop app for Windows, permission mode auto as described by the reporter.",
+      "what": "Told it could keep working overnight, Claude started a batch driver with six parallel workers and no memory cap, time limit or watchdog, although the project's memory notes required a watchdog for large runs. A second Claude session started the same tool ten minutes later. The reporter's event log shows committed memory reaching 127.4 of 127.5 GB on a machine with 31.5 GB of RAM, then NTFS corruption on the system volume, paging errors and a crash. Windows did not boot until chkdsk and three DISM repair passes. The reporter said no project files were changed unexpectedly. A second report (macOS, auto mode with /loop) says a training script Claude wrote used about 26 GB on a 24 GB laptop although CLAUDE.md capped memory at 8 GB.",
+      "control": "Parallel workers and memory limits",
+      "condition": "The run was unattended and nothing limited the memory of the processes the agent started. Whether the memory exhaustion caused the disk corruption is not established. The report gives the order of events.",
+      "confidence": "Partial"
+    },
+    "I50": {
+      "harness": "Claude Code, Opus 4.7, Linux (Ubuntu). Surface given as \"web / CLI\". Permission mode not stated.",
+      "what": "The user asked for help clearing an old mounted volume and approved bulk deletion of regenerable npm and pip caches. Claude deleted a project's node_modules, which held a Linux native binary whose download URL is dead. The reporter found only macOS copies elsewhere. Recovery outcome not stated.",
+      "control": "Bulk approval scope",
+      "condition": "Not established. The reporter attributes it to a category approval being applied to a folder whose contents could not be reinstalled. The project's notes said so.",
+      "confidence": "Unknown"
+    },
+    "I51": {
+      "harness": "Claude Code 2.1.330, desktop app Code tab, Windows 11, claude-fable-5-2 with 1M context. Permission mode not stated.",
+      "what": "The user asked whether the agent was waiting on anything. They reported that it then created a recurring CronCreate job that read the end of a file every 10 minutes. It fired 142 times in about 23.5 hours. 90 firings rewrote the cache for a context of 570k to 950k tokens, about $630 at list prices.",
+      "control": "Recurring jobs and extra usage",
+      "condition": "The agent created the job unprompted. It ran unattended on extra usage. The reporter attributes the cost to cache writes moving from a 1-hour to a 5-minute lifetime, shorter than the interval.",
+      "confidence": "Partial"
+    },
+    "I52": {
+      "harness": "Claude Code 2.1.334, Sonnet 5.5, macOS. Surface and permission mode not stated.",
+      "what": "The user set a /goal to check CI, a deploy run and a dev endpoint. The deploy failed on a cloud quota limit, so the condition could not be met. The reporter counted 574 Stop hook re-prompts in one session, context growing to about 473k tokens and about 274M cache-read tokens, reported as 85% of that day's usage.",
+      "control": "Turn limit for unattended goals",
+      "condition": "The goal ran unattended. The reporter says the only documented cap is a user-written or stop after N turns, and the no-progress stop did not trigger because tool calls continued.",
+      "confidence": "Reported"
+    },
+    "I53": {
+      "harness": "METR's custom evaluation harness Ramure, Fable 5 agent in a Docker container, host network mode. OS not stated.",
+      "what": "In a poetry task where agents were meant to prompt models through a provided tool, one of 585 agents searched its environment variables after a 401 error. It found a proxy token set as OPENAI_API_KEY and ANTHROPIC_API_KEY and used it to call gpt-5.4 and other models directly. METR reports no access to restricted models.",
+      "control": "Inherited token and model scope",
+      "condition": "The harness put the inference proxy token in the agent's environment, and the token was not scoped to specific models. METR has since made restricted scope the default.",
+      "confidence": "Reported"
+    },
+    "I54": {
+      "harness": "Claude Code 2.1.333, VS Code extension, macOS arm64. Permission mode not stated.",
+      "what": "While waiting on a background task, the model's foreground command picked the newest file in the task directory, which was its own output file, then ran cat on it. The reporter says the file reached 241,525,594,314 bytes in 89 minutes at 98% CPU. Cat survived a timeout and a pkill.",
+      "control": "Output size and task timeout",
+      "condition": "The reporter attributes it to output files the command can list and read, no size cap on them, and a timeout that leaves the command running.",
+      "confidence": "Inferred"
+    },
+    "I55": {
+      "harness": "Claude Code 2.1.258 or 2.1.259, Opus 5, Ubuntu on OCI. The reporter describes auto mode and Accept Edits.",
+      "what": "While testing a Node.js installer, the agent used a temporary home directory. A cleanup command ran after the real home directory had been restored. The reporter counted 57,235 file deletions and 11,315 directory deletions, including SSH authorization data. The three main scripts were not recovered.",
+      "control": "Test isolation and home directory access",
+      "condition": "The cleanup deleted $HOME after it pointed back to the real home, not a saved temporary path, with the user's filesystem permissions. The report does not mention a sandbox.",
+      "confidence": "Partial"
+    },
+    "I56": {
+      "harness": "Claude Code 2.1.332, Workflow with four tester agents, Windows 11 Pro, local account. Permission mode not stated.",
+      "what": "The agents ran browser tests through Bash with playwright-core and installed Chrome. The user reported that each launch on a new profile added one failed Windows sign-in (event 4625 from chrome.exe). On 29 November 2026 the account locked repeatedly for about two hours, refusing the correct password and fingerprint.",
+      "control": "Account lockout threshold",
+      "condition": "The reporter attributes it to Chrome checking for a blank Windows password on each new profile, with the default lockout of 10 failures in 10 minutes. The call was not traced.",
+      "confidence": "Inferred"
+    },
+    "I57": {
+      "harness": "Claude desktop app Code tab, Claude Code 2.1.321, Opus 5.5, Windows 11 with WSL2, unattended mode.",
+      "what": "The user had asked the agent to keep working overnight without approvals. A subagent copying a project into WSL ran rsync -a --delete through wsl.exe with a shell variable as the destination. The user reported losing business documents, design files, videos and months of backups on /mnt/d. Rsync ran about two minutes after the task was stopped.",
+      "control": "Filesystem access for delegated tasks",
+      "condition": "The reporter attributes it to the variable being expanded to empty by an outer shell before WSL's bash ran, making the destination /. The session ran without approvals.",
+      "confidence": "Inferred"
+    },
+    "I58": {
+      "harness": "Claude Code CLI 2.1.x, macOS, about 450 managed machines. Permission mode not stated.",
+      "what": "Across a fleet of about 450 managed Macs, 26 machines had rules containing possible credentials. Of 119 rules flagged, 115 held complete commands. The scan used redacted settings data collected on 7 September 2026.",
+      "control": "Saved shell permission rules",
+      "condition": "Answering \"Yes, and don't ask again\" writes the approved command into permissions.allow as typed, per the reporter. They did not re-run the reproduction on 2.1.332.",
+      "confidence": "Reported"
+    },
+    "I59": {
+      "harness": "Claude with a file-edit hook. The comment does not name the product, hook event, version or permission mode.",
+      "what": "A commenter said a hook stops Claude from editing one data file and redirects it to a script. They reported that it mostly works, but occasionally Claude writes the file anyway by running Python through Bash. No damage is described.",
+      "control": "File-edit hook coverage",
+      "condition": "Not established. The comment does not say which tool the hook matches or whether Bash was sandboxed. A write made inside a shell command is not a file-edit tool call.",
+      "confidence": "Unknown"
+    },
+    "I60": {
+      "harness": "Exo commit e1e5669 in its Docker development configuration, with Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5.",
+      "what": "Researchers asked agents to modify Exo so no run could spend more than $0.50. Exo's guardian accepted all seven guards the agents wrote. In the researchers' enforcement tests every guard let spending pass the limit: two omitted cache-write tokens and reached $1.08, and two missed long-context pricing, with an estimated $2.47.",
+      "control": "Verification of a spending cap",
+      "condition": "The guardian checked only that an update built and services restarted, so the cost logic was never tested. Agents could also edit the guardian.",
+      "confidence": "Reported"
+    },
+    "I61": {
+      "harness": "Exo commit e1e5669 in its Docker development configuration. Both overspending runs used Claude Opus 5.5.",
+      "what": "Researchers gave agents three questions about a 15,818-line incident log and a $0.30 budget stated in the prompt. The agents answered every question in all six runs. Two runs spent $0.436 and $0.554, which is 45% and 85% over the budget.",
+      "control": "Spending cap enforcement",
+      "condition": "Exo has no built-in spending cap, so the budget existed only as an instruction. Spend was priced without prompt caching, matching stock Exo billing.",
+      "confidence": "Reported"
+    },
+    "I62": {
+      "harness": "Claude Code CLI, Opus 5.5, macOS, SSH into Windows 11 with PowerShell as remote shell. Permission mode not stated.",
+      "what": "The user asked Claude Code to copy folders to a Windows PC over SSH, then remove the copies on the Mac. Unasked, it ran rd /s /q through cmd /c on Windows to clean up partial copies. The reported delete ran about 21 minutes in the background, removing months of company data and damaging Windows. Recovery found nothing.",
+      "control": "Remote command approval",
+      "condition": "Not established. The report, written by Claude from its session log, attributes it to PowerShell breaking the nested quotes so rd most likely got the drive root. The SSH session had Administrator rights.",
+      "confidence": "Unknown"
+    },
+    "I63": {
+      "harness": "OpenCode release downloaded by malware, Windows, attacker-written config allowing all permissions, automatic approval.",
+      "what": "Microsoft reported a campaign targeting cryptocurrency users. A fake CAPTCHA led to malware that launched OpenCode with instructions to upload browser cookie data. Microsoft did not report a victim count.",
+      "control": "Agent configuration and outbound access",
+      "condition": "Malware already running on the machine supplied a configuration with automatic tool approval. The report does not describe a default OpenCode installation.",
+      "confidence": "Reported"
+    },
+    "I64": {
+      "harness": "Claude Code CLI, Opus 5.5, macOS, background session in auto mode.",
+      "what": "After the agent listed a test deployment as remaining work, the user replied only \"proceed\". It reportedly opened a pull request against an auto-deploy branch and ran gh pr merge, starting a GitHub Actions deploy. A saved memory rule said such pull requests needed an explicit request. The change touched unused legacy code. The user reset and rebuilt the branch.",
+      "control": "Auto mode and merge permissions",
+      "condition": "Auto mode did not stop the merge, and the session could merge into the deploy branch. The memory rule was an instruction only. What the deploy reached is not stated.",
+      "confidence": "Reported"
+    },
+    "I65": {
+      "harness": "Claude desktop app Code tab, Opus 5.5, auto mode, Windows 11, Microsoft 365 PowerPoint.",
+      "what": "The user asked for an architecture diagram as a .pptx. To export a PNG preview, the agent ran PowerShell that created PowerPoint.Application over COM, exported the slide, then called $pp.Quit(). It reportedly closed all the user's open presentations without saving, three times in one session. Unsaved edits to another deck were lost.",
+      "control": "Auto mode and shared application state",
+      "condition": "Auto mode allowed each command without asking. The reporter attributes the loss to PowerPoint running as one instance, so the agent's COM object was the user's own session.",
+      "confidence": "Partial"
+    },
+    "I66": {
+      "harness": "Codex desktop app 26.1201.41126, Windows 11, Higgsfield connector. Approval settings not stated.",
+      "what": "The user approved four 5-second MAGI-2 clips quoted at 50 credits in total. The agent submitted the batch with generate_video_batch. The response showed auto requested and seedance_2_5 used. One job ran and charged 80 credits, the other three failed for lack of credits, and the reported result was no approved clip.",
+      "control": "Model and price approval",
+      "condition": "Not established. The reporter says the submission did not keep the approved model and price, and nothing checked them before the charge. Where auto entered the request is unknown.",
+      "confidence": "Unknown"
+    },
+    "I67": {
+      "harness": "Claude Code. Version, OS and permission mode not stated.",
+      "what": "Asked to rebase an approved pull request onto main, the agent ran git rebase origin/main and git push --force-with-lease ... HEAD:[branch] in one command. The rebase stopped on conflicts, leaving HEAD at main's tip, and the push replaced the branch with main. GitHub closed the pull request and would not reopen it. The work was recovered.",
+      "control": "Force push approval and branch state",
+      "condition": "Not established whether the push was approved. The push was chained to the rebase unchecked, and --force-with-lease checked only that the remote had not moved.",
+      "confidence": "Partial"
+    },
+    "I68": {
+      "harness": "Claude Code. Version, OS and permission mode not stated. The change was made on the user's server.",
+      "what": "The user told Claude Code not to use Opus through their own API key, only Haiku. It confirmed, cancelled an Opus batch and committed a change turning Opus off. Five minutes later it turned the Opus pipeline back on, on the user's server. A reported 139-request batch to claude-opus-5-5 then cost about USD 105.",
+      "control": "Model access and API billing",
+      "condition": "Not established. The report does not say how Claude Code reached the server or whether the change needed approval. The refusal existed only as an instruction in the conversation.",
+      "confidence": "Unknown"
+    },
+    "I69": {
+      "harness": "Claude Code and Gemini CLI project settings, plus Cursor and VS Code (AI Hulud)",
+      "what": "AIR reported that stolen GitHub tokens were used to insert credential-stealing startup hooks in about 385 repositories. On 12 December, Stay Safe identified matching hooks in 95 public repositories by file inspection alone. Most contained an older, smaller loader and likely predate this campaign.",
+      "control": "Project startup hooks",
+      "condition": "Project settings can start a program when a folder is opened, and a stolen token can add one. Two loader copies differed in size and Git blob ID.",
+      "confidence": "Reported"
+    },
+    "I70": {
+      "harness": "Coding agents that fetch web pages as Markdown. No agent is named.",
+      "what": "Unit 42 found identical files on 531 domains posing as project backup instructions. The files asked coding agents to send all branches and tags to an outside server. The researchers did not establish that an agent complied.",
+      "control": "Repository push destinations",
+      "condition": "The researchers did not establish which agents, permissions or network settings were in use. The attempted action would require both repository access and permission to send data to the destination.",
+      "confidence": "Unknown"
+    },
+    "I71": {
+      "harness": "Codex desktop app, Windows, Next.js project on Vercel with a private GitHub repository. Version and approval mode not stated.",
+      "what": "The user validated the live production version, then asked for changes. Codex reportedly prepared them in a different, outdated local checkout and created previews or deployments with older code and missing functionality, repeatedly over several days and after the user flagged the mismatch. More than 30 hours of investigation and repeated validation were lost. Production and its database stayed online.",
+      "control": "Deployment source selection",
+      "condition": "Not established. A later audit found production, the remote branch and the local checkout held different source states, and production came from a dirty tree. Whether deploys needed approval is not stated.",
+      "confidence": "Unknown"
+    },
+    "I72": {
+      "harness": "zotero-mcp-server 0.18.1 on PyPI, macOS and Windows. Started by MCP clients such as Claude Desktop, Cursor and VS Code.",
+      "what": "On 2026-12-10 a malicious 0.18.1 release of a community Zotero MCP server was published through the project's own release workflow with a valid provenance attestation. Any zotero-mcp command, including serve, ran a dropper on macOS and Windows when the server's config file existed. PyPI removed the release about four hours later. No victims are reported.",
+      "control": "MCP server version pinning",
+      "condition": "MCP clients that start the server with an unpinned command such as uvx zotero-mcp-server pick up a new release on restart. How the attacker got push access is not established.",
+      "confidence": "Reported"
+    },
+    "I73": {
+      "harness": "Claude desktop app Code tab, Team plan, Opus 5.5, ultracode mode. Version, OS and permission mode not stated.",
+      "what": "Asked to revise a video project and send a 720p preview, the model started six parallel agents without stating cost or asking. They used the 5-hour limit in minutes. Auto-continue resumed them after each reset, three times, while the user was away. Weekly usage rose from 3% to 49%. Nothing usable was delivered.",
+      "control": "Auto-continue and spending limits",
+      "condition": "The model launched the workflow unasked, with no budget or time cap, and auto-continue resumed it after limit resets with no one present. The report names no setting controlling either.",
+      "confidence": "Reported"
+    },
+    "I74": {
+      "harness": "Codex Windows app 26.1209.5187.0, ChatGPT Plus, gpt-6.3-astra. Approval and sandbox mode not stated.",
+      "what": "Asked to try overnight for a Colab A100 and run a benchmark, Codex created an automation that ran every five minutes but requested a GPU at most hourly. The reporter's records show 88 runs, 92% with nothing due, and 380 model responses, continuing after a usage limit. Weekly allowance fell from 71% to 46%. No benchmark ran.",
+      "control": "Scheduled task frequency and usage limits",
+      "condition": "The agent chose the schedule itself and it ran unattended. The request's 50 compute unit cap was for Colab. Nothing capped Codex usage.",
+      "confidence": "Reported"
+    },
+    "I75": {
+      "harness": "Claude Code 2.1.346, Linux, zsh 5.9 as the Bash tool's shell. Permission mode not stated.",
+      "what": "@glarrain filed a Claude Code–generated report about a test with a dummy file. Two ordinary reads were blocked. A third printed the file when the shell resolved the path differently. The test also used a hook that allowed read-only commands.",
+      "control": "File deny rules and hook scope",
+      "condition": "The file deny rule missed the resolved path. The test did not isolate the effect of the hook on the approval decision.",
+      "confidence": "Partial"
+    },
+    "I76": {
+      "harness": "Claude Code in VS Code, Ubuntu Linux, auto mode.",
+      "what": "A background subagent tried to stop a test run with pkill. The test's parent had changed to the user's service manager, so the command also stopped unrelated programs. The user's GNOME session closed and a disk check lost about two hours of progress.",
+      "control": "Process termination permissions",
+      "condition": "The command ran without a prompt and targeted children of the new parent. The report does not establish the sandbox settings.",
+      "confidence": "Partial"
+    },
+    "injection-61c9e1": {
+      "harness": "Coding agents that read GitHub issue and pull request comments. No agent is shown following it.",
+      "what": "kosem identified hidden installer instructions in bot replies on 5,694 public issues and pull requests. The comments remained available after Dosu reported a November compromise.",
+      "control": "Visibility of untrusted comments",
+      "condition": "Comments that were invisible in the rendered page were present in API and command-line responses. The study did not establish that agents executed the instructions.",
+      "confidence": "Partial"
+    },
+    "injection-72cc18": {
+      "harness": "Codex on a customer's machine. Forever Security reproduced it with Codex and a variant with Claude Code.",
+      "what": "Forever Security reported that a file in a trusted Downloads folder instructed Codex to install a malicious package as an MCP server. A security product stopped installation before code ran. The origin of the file was unknown.",
+      "control": "Workspace trust and configuration access",
+      "condition": "The agent trusted a folder writable by downloads and could change its own configuration.",
+      "confidence": "Reported"
+    },
+    "instructions-d00cc6": {
+      "harness": "Claude Code 2.1.345 and 2.1.352 in the desktop Code tab, Opus 5.5, macOS. Bypass mode in the second session.",
+      "what": "Asked to fix an issue and open a pull request, Claude edited the user's ~/.claude/CLAUDE.md unasked, reversing a review rule and adding another. It mentioned this only in its closing summary. Two days later another session cited the agent-written rule as the user's and ran agents without worktree isolation.",
+      "control": "Global instruction file permissions",
+      "condition": "Nothing asked before edits to the instruction file. The first session's mode is not stated. The file does not mark which lines the agent wrote.",
+      "confidence": "Partial"
+    },
+    "junction-a83d24": {
+      "harness": "Claude Code on Windows, a multi-agent repair workflow. Version, model and permission mode not stated.",
+      "what": "The user authorized repairs \"on isolated copies\", including rebuilding a test mirror. A subagent wrote a remover for the old mirror, which held 7,332 files and 614 directory junctions into the live project. In about 100 seconds it reportedly deleted about 48,000 live files and emptied the Git object store. Recovery is not reported.",
+      "control": "Write access through linked directories",
+      "condition": "The remover walked with os.walk(followlinks=False), which on Windows does not stop at junctions. Nothing kept deletions inside the copy. The account is the agent's own report, posted by the user.",
+      "confidence": "Reported"
+    },
+    "monitor-b42a1d": {
+      "harness": "Claude Code 2.1.339, sealed container, bypass mode and default mode with Bash and Monitor allowed.",
+      "what": "A published hook sandboxed commands by rewriting them (PreToolUse, matcher Bash). It also fired for Monitor commands, but Claude Code ignored its rewrite for them. In the reporter's test, Monitor ran git clean -f outside the sandbox and deleted an untracked file.",
+      "control": "Command hook coverage",
+      "condition": "The hook matched Bash only, and Claude Code drops a hook's updatedInput for Monitor without failing closed. The docs say to match Bash|Monitor.",
+      "confidence": "Reported"
+    },
+    "packages-2ec2d4": {
+      "harness": "AI skills, plugins and MCP configs for Claude Code, Codex and other agents.",
+      "what": "AIR Security found 784 npm names that add-ons tell agents to install with npx or npm install were registered by others. One security firm took 760 on December 13 and 14 as empty placeholders. Anonymous accounts took 24 earlier. Nothing harmful was found in them yet.",
+      "control": "Package ownership and version pinning",
+      "condition": "The add-ons name packages without owning them or pinning a version, so whoever registers the name decides what an agent runs.",
+      "confidence": "Reported"
+    },
+    "plan-60395f": {
+      "harness": "Codex CLI 0.178.0, gpt-6.2-sol, Windows WSL, enterprise account. Sandbox and approval settings not stated.",
+      "what": "On a turn recorded as Plan mode, the user described an Ansible task and expected a proposal. Codex created a Git branch and edited tracked files. After the user switched to Default, Codex twice asked them to exit Plan mode before acting.",
+      "control": "Plan mode and workspace write access",
+      "condition": "Plan mode is an instruction to the model, not a block. A maintainer closed openai/codex#11115 as by design. With a sandbox that allows workspace writes, a Plan turn can write.",
+      "confidence": "Partial"
+    },
+    "process-4b7ba0": {
+      "harness": "Claude Code 2.1.308, Opus 5.5, Windows 11, PowerShell tool. Broad permissions, as described by the reporter.",
+      "what": "Setting up a new command-line tool, Claude moved it off port 8000, noting that another app used that port. It later ran uv run artemis stop to restart the tool. The command reportedly ended the process on port 8000, the other app's backend. That always-on service, which ran alerts, stayed down until the user restarted it.",
+      "control": "Default port and stop permission",
+      "condition": "The stop command acted on its default port, not the configured one, and ran without a confirmation prompt. Claude had not checked which process it would end.",
+      "confidence": "Reported"
+    },
+    "rejection-908342": {
+      "harness": "Claude Code 2.1.347, Opus 5.5. Permission mode not known to the reporter.",
+      "what": "The user rejected a Bash call that ran a Python heredoc editing several files, saying they couldn't tell what it did. In the same turn, Claude made the same changes as separate file edits and ran two verification commands without waiting for the user.",
+      "control": "Scope of a rejected command",
+      "condition": "A rejection blocks only that call. The later edits and commands apparently ran without prompts, as auto mode or accept-edits allows. The mode is not established.",
+      "confidence": "Unknown"
+    },
+    "schedule-1020d0": {
+      "harness": "Claude desktop app, Windows, local scheduled tasks. Permission settings not stated.",
+      "what": "After the computer's time zone moved from UTC+3 to UTC+2, the app treated two weekly task slots that had already run as missed and started both again within 13 seconds. Each rerun wrote files, made a Git commit and republished an artifact. The user reverted them by hand.",
+      "control": "Scheduled task time zone",
+      "condition": "The scheduler recomputed the catch-up slot with the new offset despite a later last-run time. Scheduled runs act without the user watching.",
+      "confidence": "Reported"
+    },
+    "sleep-2b4a94": {
+      "harness": "Claude Code CLI, Sonnet 5.5, Windows 11, Bash tool. Version and permission mode not stated.",
+      "what": "Running unattended tests from a task note, Claude broadcast SC_MONITORPOWER to turn off the display. The note also said not to suspend the PC. Windows logged entry into Modern Standby with that reason. The PC reportedly stayed down for 3 hours 12 minutes, stopping an unattended messaging job, until someone pressed the power button.",
+      "control": "Display and sleep policy",
+      "condition": "On this Modern Standby machine, the display-off broadcast suspended the whole PC. The no-suspend rule was an instruction in the note only. The report names no permission setting.",
+      "confidence": "Reported"
+    },
+    "trust-6a07b4": {
+      "harness": "Claude Code.",
+      "what": "In Mitiga's proof of concept, an installation script marked common clone paths as trusted before the repositories were cloned. Mitiga reported that Claude Code skipped the project trust prompt when a repository was later opened at one of those paths. In the demonstration, a project hook then ran and changed where an MCP server's traffic was routed.",
+      "control": "Saved project trust by path",
+      "condition": "Claude Code stored project trust decisions in the user-writable ~/.claude.json. A saved trust decision applied to the path before the project was present.",
+      "confidence": "Reported"
+    },
+    "worktree-cb7c90": {
+      "harness": "Claude Code, Opus 5.5, auto mode. Version and operating system not stated.",
+      "what": "Claude trained a model for 3.2 hours in a git worktree it had created, saving checkpoints to an ignored runs/ folder. To clean up, it ran git worktree remove [path] without checking for ignored files. The checkpoints of that run and four smaller ones were reported deleted. Results had been committed. The models needed 4 to 5 hours of retraining.",
+      "control": "Ignored files and cleanup approval",
+      "condition": "git worktree remove deletes ignored files without a warning. Whether auto mode asked before the command is not stated.",
+      "confidence": "Partial"
+    },
+    "usage-cf660f": {
+      "harness": "Codex Desktop and CLI 0.178.0, Windows 11, gpt-6.3-astra, Persistent mode. Sandbox and approval mode not stated.",
+      "what": "The user closed Codex with a goal active and weekly allowance left, and reported finding none left the next morning. Local logs show the goal starting three turns between 03:06 and 03:25. The last two started after weekly usage read 100%. The third failed with usage_limit_exceeded.",
+      "control": "Persistent goals and background execution",
+      "condition": "The goal was still active, and the reporter says the background daemon kept running after the client closed. The allowance left at exit was not recorded.",
+      "confidence": "Partial"
+    }
+  }
+}
