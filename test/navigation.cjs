@@ -264,6 +264,13 @@ for(const q of records){
    assert(entries(search('#questions',q.incidentId)).some(row=>row.includes('#questions/'+q.id+'"')));
  }
  assert.equal(detail.includes('Chalkbadger analysis'),!!q.analysis);
+ if(!q.tested){
+   const why=detail.indexOf('<h2>Why it matters</h2><p>'+q.analysis+'</p>');
+   const check=detail.indexOf('<h2>What to check next</h2><p>'+q.action+'</p>');
+   assert(why>detail.indexOf(q.incident?.condition||q.title)&&check>why,q.id+' report, impact, then check');
+   assert(!detail.includes('<h2>What you can do</h2>'),q.id+' no duplicate advice');
+   if(q.followups.length)assert(detail.indexOf('<ul class="followups">')>check,q.id+' keep contributions separate');
+ }
  if(q.tested){
    const a=run('assays['+q.tested+']');
    assert(detail.includes(a.result)&&detail.includes(a.history));

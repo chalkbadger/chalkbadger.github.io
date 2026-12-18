@@ -21,7 +21,11 @@ Lead with the tool, the outcome and the condition that made a difference. Credit
 - **Action** gives one concrete decision a reader can make or a check they can perform. Keep it in the text. A request to contribute evidence is a separate follow-up.
 - **Scope** names the tested version, configuration and meaningful limits. State what held when readers might otherwise infer a vulnerability. Distinguish reviewing public logs from independently rerunning a test.
 
-Use `analysis`, `action` and `scope` on every assay finding. For incident reports, add these fields only where the evidence supports a useful conclusion beyond the reporter’s account. Preserve unknown settings and the limits of the original report.
+Use `analysis` and `action` on every finding. Assays also require `scope`.
+
+For reports, keep the original account, byline and confidence in the reported condition intact. Put the reader’s consequence under **Why it matters** in `analysis`. Give a concrete check under **What to check next** in `action`. Name the log, permission, path or other evidence the reader can inspect and the result that should change their decision. For example, compare the last few agent turns with the deployment log. If every attempt returns the same quota error and no new deployment starts, pause the goal.
+
+When the cause is uncertain, choose a check that is useful across plausible explanations. Do not assume the reader is affected, ask them to repeat a harmful operation or suggest sharing secrets. Keep a source’s correction next to its account. Keep contributions and proposed experiments separate from the reader’s own check.
 
 ## Choosing follow-ups
 

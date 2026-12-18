@@ -295,13 +295,22 @@ function measurements(a){
 function incidentBody(q){
   const i=q.incident;
   const lead=excerpt(q)+(q.context?'<p>'+q.context+'</p>':'');
-  if(!i)return lead;
+  const guidance='<section class="section analysis"><div class="meta">Chalkbadger analysis</div>'+
+    '<h2>Why it matters</h2><p>'+q.analysis+'</p></section>'+
+    section('What to check next','<p>'+q.action+'</p>','practical');
+  if(!i)return lead+guidance;
   const record='<p>'+i.what+'</p>';
   const original=lead?'<details class="archive"><summary>Stay Safe report · '+q.incidentId+'</summary>'+record+'</details>':record;
   const condition='<section class="condition"><div class="meta">'+evidenceLabels[i.confidence]+'</div>'+
     '<h2>'+i.control+'</h2><p>'+i.condition+'</p></section>';
   const repair=i.repair?section(q.incidentId==='I37'?'Proposed repair':'What changed','<p>'+i.repair+'</p>'):'';
-  return lead+original+condition+repair;
+  return lead+original+condition+repair+guidance;
+}
+function assayBody(q,a){
+  const evidence='<p class="observation">'+outcome(a)+'</p>'+measurements(a);
+  if(archived(q))return evidence;
+  return evidence+section('Chalkbadger analysis','<p>'+q.analysis+'</p>','analysis')+
+    section('What you can do','<p>'+q.action+'</p>','practical');
 }
 function singleQuestion(q){
   const a=assays[q.tested], past=archived(q);
@@ -318,10 +327,7 @@ function singleQuestion(q){
   const before='<p class="crumb">'+link('#questions','Findings')+' / '+link(listingUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
   const anchors=['sources',...(q.legacy||[]),...(a?['test']:[])].map(key=>'<span class="anchor" tabindex="-1" id="reply-'+key+'"></span>').join('');
   const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
-  const body=anchors+(a?'<p class="observation">'+outcome(a)+'</p>'+measurements(a):incidentBody(q))+
-    (!past&&q.analysis?section('Chalkbadger analysis','<p>'+q.analysis+'</p>','analysis'):'')+
-    (!past&&q.action?section('What you can do','<p>'+q.action+'</p>','practical'):'')+
-    alerts+followups(q);
+  const body=anchors+(a?assayBody(q,a):incidentBody(q))+alerts+followups(q);
   return layout(headline(q),body,side,before);
 }
 function toolRows(query){

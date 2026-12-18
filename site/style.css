@@ -216,6 +216,7 @@ blockquote{margin:0 0 20px;padding-left:18px;border-left:3px solid #779e8f;font:
 .content>.byline{font-size:.988rem}
 .observation,.analysis p,.practical p{font-size:1.12rem;line-height:1.59}
 .content>.analysis,.content>.follow{margin-top:27px;padding-top:21px;border-top:1px solid var(--rule)}
+.analysis .meta{color:var(--green);font-weight:550;margin-bottom:5px}
 .content>.practical h2,.content>.analysis h2,.content>.follow h2{font:400 1.74rem/1.16 var(--serif);letter-spacing:-.03em}
 .followups,.topics{padding:0;list-style:none}
 .followups span{display:block;font-size:.885rem;font-weight:600;color:var(--muted);margin-bottom:3px}

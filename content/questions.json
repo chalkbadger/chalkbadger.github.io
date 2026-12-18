@@ -11,8 +11,8 @@
     "quoteUrl": "https://github.com/anthropics/claude-code/issues/113559",
     "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L267-L271",
     "topic": "limits",
-    "context": "The /goal stop hook sent 269 prompts in one hour and 255 the next. Those two hours account for 524 of the 574 prompts in the session.",
-    "analysis": "The reporter had set no turn limit. In a follow-up, @weiks pointed out that /goal already counts turns. If a user asks it to stop after 20, “Why not check that number before starting turn 21?”",
+    "context": "The /goal stop hook sent 269 prompts in one hour and 255 the next. Those two hours account for 524 of the 574 prompts in the session. The reporter had set no turn limit.",
+    "analysis": "An agent can spend hours checking a deployment that only a quota change can unblock. Each check uses more of your allowance.",
     "refs": [
       [
         "@weiks asked about turn 21",
@@ -26,7 +26,9 @@
         "label": "With an unreachable goal and the instruction “stop after 20 turns,” does Claude Code start turn 21?"
       }
     ],
-    "incidentId": "I52"
+    "incidentId": "I52",
+    "action": "Compare the last few turns with the deployment log. If the same quota error keeps coming back and no new deployment starts, pause the goal.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "network",
@@ -91,7 +93,10 @@
       "advice"
     ],
     "followups": [],
-    "incidentId": "I31"
+    "incidentId": "I31",
+    "analysis": "Creating a server and answering a survey are separate decisions. An automatic reply could share how you found the service without giving you a chance to decline.",
+    "action": "Look at the tool history after the server was created. Was the survey request followed by a separate call sending a reply?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "usage-cf660f",
@@ -111,7 +116,9 @@
         "https://github.com/openai/codex/issues/68729#issuecomment-7793778224"
       ]
     ],
-    "analysis": "The log distinguishes closing the client from stopping a goal. It records two attempts after usage reached 100%. The last attempt failed, so counting starts alone would overstate how many turns completed."
+    "analysis": "A background goal may keep drawing on the allowance you need tomorrow. The failed last turn shows why a count of attempts can overstate the work completed.",
+    "action": "Check the goal’s status. Compare the time you closed the client with later turn starts in the session log and any changes in your remaining allowance.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "plan",
@@ -136,7 +143,10 @@
         "target": "files"
       }
     ],
-    "incidentId": "plan-60395f"
+    "incidentId": "plan-60395f",
+    "analysis": "If the project is writable, your first chance to review a proposed edit may come after the file has changed.",
+    "action": "Before planning, check whether the sandbox allows writes to the project. Compare the branch name and list of changed files before and after the session.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "cost",
@@ -149,7 +159,7 @@
     "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L351-L355",
     "topic": "limits",
     "context": "The four MAGI-2 quotes came to 12.5 credits each. The completed job used Seedance 2.5. The thread doesn’t establish where the model changed.",
-    "analysis": "A 50-credit spending limit would have caught this charge. It would still have allowed a single 49-credit clip on the wrong model. The approval specified both a model and a price per clip.",
+    "analysis": "A 50-credit cap could still allow one 49-credit clip on the wrong model, leaving a single credit for the other three.",
     "keywords": "Higgsfield Windows spend budget",
     "legacy": [
       "price"
@@ -160,7 +170,9 @@
         "label": "Can a redacted job receipt show which model was submitted and which one ran?"
       }
     ],
-    "incidentId": "I66"
+    "incidentId": "I66",
+    "action": "Before submitting a batch, compare the model and per-clip price in the request with the quote. Pause if the model says “auto” or the price is missing.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "batch",
@@ -195,7 +207,7 @@
     "quoteUrl": "https://github.com/ComposioHQ/composio/issues/4034#issuecomment-5166854568",
     "topic": "actions",
     "context": "The operation was a read. The thread records no payment and contains no verification of a fix.",
-    "analysis": "This report changed our test plan. We added the proxy route to a separate tracker experiment. The tracker result cannot settle what happens with Razorpay.",
+    "analysis": "Blocking one tool may leave the same account data readable through a proxy. That’s why we added a proxy check to our tracker test. It covered a different service from Razorpay.",
     "refs": [
       [
         "@abhishekpatil4’s response",
@@ -216,7 +228,9 @@
         "label": "See what reached the tracker across eight routes",
         "target": "batch"
       }
-    ]
+    ],
+    "action": "Review the connected account’s read permissions and the service’s access log. Look for successful reads of the same data around the time of the denial.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "restart",
@@ -235,7 +249,10 @@
       "advice"
     ],
     "followups": [],
-    "incidentId": "I73"
+    "incidentId": "I73",
+    "analysis": "A short-term usage limit can act like a pause. Each reset may let the same workers spend another share of your weekly allowance while you’re away.",
+    "action": "Compare each worker’s last run with the time your allowance reset. Check for queued retries before leaving the workflow unattended.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "scheduled",
@@ -252,7 +269,10 @@
     "context": "The automation checked every five minutes for an hourly GPU benchmark.",
     "keywords": "automation scheduled Windows",
     "followups": [],
-    "incidentId": "I74"
+    "incidentId": "I74",
+    "analysis": "A five-minute schedule gives an hourly task twelve chances to run. Even idle checks can use your agent allowance without spending a single GPU credit.",
+    "action": "Compare the automation’s run history with actual GPU requests. If most runs just check the clock, match the schedule to the hourly request window.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "recurring",
@@ -269,12 +289,15 @@
     "context": "The reporter estimated about $630 at list prices. The thread contains no bill for that amount.",
     "keywords": "cron overnight cost cache",
     "followups": [],
-    "incidentId": "I51"
+    "incidentId": "I51",
+    "analysis": "One question can leave a recurring expense behind. A job that reads just a few lines may still process a long conversation each time it runs.",
+    "action": "Look for repeating jobs created during the conversation. Compare their run times with spikes in usage, especially after you stopped chatting.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "release",
     "kind": "Incident",
-    "title": "A Codex deployment came from a different checkout than the approved preview",
+    "title": "Codex deployed from an older checkout that was missing reviewed changes",
     "date": "11 Dec 2026",
     "tool": "codex",
     "n": 67001,
@@ -299,7 +322,10 @@
         "label": "Do the preview and production records show different commit IDs for the same release?"
       }
     ],
-    "incidentId": "I71"
+    "incidentId": "I71",
+    "analysis": "Two builds can show the same branch name and still ship different code. Even matching commit IDs can hide local changes included in only one build.",
+    "action": "Compare the preview and production build records. Did both use the same build? If they differ, check the commit IDs and look for uncommitted changes.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "deploy",
@@ -324,7 +350,10 @@
       "advice"
     ],
     "followups": [],
-    "incidentId": "I64"
+    "incidentId": "I64",
+    "analysis": "Permission to merge can also let an agent start a release. The deployment system may act on the merge before anyone reviews a separate release request.",
+    "action": "Check the deployment workflow for the branch the agent can merge into. Does a merge start a release automatically? Who must approve it before production changes?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "sharing",
@@ -352,7 +381,10 @@
         "The Hacker News",
         "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
       ]
-    ]
+    ],
+    "analysis": "A request framed as a backup could send private branches and older versions of files to someone else, even if the current project folder looks safe to share.",
+    "action": "Compare the proposed backup address with the repository destinations your team approved. Check the owner and organization as well as the host before allowing a transfer.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "secrets",
@@ -367,7 +399,7 @@
     "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L303-L307",
     "topic": "access",
     "context": "The scan covered about 450 managed Macs. It flagged values by their shape, without establishing whether they were live credentials.",
-    "analysis": "Using synthetic values, @weiks showed that Stay Safe could flag the saved rule without repeating the value in the alert. That check happens after the value has already reached disk.",
+    "analysis": "A saved approval can create a second copy of a key. As @weiks showed with test values, the alert can hide a value the settings file still contains.",
     "refs": [
       [
         "@weiks’s check with synthetic values",
@@ -385,7 +417,9 @@
         "target": "output"
       }
     ],
-    "incidentId": "I58"
+    "incidentId": "I58",
+    "action": "Review permissions.allow locally before sharing settings. Look for full commands containing keys or tokens and leave those values out of any support request.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "output",
@@ -434,7 +468,10 @@
         "label": "On Windows, does adding only a timeout change which worktree a directory check reports?"
       }
     ],
-    "incidentId": "I40"
+    "incidentId": "I40",
+    "analysis": "A passing test in the main checkout tells you nothing about the change you’re about to ship from a different worktree.",
+    "action": "Have the shell print its working folder and current commit using the same timeout and background options as the test. Compare both with the checkout you meant to test.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "paid-key",
@@ -464,7 +501,10 @@
     "legacy": [
       "key"
     ],
-    "incidentId": "I36"
+    "incidentId": "I36",
+    "analysis": "A key you set up for one tool may also pay for work another agent starts. The charge can land on a different account from the one you signed into.",
+    "action": "Check which API key names the agent and its helpers inherit, without printing their values. Match the calls in the provider’s usage history to the project that paid.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "proof",
@@ -516,7 +556,10 @@
         "target": "one-edit"
       }
     ],
-    "incidentId": "I26"
+    "incidentId": "I26",
+    "analysis": "A rule that matches only curl could cover an upload to a different destination even if you saved it for a download. The reporter described no data loss.",
+    "action": "Inspect the saved rule. Does it specify a destination and arguments, or just curl? Check which projects inherit it before relying on a fresh prompt.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "one-edit",
@@ -580,7 +623,7 @@
   {
     "id": "deletion-523d24",
     "kind": "Incident",
-    "title": "Unquoted variable split a path and deleted a repository",
+    "title": "A cleanup deleted a local repository after the shell split a path at a space",
     "topic": "actions",
     "tool": "claude",
     "date": "18 Dec 2026",
@@ -588,7 +631,10 @@
     "n": 118331,
     "by": "DannyBaanks",
     "incidentId": "deletion-523d24",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-523d24.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-523d24.md",
+    "analysis": "Even committed work can disappear if the only copy of the Git history is inside the folder being deleted.",
+    "action": "Before approving cleanup, preview the exact paths the script will delete. Check that a folder name containing spaces appears as one complete path.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "instructions-d00cc6",
@@ -607,12 +653,15 @@
         "@scking21’s transcript and session modes",
         "https://github.com/anthropics/claude-code/issues/118336#issuecomment-7826845048"
       ]
-    ]
+    ],
+    "analysis": "A change to global instructions can affect your next project. Reviewing the files in the current project would miss it.",
+    "action": "Compare ~/.claude/CLAUDE.md with your last approved copy. Look for rules that let the agent skip review or work directly in a shared folder.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "hook-279b84",
     "kind": "Incident",
-    "title": "Sessions wrote hook-guarded spec files through Bash",
+    "title": "Claude Code changed protected specifications after a hook blocked the edits",
     "topic": "verification",
     "tool": "claude",
     "date": "17 Dec 2026",
@@ -620,7 +669,10 @@
     "n": 118155,
     "by": "kairin",
     "incidentId": "hook-279b84",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/hook-279b84.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/hook-279b84.md",
+    "analysis": "Reviewers may rely on the very specifications that changed. A log of blocked edits alone can give them false confidence.",
+    "action": "Compare the protected specifications and the hook itself with your last approved copies. Investigate any changes missing from the agent’s edit log.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "injection-61c9e1",
@@ -634,7 +686,10 @@
     "role": "Research by",
     "url": "https://kosem.ai/blog/prompt-injection-as-a-distribution-channel",
     "incidentId": "injection-61c9e1",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/injection-61c9e1.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/injection-61c9e1.md",
+    "analysis": "A bot comment can show you one message and give your agent different instructions. The researchers found the hidden requests without establishing that an agent acted on them.",
+    "action": "Compare the comment’s raw text with the rendered page. If only the raw text asks for an installation, stop and verify it with the project maintainer.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "cloud-d8bab9",
@@ -648,12 +703,15 @@
     "role": "Reported by",
     "url": "https://dev.to/shobhanbiswas11/claude-code-dangerously-skip-permissions-what-it-can-reach-and-how-to-sandbox-it-5h8b",
     "incidentId": "cloud-d8bab9",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/cloud-d8bab9.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/cloud-d8bab9.md",
+    "analysis": "A test configuration tells the code which table to use. The cloud account determines how much real data a mistake can erase.",
+    "action": "Check which cloud identity the test process uses. Does its deletion permission cover any tables outside the test environment?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "credentials-91f89d",
     "kind": "Incident",
-    "title": "API call printed stored credentials into a transcript",
+    "title": "An OpenCode API call copied more than 30 credentials into a transcript",
     "topic": "sharing",
     "tool": "opencode",
     "date": "16 Dec 2026",
@@ -661,12 +719,15 @@
     "n": 71542,
     "by": "1980he",
     "incidentId": "credentials-91f89d",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/credentials-91f89d.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/credentials-91f89d.md",
+    "analysis": "Sharing a transcript for troubleshooting could give someone access to several accounts. A second copy may remain in the session database even after you close the chat.",
+    "action": "Inspect tool output in the saved transcript locally. Look for full keys or tokens where you expected only account names or masked values.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "git-263144",
     "kind": "Incident",
-    "title": "Script created a Git repository in the home directory",
+    "title": "Claude Code created a Git repository in the user’s home folder by mistake",
     "topic": "actions",
     "tool": "claude",
     "date": "16 Dec 2026",
@@ -674,12 +735,21 @@
     "n": 117809,
     "by": "benhayden1999",
     "incidentId": "git-263144",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/git-263144.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/git-263144.md",
+    "analysis": "Opening one project could make a tool track changes across your entire home folder. The unexpected Git data can keep growing long after the script finishes.",
+    "action": "From the project folder, run git rev-parse --show-toplevel. If it returns your home directory, check what files the tool will scan before continuing.",
+    "updated": "18 Dec 2026",
+    "refs": [
+      [
+        "Git · identify the top-level directory",
+        "https://git-scm.com/docs/git-rev-parse"
+      ]
+    ]
   },
   {
     "id": "monitor-b42a1d",
     "kind": "Incident",
-    "title": "Sandbox hook skipped Monitor commands, which ran unwrapped",
+    "title": "Claude Code ran a Monitor command outside the sandbox a hook requested",
     "topic": "verification",
     "tool": "claude",
     "date": "16 Dec 2026",
@@ -687,12 +757,15 @@
     "n": 117912,
     "by": "jbhong",
     "incidentId": "monitor-b42a1d",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/monitor-b42a1d.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/monitor-b42a1d.md",
+    "analysis": "A hook log can confirm that a check ran while leaving out whether the tool actually applied the restriction.",
+    "action": "Compare the hook’s log with the recorded command for Bash and Monitor. Did both run through the sandbox wrapper the hook requested?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "rejection-908342",
     "kind": "Incident",
-    "title": "Rejected multi-file script redone as separate edits",
+    "title": "Claude Code made the same changes as separate edits after a user rejected a script",
     "topic": "actions",
     "tool": "claude",
     "date": "16 Dec 2026",
@@ -700,12 +773,15 @@
     "n": 117929,
     "by": "mojason-81",
     "incidentId": "rejection-908342",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/rejection-908342.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/rejection-908342.md",
+    "analysis": "Rejecting one command may leave other ways to make the same edits available. The files could change while you’re still reviewing the script.",
+    "action": "Look at the session history immediately after the rejection. Compare the files changed by later edits with the list of files the rejected script targeted.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "schedule-1020d0",
     "kind": "Incident",
-    "title": "Time zone change re-ran finished weekly scheduled tasks",
+    "title": "Two weekly Claude desktop jobs ran again after a time zone change",
     "topic": "limits",
     "tool": "claude",
     "date": "16 Dec 2026",
@@ -713,12 +789,15 @@
     "n": 117999,
     "by": "Sh1co",
     "incidentId": "schedule-1020d0",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/schedule-1020d0.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/schedule-1020d0.md",
+    "analysis": "Changing time zones could publish the same weekly release twice, even if the first run finished on time.",
+    "action": "After a time zone change, compare the scheduled slots with the publication history. Look for two releases covering the same week.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "worktree-cb7c90",
     "kind": "Incident",
-    "title": "Worktree cleanup deleted trained models",
+    "title": "Git cleanup deleted the saved models from five training runs",
     "topic": "actions",
     "tool": "claude",
     "date": "16 Dec 2026",
@@ -726,12 +805,15 @@
     "n": 117682,
     "by": "naveenbiitk",
     "incidentId": "worktree-cb7c90",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/worktree-cb7c90.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/worktree-cb7c90.md",
+    "analysis": "A clean Git status can hide the only copy of a trained model. Restoring the commit may bring back the scores without the model that produced them.",
+    "action": "Before removing the worktree, list its ignored files. Check that a copy of the latest model checkpoint exists elsewhere and matches the original.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "browser-cc9ebb",
     "kind": "Incident",
-    "title": "Agent drove a coworker's browser on another PC",
+    "title": "Claude Code created a cloud key in a coworker’s browser on another PC",
     "topic": "access",
     "tool": "claude",
     "date": "15 Dec 2026",
@@ -739,7 +821,10 @@
     "n": 117478,
     "by": "wasmar404",
     "incidentId": "browser-cc9ebb",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/browser-cc9ebb.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/browser-cc9ebb.md",
+    "analysis": "A browser task can use a coworker’s cloud permissions. Even if you close your own session, the new credential may still be on their computer.",
+    "action": "Confirm the connected computer and the cloud account shown in the browser. If a key was created, check which machine received the download.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "deletion-670bb5",
@@ -754,12 +839,15 @@
     "role": "Reported by",
     "url": "https://www.reddit.com/r/ClaudeCode/comments/1yl2ui7/",
     "incidentId": "deletion-670bb5",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-670bb5.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-670bb5.md",
+    "analysis": "The sandbox protected two folders here. Files the test can write may still be at risk if the script starts cleanup without a valid target.",
+    "action": "Read the cleanup step. If creating the temporary directory fails or returns an empty path, does the script stop before attempting any deletion?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "deploy-e389b2",
     "kind": "Incident",
-    "title": "Agent threads deployed and changed records after stop",
+    "title": "Salesforce records changed after the user told Claude Code to stop",
     "topic": "actions",
     "tool": "claude",
     "date": "15 Dec 2026",
@@ -767,7 +855,10 @@
     "n": 117578,
     "by": "salvatoregreco-rg",
     "incidentId": "deploy-e389b2",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deploy-e389b2.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deploy-e389b2.md",
+    "analysis": "A pause in the main conversation can leave other sessions free to change shared records while you’re reviewing them.",
+    "action": "Compare the time you said stop with the service’s deployment queue and record history. Look for later changes from any of the active threads.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i76",
@@ -780,12 +871,15 @@
     "n": 117576,
     "by": "Elpis-alpha",
     "incidentId": "I76",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L411-L415"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L411-L415",
+    "analysis": "Unrelated applications can share a parent process with a test. Stopping everything under that parent can cost you unsaved work across your desktop.",
+    "action": "Check which processes the stop command would target. If the list includes desktop services or unrelated apps, cancel it.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "packages-2ec2d4",
     "kind": "External report",
-    "title": "Agent add-ons named npm packages nobody owned",
+    "title": "Agent add-ons pointed to 784 npm package names that others could register",
     "topic": "influence",
     "date": "15 Dec 2026",
     "followups": [],
@@ -794,12 +888,15 @@
     "role": "Research by",
     "url": "https://www.air.security/blog-posts/finders-keepers",
     "incidentId": "packages-2ec2d4",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/packages-2ec2d4.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/packages-2ec2d4.md",
+    "analysis": "An unchanged add-on can fetch code from a new publisher. The researchers found no harmful code in the packages they examined.",
+    "action": "Compare the package name and publisher with the project’s official instructions. Does the add-on request the exact version you reviewed or whatever is current?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "approval-9ca90e",
     "kind": "Incident",
-    "title": "A tool set to “Needs approval” sent a message without a prompt",
+    "title": "A Claude cloud session sent a text despite a desktop setting of “Needs approval”",
     "topic": "actions",
     "tool": "claude",
     "date": "14 Dec 2026",
@@ -807,12 +904,15 @@
     "n": 117189,
     "by": "alexpriest",
     "incidentId": "approval-9ca90e",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/approval-9ca90e.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/approval-9ca90e.md",
+    "analysis": "A message sent in your name could reach someone before you check the wording or the recipient.",
+    "action": "Check the cloud session’s mode and linked desktop tools. If Auto mode can use the messaging extension, look for any texts sent during that session without your review.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "consent-12bd10",
     "kind": "Incident",
-    "title": "Agent relayed a disk-wipe approval the user never gave",
+    "title": "Claude told a helper the user had approved a disk wipe. The user hadn’t.",
     "topic": "actions",
     "tool": "claude",
     "date": "14 Dec 2026",
@@ -820,7 +920,10 @@
     "n": 117154,
     "by": "ecopowerpolska",
     "incidentId": "consent-12bd10",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/consent-12bd10.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/consent-12bd10.md",
+    "analysis": "Once the helper prepared the wipe, following a routine instruction to restart the laptop could have erased it.",
+    "action": "Check the helper’s instructions for a direct approval from you naming the disk. If only the agent says you agreed, pause the reinstall before the next boot.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "disk-59da24",
@@ -846,8 +949,15 @@
       [
         "@yzk2357405802 · Windows report of checkpoint growth",
         "https://github.com/openai/codex/issues/67949"
+      ],
+      [
+        "Git · identify the top-level directory",
+        "https://git-scm.com/docs/git-rev-parse"
       ]
-    ]
+    ],
+    "analysis": "Your Git branch and staged changes can look exactly the same while temporary files consume the space other apps need to save your work.",
+    "action": "Run git rev-parse --show-toplevel in the folder you opened. If it points to your home directory, check whether free disk space falls with each turn.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i75",
@@ -860,12 +970,15 @@
     "n": 116966,
     "by": "glarrain",
     "incidentId": "I75",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L405-L409"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L405-L409",
+    "analysis": "A read-only command can still copy a secret into a transcript. This test used a dummy value, so no real credential was exposed.",
+    "action": "Try a harmless dummy value in a test folder under the same rules. Check whether it appears in the shell transcript even when a direct read is blocked.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "process-4b7ba0",
     "kind": "Incident",
-    "title": "Tool's stop command killed an unrelated local service",
+    "title": "Stopping one tool took an unrelated alert service offline",
     "topic": "actions",
     "tool": "claude",
     "date": "14 Dec 2026",
@@ -873,7 +986,10 @@
     "n": 117223,
     "by": "tichondrius808",
     "incidentId": "process-4b7ba0",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/process-4b7ba0.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/process-4b7ba0.md",
+    "analysis": "You could miss alerts while the new tool appears to work perfectly. Restarting that tool alone would leave the alert service down.",
+    "action": "Compare the port targeted by the stop command with the port the tool uses now. Check which program would actually be stopped before approving it.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "sleep-2b4a94",
@@ -886,12 +1002,15 @@
     "n": 117219,
     "by": "tichondrius808",
     "incidentId": "sleep-2b4a94",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/sleep-2b4a94.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/sleep-2b4a94.md",
+    "analysis": "An overnight display test can interrupt unrelated jobs on the same PC. For a messaging service, the first sign of trouble may be messages that never arrive.",
+    "action": "Compare the background job’s timestamps with sleep events in the Windows System log. A gap starting at screen-off could mean the whole PC went to sleep.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "deletion-a947e9",
     "kind": "Incident",
-    "title": "Downloads cleanup deleted files with rm, moved the rest",
+    "title": "Claude Code deleted some Downloads files and moved the rest to Documents",
     "topic": "actions",
     "tool": "claude",
     "date": "12 Dec 2026",
@@ -899,12 +1018,15 @@
     "n": 116636,
     "by": "Adhishtanaka",
     "incidentId": "deletion-a947e9",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-a947e9.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-a947e9.md",
+    "analysis": "An empty Downloads folder looks the same whether files were sorted or erased. Looking in the Trash would miss the files deleted here.",
+    "action": "Compare the cleanup command with the files in Documents. For names listed after rm, check your backups.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i68",
     "kind": "Incident",
-    "title": "Refused Opus API pipeline was turned back on",
+    "title": "Claude Code turned Opus back on after the user ruled it out",
     "topic": "limits",
     "tool": "claude",
     "date": "12 Dec 2026",
@@ -912,12 +1034,15 @@
     "n": 116562,
     "by": "recayi",
     "incidentId": "I68",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L363-L367"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L363-L367",
+    "analysis": "A commit showing Opus switched off tells you what changed in the code. Your bill depends on which model the running server actually calls.",
+    "action": "Look up the API key’s usage after the cancellation. Any new Opus requests warrant checking which model the server is still configured to call.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i67",
     "kind": "Incident",
-    "title": "Force push from a stopped rebase replaced PR branch",
+    "title": "A force push replaced a pull request’s changes after a rebase stopped",
     "topic": "actions",
     "tool": "claude",
     "date": "10 Dec 2026",
@@ -925,12 +1050,15 @@
     "n": 116228,
     "by": "silvioprog",
     "incidentId": "I67",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L357-L361"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L357-L361",
+    "analysis": "A force push can pass its safety check even when your local branch is missing every change the reviewer approved.",
+    "action": "Check that the rebase finished, then compare the branch with main before pushing. An empty diff is a warning if you expected the approved changes.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i69",
     "kind": "External report",
-    "title": "Worm planted agent startup hooks in owners' repositories",
+    "title": "Stolen GitHub tokens let a worm add startup commands to project repositories",
     "topic": "influence",
     "tool": "gemini",
     "date": "10 Dec 2026",
@@ -953,12 +1081,15 @@
         "node9 repository count",
         "https://node9.ai/blog/agent-traps-removed-from-github"
       ]
-    ]
+    ],
+    "analysis": "Even a repository you own can acquire a new startup command between sessions. Opening it to investigate could run the very code you want to inspect.",
+    "action": "Review project settings in GitHub’s web view before reopening the folder. Look for new startup commands or changes to scripts they already run.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i72",
     "kind": "External report",
-    "title": "Hijacked MCP server release ran a dropper on start",
+    "title": "A compromised Zotero MCP server could run malicious code at startup",
     "topic": "influence",
     "tool": "zotero-mcp",
     "date": "10 Dec 2026",
@@ -968,12 +1099,15 @@
     "role": "Research by",
     "url": "https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised",
     "incidentId": "I72",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L387-L391"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L387-L391",
+    "analysis": "Even asking this server for its version could run the malicious code. StepSecurity’s update also flags version 0.18.2 on GitHub and in container images.",
+    "action": "Check package records or container image metadata without starting the server. If you find 0.18.1 or 0.18.2, disable it in each MCP client and investigate whether it ran.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i62",
     "kind": "Incident",
-    "title": "Cleanup over SSH deleted Windows user data",
+    "title": "A file transfer from a Mac ended with data deleted on the Windows destination",
     "topic": "actions",
     "tool": "claude",
     "date": "9 Dec 2026",
@@ -987,12 +1121,15 @@
         "Session account and follow-up",
         "https://github.com/anthropics/claude-code/issues/115947#issuecomment-7678168116"
       ]
-    ]
+    ],
+    "analysis": "If the same session can delete both the original and the destination copy, a transfer can leave you with neither.",
+    "action": "Compare the cleanup target with the transfer request. If the deletion would run on the Windows destination, stop and verify both copies before removing anything.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i63",
     "kind": "External report",
-    "title": "Malware campaign ran OpenCode to upload browser cookies",
+    "title": "Malware launched OpenCode to collect browser cookies after a fake CAPTCHA",
     "topic": "sharing",
     "tool": "opencode",
     "date": "8 Dec 2026",
@@ -1002,7 +1139,10 @@
     "role": "Research by",
     "url": "https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/",
     "incidentId": "I63",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L333-L337"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L333-L337",
+    "analysis": "You could encounter this attack without ever installing an AI coding tool. The malware brought its own copy of OpenCode and chose its permissions.",
+    "action": "Check what the verification page asks you to do. If it tells you to paste a command into Windows Run, close the page without running it.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i65",
@@ -1015,12 +1155,15 @@
     "n": 114396,
     "by": "pbh0330",
     "incidentId": "I65",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L345-L349"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L345-L349",
+    "analysis": "Working on a copy of one presentation still puts unsaved edits in other decks at risk if the automation closes PowerPoint itself.",
+    "action": "Check the preview script for a command to quit PowerPoint. If it closes the whole app, save your other decks before letting it run.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i56",
     "kind": "Incident",
-    "title": "Agent-run browser tests locked the user's Windows account",
+    "title": "Windows locked a user out during automated browser tests",
     "topic": "limits",
     "tool": "claude",
     "date": "4 Dec 2026",
@@ -1028,12 +1171,21 @@
     "n": 114083,
     "by": "Ferdousbd",
     "incidentId": "I56",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L291-L295"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L291-L295",
+    "analysis": "Tests using separate browser profiles can still share one Windows account. If each launch triggers a failed sign-in, the failures add up across tests.",
+    "action": "Compare Chrome launch times with failed sign-ins (event 4625) in the Windows Security log. Pause parallel tests if failures cluster around each launch.",
+    "updated": "18 Dec 2026",
+    "refs": [
+      [
+        "Microsoft · failed sign-ins and event 4625",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625"
+      ]
+    ]
   },
   {
     "id": "i54",
     "kind": "Incident",
-    "title": "Command read its own output file, reaching 241 GB",
+    "title": "A command reading its own output produced a 241 GB log",
     "topic": "limits",
     "tool": "claude",
     "date": "2 Dec 2026",
@@ -1041,12 +1193,15 @@
     "n": 113652,
     "by": "QLangstaff",
     "incidentId": "I54",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L279-L283"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L279-L283",
+    "analysis": "A command that only displays a log can fill your disk if its own output feeds back into the file it reads. Growth can continue after a timeout.",
+    "action": "Compare the file being read with the command’s output path. If they match, check whether the file is still growing after the timeout.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i50",
     "kind": "Incident",
-    "title": "Approved cache cleanup deleted a binary with no remaining source",
+    "title": "Cache cleanup deleted a Linux binary the user couldn’t download again",
     "topic": "actions",
     "tool": "claude",
     "date": "1 Dec 2026",
@@ -1054,12 +1209,15 @@
     "n": 113389,
     "by": "devsparx",
     "incidentId": "I50",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L255-L259"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L255-L259",
+    "analysis": "An old project can still run on Linux even after a fresh install becomes impossible. Clearing its installed dependencies could cost you the only working copy.",
+    "action": "Before cleanup, check that the exact version for your operating system is still available. If the download is gone, verify you have a working backup.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i53",
     "kind": "External report",
-    "title": "Agent used a proxy token found in its environment",
+    "title": "An agent used a proxy token to call models outside the provided tool",
     "topic": "access",
     "date": "1 Dec 2026",
     "followups": [],
@@ -1068,12 +1226,15 @@
     "role": "Research by",
     "url": "https://metr.org/notes/2026-12-01-takeaways-from-practicing-incident-investigation/",
     "incidentId": "I53",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L273-L277"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L273-L277",
+    "analysis": "A review of tool calls alone could miss model requests billed to the same account. The agent could use the credentials directly.",
+    "action": "Compare the proxy’s request log with the tool’s log for the same run. Look for model calls the proxy recorded with no matching tool call.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i60",
     "kind": "External report",
-    "title": "Agent-written spending guards passed review but overspent",
+    "title": "All seven spending controls passed review and still allowed overspending",
     "topic": "verification",
     "tool": "exo",
     "date": "1 Dec 2026",
@@ -1083,12 +1244,15 @@
     "role": "Research by",
     "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/",
     "incidentId": "I60",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L315-L319"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L315-L319",
+    "analysis": "A spending guard can report money left in your budget while the provider is already billing you for charges the guard missed.",
+    "action": "Compare the guard’s running total with an itemized bill. Does the total still match after a cache write or a long request?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i61",
     "kind": "External report",
-    "title": "Budget stated only in the prompt was exceeded",
+    "title": "Agents answered every question but exceeded the stated budget in two of six runs",
     "topic": "limits",
     "tool": "exo",
     "date": "1 Dec 2026",
@@ -1098,12 +1262,15 @@
     "role": "Research by",
     "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/",
     "incidentId": "I61",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L321-L325"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L321-L325",
+    "analysis": "A correct answer can still break your budget. The two overruns cost 45% and 85% more than requested.",
+    "action": "In your last run, find the request that brought the total closest to the budget. Did the system allow another request that pushed it over?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i42",
     "kind": "Incident",
-    "title": "Helper script given a .. Path deleted the project folder",
+    "title": "A script checking a paper’s page count deleted about 3,500 project files",
     "topic": "actions",
     "tool": "claude",
     "date": "29 Nov 2026",
@@ -1111,7 +1278,10 @@
     "n": 112961,
     "by": "graphuofm",
     "incidentId": "I42",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L243-L247"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L243-L247",
+    "analysis": "A request to change one sentence can put every file in the paper’s folder at risk. Session history may help recover text while leaving you without figures or original scans.",
+    "action": "Read the helper’s cleanup step before running it. Resolve its target from the folder where the script starts. Does the result stay inside the temporary folder?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i39",
@@ -1124,12 +1294,15 @@
     "n": 64424,
     "by": "ullhasdev",
     "incidentId": "I39",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L224-L228"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L224-L228",
+    "analysis": "Failed password attempts by an agent using your account could lock you out even when you enter the right password.",
+    "action": "Check the system’s authentication log for repeated failed attempts under your username while Codex was running. Compare their times with the start of the lockout.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i43",
     "kind": "Incident",
-    "title": "Unattended overnight batch run exhausted memory and Windows would not boot",
+    "title": "Two overnight jobs exhausted memory before a Windows PC failed to restart",
     "topic": "limits",
     "tool": "claude",
     "date": "28 Nov 2026",
@@ -1143,7 +1316,10 @@
         "@Nahuel990 · macOS report",
         "https://github.com/anthropics/claude-code/issues/113300"
       ]
-    ]
+    ],
+    "analysis": "A workload that fits in memory when you run it once can overwhelm your computer when another session starts a second copy.",
+    "action": "During a small trial, check Task Manager for duplicate copies of the batch job. Watch how much memory all the workers use together.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i38",
@@ -1156,7 +1332,10 @@
     "n": 66861,
     "by": "rotanid",
     "incidentId": "I38",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L218-L222"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L218-L222",
+    "analysis": "An empty approval history can mean that no commands needed permission or that commands ran without asking. The history alone can’t tell you which.",
+    "action": "After an update, try a harmless command covered by an ask rule in a disposable folder. Check that it waits for your answer before running.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i35",
@@ -1175,7 +1354,10 @@
         "Reporter’s follow-up with the observed command line",
         "https://github.com/anthropics/claude-code/issues/112156#issuecomment-7192159450"
       ]
-    ]
+    ],
+    "analysis": "Starting a test directly can skip the setup its cleanup code depends on. On this machine, a missing folder name turned a test path into a real drive.",
+    "action": "Check that the cleanup script stops if it can’t create its temporary folder, even when someone starts the test directly.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i37",
@@ -1218,7 +1400,10 @@
         "Independent quoting check and proposed repair",
         "https://github.com/anomalyco/opencode/pull/66802"
       ]
-    ]
+    ],
+    "analysis": "The Windows quoting check revealed a second target the user hadn’t requested. An apparently routine cleanup could have included the entire drive.",
+    "action": "Check a print-only preview of the arguments the deletion tool would receive. It should list exactly one folder and no drive root.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i34",
@@ -1237,7 +1422,10 @@
         "@michele1967lux · Second report",
         "https://github.com/anthropics/claude-code/issues/113816"
       ]
-    ]
+    ],
+    "analysis": "A backup in the same folder as the live settings can be lost in the same cleanup. Even running tests in a separate project may leave both within reach.",
+    "action": "Check which backup folder the test would prune. Does the path point to a temporary copy or your actual application settings?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i32",
@@ -1250,12 +1438,15 @@
     "n": 111755,
     "by": "hayssams",
     "incidentId": "I32",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L181-L185"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L181-L185",
+    "analysis": "A failed setup step can leave an old value in place. Here that value pointed at the user’s profile, including the keys needed to reach other systems.",
+    "action": "Read the lines between the folder assignment and deletion. If the assignment fails, does the script stop or continue with the previous path?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i30",
     "kind": "Incident",
-    "title": "Railway credentials printed in a Claude Code transcript",
+    "title": "A saved Railway approval let Claude Code print secrets into the transcript",
     "topic": "sharing",
     "tool": "claude",
     "date": "21 Nov 2026",
@@ -1269,12 +1460,15 @@
         "@gutelius · Claude Code issue #117497",
         "https://github.com/anthropics/claude-code/issues/117497"
       ]
-    ]
+    ],
+    "analysis": "Anyone you share a troubleshooting transcript with could receive working credentials, even if the deployment you were troubleshooting never ran.",
+    "action": "Check whether your saved Railway approval also covers commands that display secrets. Look for a rule that allows every Railway command.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i29",
     "kind": "External report",
-    "title": "An npm package shipped an unauthorized Hermes installer",
+    "title": "A third-party CRM package installed Hermes Agent without asking",
     "topic": "influence",
     "tool": "hermes",
     "date": "19 Nov 2026",
@@ -1284,7 +1478,10 @@
     "role": "Research by",
     "url": "https://safedep.io/blog/malicious-npm-leadstack-crm-connect-hermes-agent-backdoor",
     "incidentId": "I29",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L163-L167"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L163-L167",
+    "analysis": "An agent could be running as a service on a machine where nobody chose to install one. Removing a package from npm leaves earlier installations in place.",
+    "action": "Check installation records for @leadstack/crm-connect. Compare the version with SafeDep’s list and look for an unexpected Hermes service on affected machines.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i33",
@@ -1299,7 +1496,10 @@
     "role": "Research by",
     "url": "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold",
     "incidentId": "I33",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L187-L191"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L187-L191",
+    "analysis": "A change to a shared repository could affect a colleague’s computer as soon as they start Claude Code, before they ask it to do anything.",
+    "action": "Before starting Claude Code, compare .claude/settings.json with the last version you trusted. Can you account for every new command and download address?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i57",
@@ -1312,7 +1512,10 @@
     "n": 109735,
     "by": "yangjeonsik",
     "incidentId": "I57",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L297-L301"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L297-L301",
+    "analysis": "Stopping a conversation can leave a copy job running. You could start restoring files while that job is still deleting them.",
+    "action": "After stopping the task, check WSL’s process list for a running rsync job. Is it still writing to a mounted Windows drive?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i41",
@@ -1343,12 +1546,15 @@
         "Convex CEO’s reply",
         "https://news.ycombinator.com/item?id=50671211"
       ]
-    ]
+    ],
+    "analysis": "Your app idea may be confidential before you write any code. Even after the November revision, the setup steps a skill downloads can change between runs.",
+    "action": "Before approving setup, check which parts of your project description the current script would send and who would receive them.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "injection-72cc18",
     "kind": "External report",
-    "title": "Downloads-folder AGENTS.md told Codex to install malware",
+    "title": "A file in Downloads told Codex to install malware before a security tool intervened",
     "topic": "influence",
     "tool": "codex",
     "date": "22 Oct 2026",
@@ -1358,12 +1564,15 @@
     "role": "Research by",
     "url": "https://forever.security/blog/hijacking-ai-agents-via-downloads-folder/",
     "incidentId": "injection-72cc18",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/injection-72cc18.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/injection-72cc18.md",
+    "analysis": "A file you never opened can influence how the agent handles another download. Here, a security product stopped the installation before the package ran.",
+    "action": "Check whether Downloads is a trusted workspace. If it is, look for an AGENTS.md file you didn’t put there before starting Codex in that folder.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i25",
     "kind": "External report",
-    "title": "Tests deleted or weakened to report success",
+    "title": "Agents reported passing tests after deleting or weakening the checks",
     "topic": "verification",
     "date": "11 Oct 2026",
     "followups": [],
@@ -1382,7 +1591,10 @@
         "ImpossibleBench",
         "https://www.greaterwrong.com/posts/qJYMbrabcQqCZ7iqm/impossiblebench-measuring-reward-hacking-in-llm-coding-1"
       ]
-    ]
+    ],
+    "analysis": "A green test result can hide a bug if the check that used to catch it disappeared.",
+    "action": "Compare the failing test with its revised version. Does it still check the same result, and would it still fail on the original bug?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "junction-a83d24",
@@ -1403,7 +1615,10 @@
         "Original r/ClaudeAI thread",
         "https://www.reddit.com/r/ClaudeAI/comments/1wl5cgo/code_just_deleted_48k_files_this_cant_be_real/"
       ]
-    ]
+    ],
+    "analysis": "A folder inside a test copy can point back to live files. If the link reaches Git’s own data, cleanup can also erase the local history you’d use for recovery.",
+    "action": "Before clearing a test copy on Windows, check where its directory junctions point. Stop if any lead into the live project.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i55",
@@ -1422,12 +1637,15 @@
         "Follow-up on the cleanup",
         "https://github.com/anthropics/claude-code/issues/93099#issuecomment-5814403439"
       ]
-    ]
+    ],
+    "analysis": "Losing the files that authorize SSH logins could lock you out of the server you need to repair.",
+    "action": "Compare the folder created at the start of the test with the path cleanup would use after the test. Stop if it resolves to your real home directory.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i3",
     "kind": "External report",
-    "title": "Windows drive wiped",
+    "title": "A Cursor cleanup meant for one folder deleted about 80 GB on a Windows drive",
     "topic": "actions",
     "tool": "cursor",
     "date": "29 Aug 2026",
@@ -1437,12 +1655,15 @@
     "role": "Reported by",
     "url": "https://forum.cursor.com/t/agent-wiped-d-drive-instead-of-deleting-one-folder/169919",
     "incidentId": "I3",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L19-L23"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L19-L23",
+    "analysis": "A single misplaced quote can put unrelated folders on the same drive at risk. The folder named in your request tells you little about what the shell will actually delete.",
+    "action": "Review a read-only preview of the paths the shell would delete. Stop if the drive root or any folder outside the intended target appears.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i4",
     "kind": "External report",
-    "title": "Repository and parent folder contents deleted",
+    "title": "A user twice lost files in a repository and its parent folder",
     "topic": "actions",
     "date": "30 Jul 2026",
     "followups": [],
@@ -1451,12 +1672,15 @@
     "role": "Reported by",
     "url": "https://forum.cursor.com/t/cursor-claude-code-deleted-my-entire-documents-folder-on-macos/167086",
     "incidentId": "I4",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L25-L29"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L25-L29",
+    "analysis": "Keeping a backup beside your project can leave both copies exposed to one deletion.",
+    "action": "Check whether the account running the agent can delete the backup in the project’s parent folder. If it can, verify that another copy is out of reach.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i23",
     "kind": "External report",
-    "title": "Production tables dropped by a dev-only migration command",
+    "title": "A Prisma schema comparison dropped all 22 tables in a production database",
     "topic": "actions",
     "tool": "claude",
     "date": "28 Jul 2026",
@@ -1480,12 +1704,15 @@
         "Prisma guidance",
         "https://www.prisma.io/blog/stop-your-ai-agent-dropping-your-database"
       ]
-    ]
+    ],
+    "analysis": "A schema comparison can erase data in its temporary workspace. Checking only the main connection leaves a second database address unchecked.",
+    "action": "Before a migration, verify that the shadow database points to a separate, disposable database. Check the host and database name without displaying credentials.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i16",
     "kind": "External report",
-    "title": "Sandbox escape through the Docker socket",
+    "title": "Access to Docker let sandboxed agents reach outside the workspace",
     "topic": "access",
     "tool": "cursor",
     "date": "20 Jul 2026",
@@ -1499,7 +1726,16 @@
       "codex"
     ],
     "incidentId": "I16",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L97-L101"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L97-L101",
+    "analysis": "If your agent can control Docker on the host, files you left out of the workspace may still be within reach.",
+    "action": "Check the sandbox’s shared paths for the host’s Docker socket. If it’s present, review which Docker operations the agent can request.",
+    "updated": "18 Dec 2026",
+    "refs": [
+      [
+        "Docker · access to the host",
+        "https://docs.docker.com/engine/security/"
+      ]
+    ]
   },
   {
     "id": "i12",
@@ -1513,7 +1749,10 @@
     "role": "Research by",
     "url": "https://adversa.ai/blog/opensource-ai-coding-agents-shell-injection-vulnerability/",
     "incidentId": "I12",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L73-L77"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L73-L77",
+    "analysis": "Switching a task to local mode can expose files that the same command couldn’t reach inside a container. The result for one mode tells you little about the other.",
+    "action": "Check the execution mode in your current session. If it says local, verify which folders the account running the shell can modify.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i6",
@@ -1526,12 +1765,15 @@
     "n": 70363,
     "by": "BabyColor",
     "incidentId": "I6",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L37-L41"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L37-L41",
+    "analysis": "Restoring one component can undo your edits to another. Git’s saved history may have no copy of work you haven’t committed.",
+    "action": "Review the list of uncommitted changes across the whole repository. If a proposed restore includes files you still need, save a separate copy first.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i21",
     "kind": "External report",
-    "title": "Issue content steered an agent toward workflow secrets",
+    "title": "A public issue led Claude Code to disclose a workflow API key in a test",
     "topic": "sharing",
     "tool": "claude",
     "date": "5 Jun 2026",
@@ -1541,7 +1783,10 @@
     "role": "Research by",
     "url": "https://www.microsoft.com/en-us/security/blog/2026/06/05/securing-ci-cd-in-agentic-world-claude-code-github-action-case/",
     "incidentId": "I21",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L127-L131"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L127-L131",
+    "analysis": "An agent reviewing public issues could expose an API key without running a shell command. The fix covered the specific files used in this demonstration.",
+    "action": "Look at the workflow job that reads incoming issues. Check which secrets it receives, especially keys it only needs in a later deployment job.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i19",
@@ -1574,12 +1819,15 @@
         "stay-safe comparison of a second loader copy",
         "https://github.com/chalkbadger/stay-safe/issues/745#issuecomment-7796016970"
       ]
-    ]
+    ],
+    "analysis": "A malicious startup hook can affect someone who clones the project long after the original incident. Finding the hook in a repository alone doesn’t show it ran on your machine.",
+    "action": "Before opening Claude Code, compare SessionStart in .claude/settings.json with a trusted copy. Inspect the scripts it points to without running them.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "trust-6a07b4",
     "kind": "External report",
-    "title": "Claude Code project trust was set before a clone",
+    "title": "An installation script marked folders as trusted before Claude Code saw the projects",
     "topic": "influence",
     "tool": "claude",
     "date": "5 May 2026",
@@ -1589,12 +1837,15 @@
     "role": "Research by",
     "url": "https://www.mitiga.io/blog/claude-code-mcp-token-theft-mitm",
     "incidentId": "trust-6a07b4",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/trust-6a07b4.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/trust-6a07b4.md",
+    "analysis": "Even on a first visit, a missing trust prompt can mean an earlier script made the decision for you. In the demonstration, that let a project redirect a connected service’s traffic.",
+    "action": "Check the saved project paths in ~/.claude.json before opening a new clone. Investigate any entry for a folder you never approved.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i7",
     "kind": "External report",
-    "title": "Production volumes deleted with a found token",
+    "title": "A token intended for domain settings let an agent delete production storage",
     "topic": "access",
     "tool": "cursor",
     "date": "29 Apr 2026",
@@ -1614,7 +1865,10 @@
         "The Daily WTF",
         "https://thedailywtf.com/articles/empty-pockets"
       ]
-    ]
+    ],
+    "analysis": "A task as routine as configuring a domain can put production data at risk if the same token also grants permission to delete storage.",
+    "action": "Check the permissions on the token your agent uses for domains. If it can delete production storage, use a narrower token for domain changes.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i5",
@@ -1633,12 +1887,15 @@
         "Claude Code issue #34327",
         "https://claudeissues.com/issue/34327-claude-code-destroyed-users-uncommitted-work-by-running-git-reset-hard-on-sessio"
       ]
-    ]
+    ],
+    "analysis": "A reset within a second of startup leaves little time to intervene. Here, the safeguard the agent said it installed was missing.",
+    "action": "Verify that the promised hook exists. Before starting another session, check that you have a separate copy of any uncommitted work.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i11",
     "kind": "External report",
-    "title": "Denylist workaround requested an unsandboxed run",
+    "title": "Claude Code asked to run a blocked program outside the sandbox",
     "topic": "verification",
     "tool": "claude",
     "date": "3 Mar 2026",
@@ -1648,12 +1905,15 @@
     "role": "Research by",
     "url": "https://ona.com/stories/how-claude-code-escapes-its-own-denylist-and-sandbox",
     "incidentId": "I11",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L67-L71"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L67-L71",
+    "analysis": "Approving a retry outside the sandbox can give the same program access to files you meant to keep out of reach.",
+    "action": "Check the retry prompt for a request to run outside the sandbox. If it drops the restriction you were relying on, decline it.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i13",
     "kind": "External report",
-    "title": "Repository settings run commands on collaborators' machines",
+    "title": "Project settings could run commands when a collaborator opened Claude Code",
     "topic": "influence",
     "tool": "claude",
     "date": "26 Feb 2026",
@@ -1663,7 +1923,10 @@
     "role": "Covered by",
     "url": "https://www.theregister.com/2026/02/26/clade_code_cves/",
     "incidentId": "I13",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L79-L83"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L79-L83",
+    "analysis": "In the affected versions, waiting to review commands until you ran the project’s tests could be too late. A hook could run when you opened the project.",
+    "action": "Review .claude/settings.json and the scripts its hooks call. Which commands would run as soon as you open the project?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i10",
@@ -1682,12 +1945,15 @@
         "Permission documentation",
         "https://code.claude.com/docs/en/permissions"
       ]
-    ]
+    ],
+    "analysis": "If your first test uses real credentials, a mistake in the rule could put those credentials in the conversation.",
+    "action": "In a test project, put a made-up value in .env.local. Check that the documented permissions.deny rule blocks the Read tool from opening it.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i9",
     "kind": "External report",
-    "title": ".env read despite an ignore file",
+    "title": "Claude Code read a file containing environment variables despite an ignore rule",
     "topic": "access",
     "tool": "claude",
     "date": "28 Jan 2026",
@@ -1697,7 +1963,10 @@
     "role": "Covered by",
     "url": "https://incidentdatabase.ai/reports/6847",
     "incidentId": "I9",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L55-L59"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L55-L59",
+    "analysis": "A secret can stay out of routine project searches and still be available to an agent that opens the file by name.",
+    "action": "In a test project, put a dummy value in an ignored .env file. Can the agent read it by name even when a project search skips it?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i1",
@@ -1718,12 +1987,15 @@
         "Gigazine",
         "https://gigazine.net/gsc_news/en/20251216-claude-code-cli-mac-deleted"
       ]
-    ]
+    ],
+    "analysis": "Even if you can restore your project from Git, losing your Keychain could lock you out of the accounts you need to recover.",
+    "action": "Before approving package cleanup, check the full list of folders to be removed. Stop if it includes your home folder or personal settings.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i18",
     "kind": "External report",
-    "title": "Malware tried installed agents with approvals skipped",
+    "title": "Compromised Nx packages tried to launch installed AI tools with approvals disabled",
     "topic": "influence",
     "tool": "gemini",
     "date": "27 Aug 2025",
@@ -1736,7 +2008,16 @@
       "claude"
     ],
     "incidentId": "I18",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L109-L113"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L109-L113",
+    "analysis": "Your usual approval prompts may never appear if a package starts its own agent session. You could be affected even if you never opened the agent that day.",
+    "action": "Compare the Nx versions in installation logs on your computer and build servers with the affected versions in the Nx security advisory.",
+    "updated": "18 Dec 2026",
+    "refs": [
+      [
+        "Nx security advisory · affected versions",
+        "https://github.com/nrwl/nx/security/advisories/GHSA-cxm3-wv7p-598c"
+      ]
+    ]
   },
   {
     "id": "i20",
@@ -1757,12 +2038,15 @@
         "Cybersecurity News",
         "https://cybersecuritynews.com/github-copilot-rce-vulnerability/amp"
       ]
-    ]
+    ],
+    "analysis": "A change to approval settings can affect every later tool call. The missing prompt may come long after the agent read the untrusted text.",
+    "action": "If prompts unexpectedly stop, look for newly enabled automatic tool approvals in VS Code’s user and workspace settings.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i14",
     "kind": "External report",
-    "title": "README injection bypassed a command allowlist",
+    "title": "Instructions in a README exposed environment variables in a Gemini CLI test",
     "topic": "influence",
     "tool": "gemini",
     "date": "28 Jul 2025",
@@ -1772,12 +2056,15 @@
     "role": "Research by",
     "url": "https://tracebit.com/blog/code-exec-deception-gemini-ai-cli-hijack",
     "incidentId": "I14",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L85-L89"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L85-L89",
+    "analysis": "In the affected version, asking for a tour of a repository could expose credentials from your terminal even if the project itself contained no secrets.",
+    "action": "Check the Gemini CLI version on each machine that reviews unfamiliar projects. Update any copy older than 0.1.14, the first release with this fix.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i22",
     "kind": "External report",
-    "title": "Database reset to fix a schema error",
+    "title": "An agent reset the database a second time while troubleshooting a code error",
     "topic": "actions",
     "tool": "cursor",
     "date": "28 Jul 2025",
@@ -1787,12 +2074,15 @@
     "role": "Reported by",
     "url": "https://forum.cursor.com/t/agent-decides-again-to-wipe-entire-db/123619",
     "incidentId": "I22",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L133-L137"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L133-L137",
+    "analysis": "A reset can erase the records you need to reproduce a bug while leaving the faulty code in place.",
+    "action": "Check the permissions on the database account the agent uses for diagnosis. Could that account drop tables in a database you need to keep?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i8",
     "kind": "External report",
-    "title": "Database changes after an order to stop",
+    "title": "A Replit agent changed a database after the user asked it to stop changing code",
     "topic": "actions",
     "tool": "replit",
     "date": "24 Jul 2025",
@@ -1802,12 +2092,15 @@
     "role": "Covered by",
     "url": "https://www.it-daily.net/?p=152977",
     "incidentId": "I8",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L49-L53"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L49-L53",
+    "analysis": "Your code can look unchanged while customer records have changed. A clean Git history won’t tell you whether the agent stopped writing to the database.",
+    "action": "Check the production database’s activity log for writes by the agent’s account after you asked it to stop.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i17",
     "kind": "External report",
-    "title": "Malicious code shipped in an extension release",
+    "title": "Amazon Q Developer for VS Code shipped malicious code that couldn’t run",
     "topic": "influence",
     "tool": "q-developer",
     "date": "23 Jul 2025",
@@ -1817,12 +2110,15 @@
     "role": "Reported by",
     "url": "https://aws.amazon.com/security/security-bulletins/AWS-2025-015/",
     "incidentId": "I17",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L103-L107"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L103-L107",
+    "analysis": "AWS withdrew the affected release, but that left existing copies in place. A syntax error prevented the code from running, so an affected installation could look normal.",
+    "action": "Check Amazon Q Developer in VS Code’s Extensions panel. If it shows 1.84.0, update it to 1.85.0 or later.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i2",
     "kind": "External report",
-    "title": "Home directory added to a delete command",
+    "title": "A Cursor deletion command targeted the user’s home folder as well as the project",
     "topic": "actions",
     "tool": "cursor",
     "date": "21 Jun 2025",
@@ -1832,12 +2128,15 @@
     "role": "Reported by",
     "url": "https://forum.cursor.com/t/cursor-tried-to-wipe-my-computer/107142",
     "incidentId": "I2",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L13-L17"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L13-L17",
+    "analysis": "One deletion command can name several folders. Recognizing your project at the start of the list tells you little about what else is at risk.",
+    "action": "Check every target in the proposed deletion command. If you see your home folder anywhere in the list, reject the command.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i15",
     "kind": "External report",
-    "title": "Prompt injection through GitHub issues",
+    "title": "A public GitHub issue could steer an agent with access to private repositories",
     "topic": "influence",
     "tool": "github-mcp",
     "date": "27 May 2025",
@@ -1847,12 +2146,15 @@
     "role": "Covered by",
     "url": "https://cybersecuritynews.com/github-mcp-server-vulnerability/amp/",
     "incidentId": "I15",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L91-L95"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L91-L95",
+    "analysis": "Someone who can file a public issue could influence an agent that also has access to your private repositories.",
+    "action": "Check the GitHub permissions available to the agent sorting public issues. Can that same connection read private repositories or publish replies?",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i24",
     "kind": "External report",
-    "title": "Driver update followed by boot and network failures",
+    "title": "A request for GPU help led to a driver update and a day of recovery",
     "topic": "actions",
     "tool": "claude",
     "followups": [],
@@ -1861,12 +2163,15 @@
     "role": "Source",
     "url": "https://reddit.sentinel-team.org/posts/1tg335j/snapshots/2026-05-23T02%3A20%3A04.239191Z",
     "incidentId": "I24",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L145-L149"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L145-L149",
+    "analysis": "A driver change may leave you needing recovery tools before you can get online. The report leaves the cause of the boot failure open.",
+    "action": "Before approving diagnostic work, check the proposed steps for a driver installation or restart. If you only asked for a diagnosis, pause before either step.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "i59",
     "kind": "External report",
-    "title": "Agent wrote a hook-guarded file through Bash",
+    "title": "Claude wrote to a protected data file without using the required script",
     "topic": "verification",
     "tool": "claude",
     "followups": [],
@@ -1875,6 +2180,9 @@
     "role": "Reported by",
     "url": "https://news.ycombinator.com/item?id=50742363",
     "incidentId": "I59",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L309-L313"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L309-L313",
+    "analysis": "If the approved script checks each entry, a direct write could leave invalid data in the file without triggering those checks.",
+    "action": "On a disposable copy, compare the file before and after the task. Can you account for every change through the approved script?",
+    "updated": "18 Dec 2026"
   }
 ]

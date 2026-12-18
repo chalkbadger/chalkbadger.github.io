@@ -201,12 +201,12 @@ function attachIncidents(cases, archive) {
 }
 
 function checkQuestion(q, tools, assays, topics, ids) {
-  requireText(q, 'kind topic', q.id);
+  requireText(q, 'kind topic analysis action', q.id);
   assert(Object.hasOwn(topics, q.topic), q.id + ' has an unknown topic');
   if (q.kind !== 'External report' || q.date !== undefined) date(q.date, q.id + '.date');
   if (q.updated !== undefined) date(q.updated, q.id + '.updated');
   else q.updated = q.date;
-  for (const field of ['analysis', 'action', 'scope', 'context', 'keywords']) {
+  for (const field of ['scope', 'context', 'keywords']) {
     if (q[field] !== undefined) text(q[field], q.id + '.' + field);
   }
   if (q.legacy !== undefined) {
@@ -222,7 +222,7 @@ function checkQuestion(q, tools, assays, topics, ids) {
   const common = 'id kind topic date updated analysis action scope context keywords refs legacy followups';
   if (q.kind === 'Assay') {
     onlyFields(q, common + ' tested', q.id);
-    requireText(q, 'analysis action scope', q.id);
+    requireText(q, 'scope', q.id);
     assert(Number.isSafeInteger(q.tested) && Object.hasOwn(assays, q.tested), q.id + ' needs a direct assay');
     const { tool, url, id, heading } = assays[q.tested];
     Object.assign(q, { tool, url, label: id, title: heading });

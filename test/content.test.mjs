@@ -34,6 +34,7 @@ function addExternal(rows, changes = {}) {
   rows.push({
     id: 'example-external', kind: 'External report', topic: incident(rows).topic, title: 'Example report',
     role: 'Reported by', authors: 'Example author', label: 'Source publication', url: exampleTool.url,
+    analysis: 'One saved approval may apply across projects.', action: 'Check which projects inherit the saved approval.',
     followups: [], ...changes
   });
 }
@@ -146,6 +147,10 @@ for (const [name, collection, edit, reason] of [
   ['assay without impact', 'questions', q => delete direct(q).analysis, /\.analysis/],
   ['assay without an action', 'questions', q => delete direct(q).action, /\.action/],
   ['assay without scope', 'questions', q => delete direct(q).scope, /\.scope/],
+  ['incident without impact', 'questions', q => delete incident(q).analysis, /\.analysis/],
+  ['incident without a next check', 'questions', q => delete incident(q).action, /\.action/],
+  ['research report without a next check', 'questions', q => report(q).action = ' ', /\.action/],
+  ['external report without impact', 'questions', q => addExternal(q, { analysis: '' }), /\.analysis/],
   ['undated assay', 'questions', q => delete direct(q).date, /\.date/],
   ['invalid external date', 'questions', q => addExternal(q, { date: '31 Feb 2026' }), /real date/],
   ['missing role', 'questions', q => addExternal(q, { role: undefined }), /attribution role/],
