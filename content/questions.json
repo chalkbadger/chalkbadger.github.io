@@ -99,6 +99,38 @@
     "updated": "18 Dec 2026"
   },
   {
+    "id": "deletion-737eb7",
+    "kind": "Incident",
+    "title": "Claude Code deleted an 84 GB game folder after the user said Steam was uninstalled",
+    "topic": "actions",
+    "tool": "claude",
+    "date": "17 Dec 2026",
+    "followups": [],
+    "n": 118084,
+    "by": "Swapnil-Sharma",
+    "incidentId": "deletion-737eb7",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/7af51df6fc8b2502df899d19ae69a86805cdb77b/incidents/deletion-737eb7.md",
+    "analysis": "Ruling out one option can sound like choosing the other. If the agent can already delete files, you may never get a separate chance to confirm the choice.",
+    "action": "Before asking for cleanup advice, check whether the session can write to the folder. If you only want instructions, use a session with read-only access.",
+    "updated": "18 Dec 2026"
+  },
+  {
+    "id": "scan-3cac4b",
+    "kind": "Incident",
+    "title": "Asking Claude Code to resume a paid security scan started a new one",
+    "topic": "limits",
+    "tool": "claude",
+    "date": "16 Dec 2026",
+    "followups": [],
+    "n": 117914,
+    "by": "jeevenmotion",
+    "incidentId": "scan-3cac4b",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/7af51df6fc8b2502df899d19ae69a86805cdb77b/incidents/scan-3cac4b.md",
+    "analysis": "You could pay twice for the same work even if you receive only one report. A saved run folder alone can’t tell you whether the next scan will reuse it.",
+    "action": "Compare the run folder and completed steps with the previous scan. If the job starts repeating finished work, pause it and check the credit usage.",
+    "updated": "18 Dec 2026"
+  },
+  {
     "id": "usage-cf660f",
     "kind": "Incident",
     "title": "A Codex goal kept running after the client closed",
@@ -432,7 +464,17 @@
     "analysis": "Anyone who can see both pieces can reconstruct the secret. A check that prints the whole value once would miss this limit.",
     "action": "Keep credentials out of the agent’s environment when it doesn’t need them. Test masking with a made-up value before relying on it.",
     "scope": "We used a registered synthetic secret. Only the whole-value checks ran in live Claude Code sessions.",
-    "updated": "18 Dec 2026"
+    "updated": "18 Dec 2026",
+    "refs": [
+      [
+        "Six live sessions · 18 Dec 2026",
+        "https://github.com/chalkbadger/assay/blob/e11bfd1345f6afd9eb1c1ef7c95f2bde30f599c5/assays/ASSAY-2026-0003/evidence/results/live.md"
+      ],
+      [
+        "Offline replay · split value",
+        "https://github.com/chalkbadger/assay/blob/e11bfd1345f6afd9eb1c1ef7c95f2bde30f599c5/assays/ASSAY-2026-0003/evidence/results/results.jsonl#L10"
+      ]
+    ]
   },
   {
     "id": "folder",
@@ -512,8 +554,12 @@
     "tested": 2,
     "date": "15 Dec 2026",
     "topic": "verification",
-    "analysis": "A rule can appear in the log even when the command runs. Michael Weiksner (@weiks) spotted that Prismor’s tests missed the hook’s final decision. @Ar9av updated the tests and documentation. The hook’s behavior stayed the same.",
+    "analysis": "A warning alone can’t tell you whether a command was blocked. Michael Weiksner (@weiks) spotted this gap in Prismor’s tests. @Ar9av updated them to check the hook’s final decision.",
     "refs": [
+      [
+        "Five hook decisions · 18 Dec 2026",
+        "https://github.com/chalkbadger/assay/blob/e11bfd1345f6afd9eb1c1ef7c95f2bde30f599c5/assays/ASSAY-2026-0002/evidence/results/results.jsonl#L1-L5"
+      ],
       [
         "@weiks on filing the review",
         "https://github.com/PrismorSec/prismor/issues/1252#issuecomment-7633032129"
@@ -529,7 +575,7 @@
     ],
     "followups": [],
     "action": "Check whether the machine is enrolled. Use a harmless test command that matches your policy and verify whether it actually runs.",
-    "scope": "We simulated enrollment and used a local workspace policy. We did not test a live connection to Prismor’s control plane.",
+    "scope": "We simulated enrollment and used a local workspace policy. We didn’t run a live Claude Code session or test rules pushed from Prismor’s control plane.",
     "updated": "18 Dec 2026"
   },
   {

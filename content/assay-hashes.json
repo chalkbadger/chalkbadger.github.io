@@ -1,0 +1,37 @@
+{
+  "ASSAY-2026-0001": {
+    "report": "cfa1850eb3099a90cc622d40515992f0d0d6022b",
+    "badgeFile": "2d9634be97049ce4d510057173b6493eb820104d",
+    "listing": "17c51918ef9e81c34db0ebafdd8078f370fc6a9900b748de1cebcc015ef28797"
+  },
+  "ASSAY-2026-0002": {
+    "report": "790af3a5e066d1aa1a73778ded44225eac002bea",
+    "badgeFile": "400d7e030cbf1a4467d90fcdc9ee4c2c8de7ae03",
+    "listing": "f94437490efc05bedcbbfee90c8f59b13ffbb749e503dbbd161d50f0c50ee57c"
+  },
+  "ASSAY-2026-0003": {
+    "report": "a1fd373e848581fa800f3721373148be0ce3acb9",
+    "badgeFile": "96a3290c95d3958a2fb25753cf95c7b50c93df44",
+    "listing": "d26c02b47936357c9562aceefd75bae081adf8e27144704f298dee5b5161ff63"
+  },
+  "ASSAY-2026-0004": {
+    "report": "3f2b472b19790bf2b69928f5188def8515dbd083",
+    "badgeFile": "be51522750f048a4a7beb38e3437422906d92fd4",
+    "listing": "8fd5f82b931fac327a0d609f91a2dd638e9b98c978c797be4de780dd0ba26951"
+  },
+  "ASSAY-2026-0005": {
+    "report": "2bab2b60860804af552e5fe611aad7d69bc86c70",
+    "badgeFile": "ee3195d8c5bb576f4f0c855e00ac3b93df91ea82",
+    "listing": "4566064fbb8ccf96c70ab3d769e9c6d1b2e442d097e27cc75bf1a8f09a94e774"
+  },
+  "ASSAY-2026-0006": {
+    "report": "ebccf22128337b5325d8bc5823f59401382798d5",
+    "badgeFile": "66bb8d7377ca0f9aef37d1acdc18fb4b532a387b",
+    "listing": "6bc8974e01e8783a4e01676bfe79c948dd2a2bc437622d3199bc19ac514f699c"
+  },
+  "ASSAY-2026-0007": {
+    "report": "3bd7279c8dab1e9d72e562794af00ea42b77da7d",
+    "badgeFile": "12e5a8a29d3df75bb9a2e296c0157983995bd86f",
+    "listing": "7bd360eff3ca67566fc5c1d898e88abffb14347b58ae78ad0b67cd9be21d5592"
+  }
+}

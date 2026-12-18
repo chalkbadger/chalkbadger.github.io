@@ -4,6 +4,9 @@ const offline = process.argv.includes('--offline');
 const dist = path.resolve(offline ? 'dist' : process.argv[2] || 'dist');
 const file = f => fs.readFileSync(path.join(dist,f),'utf8');
 const index = file('index.html');
+const privateReportUrl = index.match(/<a id="security-report" href="([^"]+)"/)?.[1];
+assert.equal(privateReportUrl,'https://github.com/chalkbadger/stay-safe/security/advisories/new');
+assert(!index.includes('mailto:'));
 const scripts = Array.from(index.matchAll(/<script src="(?:\.\/)?([^"]+)"><\/script>/g),m=>file(m[1]));
 assert(scripts.length>=2,'guide and application scripts available');
 const bundle = offline ? 'preview.html' : process.argv[3] || (process.argv[2] ? '' : 'preview.html');
@@ -23,6 +26,7 @@ const location=offline?{protocol:'file:',hostname:'',hash:''}:{protocol:'https:'
 const history={replaceState(_s,_t,url){assert(!offline,'local files cannot replace browser history');location.hash=url;}};
 const document={querySelector(q){return q==='#search'?input:q==='.skip'?skip:null;},querySelectorAll(q){return q==='[data-tab]'?tabs:[];},getElementById(id){
  if(id==='main')return main;
+ if(id==='security-report')return {getAttribute:name=>name==='href'?privateReportUrl:null};
  if(!main.innerHTML.includes('id="'+id+'"'))return null;
  if(id!=='results')return element();
  return {set innerHTML(value){
@@ -64,7 +68,7 @@ for(const hash of routes){
  if(hash.startsWith('#questions/')&&!hash.startsWith('#questions/topic/')&&hash.split('/').length===3)assert(html.includes('id="reply-'+hash.split('/')[2]+'"'),hash);
  for(const [,href] of html.matchAll(/href="([^"]+)"/g)){
    if(href.startsWith('#')){if(href!=='#main')routes.add(href);continue;}
-   const link=new URL(href);assert(['mailto:','https:'].includes(link.protocol),href);links.add(href);
+   const link=new URL(href);assert.equal(link.protocol,'https:',href);links.add(href);
  }
 }
 const qs=run('cases.map(q=>q.id)'), tools=run('Object.keys(toolsIndex)'), badges=run('Object.values(assays).filter(a=>a.badge)');
@@ -149,6 +153,12 @@ for(const id of publicIds){
  const active=record.status==='Open';
  assert(warn.includes('#warnings/'+id));
  assert(detail.includes(record.title)&&detail.includes(record.source)&&detail.includes(active?record.action:record.resolution),id+' public detail');
+ assert(detail.includes('href="'+privateReportUrl+'"'));
+ const correction='#evidence/warnings/'+id;
+ assert(detail.includes('href="'+correction+'"'));
+ const correctionIssue=issueDraft(page(correction));
+ assert(correctionIssue.get('title').includes(id));
+ for(const field of [record.source,record.title,id])assert(correctionIssue.get('body').includes(field));
  for(const tool of tools)assert.equal(page('#tools/'+tool).includes('#warnings/'+id),active&&record.tool===tool);
  for(const q of record.related||[])assert.equal(page('#questions/'+q).includes('#warnings/'+id),active);
 }
@@ -202,42 +212,56 @@ for(const item of [...run('cases.map(q=>({hash:questionUrl(q),ask:"#ask/"+q.id,t
  const draft=page(ask.attrs.href);
  assert.equal(ask.attrs['aria-current'],'page');assert.equal(ask.attrs.href,item.ask);
  assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').length,1);
- const url=new URL(draft.match(/href="(mailto:[^"]+)">Draft my email/)[1]);
- assert(url.searchParams.get('subject').includes(item.topic));
- assert(url.searchParams.get('body').includes(item.topic));
- if(offline)assert(!/file:|localhost|127\.0\.0\.1|\/Users\//i.test(url.searchParams.get('body')));
- else assert(url.searchParams.get('body').includes('https://chalkbadger.github.io/'+item.hash));
+ const params=issueDraft(draft);
+ assert(params.get('title').includes(item.topic));
+ assert(params.get('body').includes(item.topic));
+ if(!offline)assert(params.get('body').includes('https://chalkbadger.github.io/'+item.hash));
  assert(draft.includes('href="'+item.hash+'"'));
 }
-const generic=page('#ask');
-assert(generic.includes('Mike Weiksner')&&generic.includes('Draft my email')&&generic.includes('Nothing is sent'));
-console.log('PASS Four collections, separate Ask action, all contextual requests return to their source and include it in the email draft, plus generic Ask and no search-term carryover');
+const generic=issueDraft(page('#ask?q=sensitive'));
+assert.equal(generic.get('title'),'Ask for advice');
+assert(!generic.get('body').includes('sensitive'));
+console.log('PASS Four collections, separate Ask action, and contextual GitHub drafts without search terms or local paths');
 
 // Walk the public contribution flow without sending a message or filing an issue.
-function draft(html, label) {
- const anchor = Array.from(html.matchAll(/href="([^"]+)"[^>]*>([^<]+)<\/a>/g)).find(m=>m[2]===label);
- assert(anchor, 'No draft for '+label);
- return new URL(anchor[1]);
+function issueDraft(html, destination='https://github.com/chalkbadger/chalkbadger.github.io/issues/new') {
+ const anchor=html.match(/href="([^"]+)">Draft an issue on GitHub<\/a>/);
+ assert(anchor,'Missing public GitHub draft');
+ assert(html.includes('GitHub issues are public.')&&html.indexOf('GitHub issues are public.')<anchor.index);
+ assert(html.includes('href="'+privateReportUrl+'"')&&html.includes('privately to their makers'));
+ const url=new URL(anchor[1].replaceAll('&amp;','&')), target=new URL(destination);
+ assert.equal(url.origin+url.pathname,target.origin+target.pathname);
+ assert.equal(url.hash,'');
+ const params=url.searchParams;
+ assert(params.get('title')&&params.get('body').includes('This issue is public.'));
+ assert(!/file:|localhost|127\.0\.0\.1|\/Users\//i.test(params.get('body')));
+ return params;
 }
+const contributePage=page('#participate');
+for(const route of ['#incident','#evidence','#contribute','#propose']){
+ assert(contributePage.includes('href="'+route+'"'));
+ issueDraft(page(route));
+}
+assert(issueDraft(page('#incident')).get('body').includes('Original public report or comment'));
+assert(issueDraft(page('#worked')).get('body').includes('How I checked the result'));
+assert(page('#evidence/warnings/unknown').includes('Warning not found'));
 for(const a of badges){
  const reproduction=page('#reproduce/'+a.id), challenge=page('#challenge/'+a.id);
- const email=draft(reproduction,'Draft my reproduction');
- assert.equal(email.protocol,'mailto:');
- assert(email.searchParams.get('subject').includes(a.id));
- for(const field of [a.id,a.url,a.setup,'What I observed']) assert(email.searchParams.get('body').includes(field));
- assert(challenge.includes('security findings privately'));
+ const params=issueDraft(reproduction);
+ assert(params.get('title').includes(a.id));
+ for(const field of [a.id,a.url,a.setup,'What I observed'])assert(params.get('body').includes(field));
+ assert(challenge.includes('href="'+privateReportUrl+'"'));
  if(a.challenge.startsWith('https://github.com/')&&a.challenge.includes('/issues/new')){
-   const issue=draft(challenge,'Draft a public GitHub issue');
-   assert(issue.searchParams.get('title').includes(a.id));
-   assert(issue.searchParams.get('body').includes(a.id));
-   assert.equal(issue.pathname,new URL(a.challenge).pathname);
+   const issue=issueDraft(challenge,a.challenge);
+   assert(issue.get('title').includes(a.id));
+   assert(issue.get('body').includes(a.id));
  }
 }
 for(const q of run('cases')){
- const contribute=draft(page('#contribute/questions/'+q.id),'Draft my contribution');
- assert(contribute.searchParams.get('subject').includes(q.title));
- const request=draft(page('#propose/questions/'+q.id),'Draft a badge request');
- assert(request.searchParams.get('body').includes(q.title));
+ const contribute=issueDraft(page('#contribute/questions/'+q.id));
+ assert(contribute.get('title').includes(q.title));
+ const request=issueDraft(page('#propose/questions/'+q.id));
+ assert(request.get('body').includes(q.title));
 }
 assert(page('#challenge/unknown').includes('Result not found'));
 assert(!page('#questions?q=%3Cimg%20src%3Dx%3E').includes('<img src=x>'));
@@ -294,7 +318,7 @@ for(const q of records){
    if(f.kind==='compare')assert.equal(actions[i],'#questions/'+f.target);
    else {
      const destination=page(actions[i]);
-     const drafts=Array.from(destination.matchAll(/href="(mailto:[^"]+)"/g),m=>new URL(m[1]));
+     const drafts=Array.from(destination.matchAll(/href="(https:\/\/github\.com\/[^"]+\/issues\/new\?[^"]+)"/g),m=>new URL(m[1].replaceAll('&amp;','&')));
      assert(drafts.some(d=>d.searchParams.get('body')?.includes(f.label)),q.id+' preserves the exact request in the draft');
    }
  });

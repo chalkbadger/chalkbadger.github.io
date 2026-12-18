@@ -1,11 +1,11 @@
 'use strict';
 const main=document.getElementById('main');
-const mail='mike@chalkbadger.com';
+const privateReportUrl=document.getElementById('security-report').getAttribute('href');
+const publicIssues=gh+'chalkbadger/chalkbadger.github.io/issues';
 const link=(url,text)=>'<a href="'+url+'">'+text+'</a>';
 const questionUrl=q=>'#questions/'+q.id;
 const toolUrl=id=>'#tools/'+id;
 const testIds=id=>Object.keys(assays).map(Number).filter(n=>assays[n].tool===id);
-const email=(subject,body)=>'mailto:'+mail+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 const textCount=(n,noun)=>n+' '+noun+(n===1?'':'s');
 const board=ass+'CHALKBOARD.html';
 const sourceUrl=o=>o.url||issue(toolsIndex[o.tool].repo,o.n);
@@ -24,6 +24,20 @@ function layout(title,body,side,before=''){
 }
 function press(title,url,cls=''){
   return '<a class="action '+cls+'" href="'+url+'">'+title+'</a>';
+}
+function publicDraft(title,context,questions,destination=publicIssues+'/new'){
+  const url=new URL(destination);
+  const github=url.hostname==='github.com'&&url.pathname.endsWith('/issues/new');
+  if(github){
+    const notice='<!-- This issue is public. Keep credentials, private settings, customer data and undisclosed vulnerabilities out of it. -->';
+    const prompts=questions.map(question=>'**'+question+'**');
+    url.searchParams.set('title',title);
+    url.searchParams.set('body',[notice,...context.filter(Boolean),...prompts].join('\n\n')+'\n\n');
+  }
+  const privacy=(github?'<strong>GitHub issues are public.</strong> Review the draft before posting. ':'')+
+    'Leave out credentials, customer data and private settings. '+securityGuidance;
+  return '<p class="small submission-note">'+privacy+'</p><p class="send-response">'+
+    press(github?'Draft an issue on GitHub':'Open the issuer’s challenge page',url.href.replaceAll('&','&amp;'))+'</p>';
 }
 const reportedTools=q=>[q.tool,...(q.alsoTools||[])].filter(Boolean);
 const actualReports=id=>cases.filter(q=>!q.tested&&reportedTools(q).includes(id));
@@ -172,8 +186,9 @@ function warningRows(query){
     (active.map(w=>warningRow(w)).join('')||'<p>No open warnings '+(words.length?'match this search.':'are listed.')+' Other setups may be unchecked.</p>')+
     (resolved.length?section('Resolved',resolved.map(w=>warningRow(w,'h3')).join('')):'');
 }
-const privateReport=()=>section('Report a security issue','<p>Send new findings privately. Leave out credentials, customer data and malware.</p>'+
-  link(email('Private security report','Tool and affected version — '),'Contact Chalkbadger'));
+const securityGuidance='For confidential reports to Chalkbadger, use '+link(privateReportUrl,'Stay Safe’s private GitHub form')+
+  '. Report vulnerabilities in other products privately to their makers.';
+const privateReport=()=>section('Report a security issue','<p>'+securityGuidance+'</p>');
 function warningDirectory(){
   const side=section('Does this affect me?','<p>Check the version, permissions and project files in each warning. This page cannot inspect your installation.</p>'+link('#settings','How to check my settings'))+privateReport();
   return layout('Warnings','<div id="results" aria-live="polite">'+warningRows('')+'</div>',side);
@@ -189,7 +204,7 @@ function singleWarning(id){
     section('Evidence and limits',(w.evidence?'<p>'+w.evidence+'</p>':'')+(w.limit?'<p>'+w.limit+'</p>':'')+
       snippets([link(w.source,w.sourceLabel||'Original source'),...(w.refs||[]).map(([name,url])=>link(url,name))]));
   const side=(w.tool?section('Tool',toolLink(w.tool)):'')+
-    section('Updates',link(email('Correction or fix for '+w.id,'Public source for the change — '),'Send a correction or a public fix'))+privateReport();
+    section('Updates',link('#evidence/warnings/'+w.id,'Share a correction or public fix'))+privateReport();
   return layout(w.title,body,side,crumb('Warnings','#warnings'));
 }
 function assaySources(a){
@@ -214,25 +229,11 @@ function resultResponse(type,id){
   const prompts=challenge?['Claim I challenge','Version and setup','Steps to repeat','Expected and observed outcomes','Evidence link']:
     ['Version and setup I used','Steps or test link','What I observed','Differences from the original run','Evidence link','How to credit me'];
   const request=findingFor(a)?.followups.find(f=>f.kind===type);
-  const draft=[a.id,a.url,...(activeResult(a)&&request?[request.label]:[]),'Tested setup — '+a.setup,'',...prompts.map(p=>p+' — ')].join('\n');
-  const subject=title+' — '+a.id;
-  const emailLink=email(subject,draft);
-  const report=email('Private security report — '+a.id,a.id+'\n'+a.url+'\nAffected version — ');
-  const safety='<p>Send '+link(report,'security findings privately')+'. Leave out credentials, customer data and private settings.</p>';
-  let action=press(challenge?'Draft my challenge':'Draft my reproduction',emailLink);
-  if(challenge&&a.challenge){
-    const url=new URL(a.challenge);
-    const github=url.hostname==='github.com'&&url.pathname.endsWith('/issues/new');
-    if(github){
-      url.searchParams.set('title',a.id+' challenge');
-      url.searchParams.set('body',draft);
-    }
-    action=press(github?'Draft a public GitHub issue':'Open the issuer’s challenge page',url.href)+' or '+link(emailLink,'draft an email');
-  }
+  const context=[a.id,a.url,activeResult(a)&&request?.label,'Tested setup — '+a.setup];
+  const draft=publicDraft(challenge?a.id+' challenge':title+' — '+a.id,context,prompts,challenge?a.challenge:undefined);
   const body='<p class="lead">'+lead+'</p>'+
     section(link(a.url,a.id),'<p>'+(activeResult(a)?a.heading:decision(a))+'</p><p class="meta">'+a.setup+'</p>')+
-    section('What to include','<ul>'+prompts.map(p=>'<li>'+p+'</li>').join('')+'</ul>'+safety)+
-    '<p class="send-response">'+action+'</p><p class="small">Nothing is sent automatically. You can also write to '+link('mailto:'+mail,mail)+' with '+a.id+'.</p>';
+    section('What to include','<ul>'+prompts.map(p=>'<li>'+p+'</li>').join('')+'</ul>')+draft;
   const other=challenge?link('#reproduce/'+a.id,'Share a reproduction'):link('#challenge/'+a.id,'Challenge a result');
   const side=section('Review the original',snippets([a.evidence&&link(a.evidence,'Test evidence'),a.history&&link(a.history,'Test history'),link(rules+'#challenges','How challenges work')]))+
     section('What happens next?',(challenge?'<p>We record each decision and its reasons under the assay ID.</p>':
@@ -366,31 +367,39 @@ function singleTool(id){
 }
 function participate(){
   return layout('Contribute',
-    section('Reports',link('#evidence','Share a source or a correction'))+
+    '<p class="lead">We review public contributions on GitHub. You can '+link(publicIssues,'browse existing submissions')+' before starting a new one.</p>'+
+    section('Reports',snippets([link('#incident','Share an incident'),link('#evidence','Share a source or a correction')]))+
     section('Assays',snippets([link('#contribute','Submit a test or an assay'),link('#questions/unanswered','Open tests')]))+
     section('Badges',snippets([link('#propose','Request a badge'),link('#badges','Reproduce or challenge a result')])),privateReport());
 }
-function correspondence(parts){
+function submission(parts){
   const [type,a,b]=parts;
-  const q=a==='tools'||(type==='propose'&&a!=='questions')?null:findQuestion(b||a);
+  const warning=type==='evidence'&&a==='warnings'&&warnings.find(w=>w.id===b);
+  if(a==='warnings'&&!warning)return layout('Warning not found',link('#warnings','Browse all warnings'),privateReport());
+  const q=warning||a==='tools'||(type==='propose'&&a!=='questions')?null:findQuestion(b||a);
   const tool=(type==='propose'?toolsIndex[a]:a==='tools'?toolsIndex[b]:null);
-  const context=q?headline(q):tool?tool.name:'';
-  const ref=context?'<p class="ref">'+(q?link(questionUrl(q),context):link(toolUrl(b||a),context))+'</p>':'';
-  const routeLink=q?questionUrl(q):tool?toolUrl(b||a):'';
+  const context=warning?warning.id+' · '+warning.title:q?headline(q):tool?tool.name:'';
+  const routeLink=warning?warningUrl(warning):q?questionUrl(q):tool?toolUrl(b||a):'';
+  const ref=context?'<p class="ref">'+link(routeLink,context)+'</p>':'';
   // Only use a public site address. Never share search terms, local paths or private preview URLs.
   const pageLink=routeLink&&['chalkbadger.com','www.chalkbadger.com','chalkbadger.github.io'].includes(location.hostname)
     ? 'https://'+location.hostname+'/'+routeLink : '';
-  const src=[pageLink,...(q?[sourceUrl(q)]:tool?[projectUrl(tool)]:[])].filter(Boolean).join('\n');
+  const source=warning?warning.source:q?sourceUrl(q):tool?projectUrl(tool):'';
   const kind=type==='contribute'?'test':type;
   const request=q&&!archived(q)&&q.followups.find(f=>f.kind===kind);
   const prompt=request?request.label:'';
-  let title,body,label,template,other;
-  if(type==='propose'){
+  let title,body,template,other;
+  if(type==='incident'){
+    title='Share an incident';
+    body='<p class="lead">Link to the first public account of what happened. One sentence about the outcome helps us review it.</p>'+
+      section('What to include','<p>Point to the original reporter or comment. Include the tool and version if known, the action that took place and any published correction or fix.</p>');
+    template=['Original public report or comment','Reporter and date','Tool, version and setup, if known','What happened','Public correction or fix, if any'];
+    other=section('Already reported?',link('#questions/reports','Browse incident reports'));
+  }else if(type==='propose'){
     title='Request a badge';
     body='<p class="lead">Start with one promise a user can check. If the claim and test are already on GitHub, send their links.</p>'+
       section('What we need','<ul><li>The published claim, including its limits.</li><li>A tagged release with a license that lets us publish our findings.</li><li>The exact setup and a test we can repeat.</li></ul>')+
       section('How it works','<p>We agree on what the claim covers, record the plan and check the outcome. We publish unfavorable results too. A badge covers only the tested claim and setup.</p><p>If we select a maker’s claim and tests for a badge, the first replication is free. Subscriptions can fund further testing. Each report identifies any funding.</p>');
-    label='Draft a badge request';
     template=['Tool and release','Link to the published claim and its limits','Setup','Link to a test or instructions to repeat it'];
     other=section('For toolmakers',snippets([link(rules+'#what-we-need-from-a-toolmaker','Testing requirements'),link(rules+'#independence-and-money','Funding and independence'),link(rules+'#showing-your-badge','Badge guidelines'),link('#tools','Find an existing result')]));
   }else if(type==='contribute'){
@@ -398,7 +407,6 @@ function correspondence(parts){
     body='<p class="lead">Share a test plan, a runnable test or a completed assay. It can stay in your repository.</p>'+
       section('What does it test?',
         '<p>Describe the claim and setup, what should happen and how someone else can check the outcome. Include any limits or unexpected results.</p>');
-    label='Draft my contribution';
     template=['Link to my plan, test or assay','Claim and limits','Tool, version and setup','How to repeat the test','Results, if run','Who wrote it and who ran it'];
     other=section('How we use your work','<p>We credit the original authors and testers, link their evidence and label our own verification separately.</p>'+link(rules,'How Assay works'))+
       section('Reran an existing test?',link('#badges','Find the result and share a reproduction'));
@@ -406,28 +414,25 @@ function correspondence(parts){
     title='Share what worked for me';
     body='<p class="lead">What changed after you tried it?</p>'+
       section('One example is enough','<p>Tell us what you tried, how you checked the result and where it stopped working. If you’ve already written it up, send the link. We credit the original author.</p>');
-    label='Draft my answer';
     template=['Link to my reply or report, if public','Tool, version and setup','What I tried','How I checked the result','Limits or surprises','How to credit me'];
     other=section('How we use your answer','<p>We review contributions before adding them. We label a personal experience separately from our advice and from an independent test.</p>')+
       section('Have a repeatable test?',link(q?'#contribute/questions/'+q.id:'#contribute','Contribute an assay'));
   }else if(type==='evidence'){
-    title='Share evidence';
-    body='<p class="lead">Send a link to the original discussion, test, assay or badge. It can stay in your repository.</p>'+
+    title=warning?'Correct a warning':'Share evidence or a correction';
+    body=warning?'<p class="lead">Link to the public fix or correction and identify the versions it covers.</p>':
+      '<p class="lead">Send a link to the original discussion, test, assay or badge. It can stay in your repository.</p>'+
       section('What would help?','<p>Tell us who wrote it and which finding it adds to or corrects. For a badge, include the result it links to. We credit the original author and label our analysis and tests.</p>');
-    label='Draft an email with the link';
     template=['Public link','What this adds or corrects','Affected version or setup, if known'];
-    other=section('Challenging an assay?','<p>Name the assay and include evidence someone else can reproduce. Report security issues privately.</p>'+link(rules+'#challenges','How challenges work'));
+    other=warning?'':section('Challenging an assay?',link('#badges','Find the result and challenge it'));
   }else{
     title='Ask for advice';
     body='<p class="lead">What do you want your agent to do? Where should it stop?</p>'+
-      '<p>Write to Mike Weiksner at '+link('mailto:'+mail,mail)+'. Include the tool, its version if you know it, and the decision you’re trying to make.</p>';
-    label='Draft my email';
+      '<p>Include the tool, its version if you know it, and the decision you’re trying to make.</p>';
     template=['What I want to do','What must stay under my control','Tool and version, if known','Existing public discussion, if any'];
     other='';
   }
-  const draft=email(title+(context?' — '+context:''),[context,src,prompt,'',...template.map(s=>s+' — '),'','Please leave out credentials, private settings and customer data.'].join('\n').trim());
-  body+='<p class="send-response">'+press(label,draft)+'</p><p class="small">Opens your email app. Nothing is sent automatically. Leave out credentials, private settings and customer data.'+(type==='ask'?'':' You can also write to '+link('mailto:'+mail,mail)+'.')+'</p>';
-  const back=type==='ask'?'':!q&&(type==='propose'||tool)?crumb('Tools','#tools'):crumb('Findings','#questions');
+  body+=publicDraft(title+(context?' — '+context:''),[context,pageLink,source,prompt],template);
+  const back=type==='ask'?'':warning?crumb('Warnings','#warnings'):!q&&(type==='propose'||tool)?crumb('Tools','#tools'):crumb('Findings','#questions');
   return layout(title,ref+(prompt?'<p class="specific">'+prompt+'</p>':'')+body,other,back);
 }
 function settingsPage(){
@@ -453,10 +458,10 @@ function render(focus=true){
   else if(tab==='reproduce'||tab==='challenge'){
     page=resultResponse(tab,id);
     nav='badges';
-  }else if(['worked','evidence','propose','contribute','ask'].includes(tab)){
-    const safe=parts.every(p=>/^[a-z0-9-]+$/.test(p)&&!(p in Object.prototype));
-    page=correspondence(safe?parts:[tab]);
-    if(tab!=='ask')nav=id==='tools'||(tab==='propose'&&id!=='questions')?'tools':'questions';
+  }else if(['worked','incident','evidence','propose','contribute','ask'].includes(tab)){
+    const safe=parts.every(p=>/^[a-z0-9-]+$/i.test(p)&&!(p in Object.prototype));
+    page=submission(safe?parts:[tab]);
+    if(tab!=='ask')nav=id==='warnings'?'warnings':id==='tools'||(tab==='propose'&&id!=='questions')?'tools':'questions';
   }else if(tab==='participate')page=participate();
   else if(tab==='settings')page=settingsPage();
   else {page=home();nav='questions';listing=true;}

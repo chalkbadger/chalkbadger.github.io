@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { review } from '../scripts/review.mjs';
+import { review, summary } from '../scripts/review.mjs';
 
 const source = 'https://github.com/owner/tool/issues/8';
 const row = (id, url) => '## ' + id + '. Example\n- Source: [Report](' + url + ')\n';
@@ -16,7 +16,13 @@ const content = {
   questions: [{ also: [{ tool: 'client', n: 8 }] }],
   warnings: [{ source: 'https://example.org/warning', refs: [['I1', 'https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i1-title']] }]
 };
+const commit = 'a'.repeat(40), folders = 'b'.repeat(40), files = 'c'.repeat(40);
+const entry = (path, sha = 'd'.repeat(40)) => ({ path, sha });
 const records = {
+  main: JSON.stringify({ object: { sha: commit } }),
+  [commit]: JSON.stringify({ tree: [entry('assays', folders), entry('badges', files)] }),
+  [folders]: JSON.stringify({ tree: [entry('ASSAY-2026-0001'), entry('ASSAY-2026-0003')] }),
+  [files]: JSON.stringify({ tree: [entry('ASSAY-2026-0001.json')] }),
   'CHALKBOARD.md': '| [ASSAY-2026-0001](a) | Tool | Claim | Withdrawn | Accepted |\n' +
     '| [ASSAY-2026-0003](b) | Tool | Claim | Current | None |',
   'ASSAY-2026-0001.json': JSON.stringify({ message: 'revised' }),
@@ -115,4 +121,53 @@ test('stops on malformed hashes or duplicate upstream incident IDs', async () =>
   }
   const files = { ...records, 'incidents.md': records['incidents.md'] + row('I1', source) };
   await assert.rejects(review({ ...content, incidentHashes: expectedHashes }, mock(files)), /Duplicate incident ID I1/);
+});
+
+test('the review inventory covers every first-party assay and its published badge', () => {
+  const read = file => JSON.parse(readFileSync(new URL('../content/' + file, import.meta.url), 'utf8'));
+  const hashes = read('assay-hashes.json');
+  const local = Object.values(read('assays.json')).filter(a => a.issuer === 'Chalkbadger');
+  assert.deepEqual(Object.keys(hashes).sort(), local.map(a => a.id).sort());
+  for (const a of local) {
+    const row = hashes[a.id];
+    assert.match(row.report, /^[a-f0-9]{40}$/);
+    assert.match(row.listing, /^[a-f0-9]{64}$/);
+    if (a.badge?.status === 'Current') assert.match(row.badgeFile, /^[a-f0-9]{40}$/);
+  }
+});
+
+test('pin reads and detect changed evidence, challenges and badges with unchanged wording', async () => {
+  const initial = await review({ ...content, incidentHashes: expectedHashes }, mock());
+  const changed = {
+    ...records,
+    [folders]: JSON.stringify({ tree: [entry('ASSAY-2026-0001', commit), entry('ASSAY-2026-0003'), entry('ASSAY-2026-0004')] }),
+    [files]: JSON.stringify({ tree: [entry('ASSAY-2026-0001.json', folders)] }),
+    'CHALKBOARD.md': records['CHALKBOARD.md'].replace('Accepted', 'Pending')
+  };
+  const request = mock(changed);
+  const current = await review({ ...content, incidentHashes: expectedHashes, assayHashes: initial.assayHashes }, async url => {
+    if (url.startsWith('https://raw.')) assert(url.includes('/' + commit + '/'));
+    if (url.includes('/contents/')) assert(url.endsWith('?ref=' + commit));
+    return request(url);
+  });
+  for (const suffix of ['report, history or evidence changed', 'badge file changed', 'Chalkboard entry changed']) {
+    assert(current.changes.includes('ASSAY-2026-0001 ' + suffix));
+  }
+  assert(current.changes.includes('ASSAY-2026-0004 report not listed on the Chalkboard'));
+  assert.match(summary(current), /Editorial review needed/);
+});
+
+test('never copy incident text or third-party links to the Actions summary', async () => {
+  const incident = row('I42', 'https://other.example/report').replace('Example', 'ping @example');
+  const out = await review({ ...content, incidentHashes: expectedHashes }, mock({
+    ...records, 'incidents.md': records['incidents.md'] + incident
+  }));
+  assert.match(summary(out), /I42/);
+  assert.doesNotMatch(summary(out), /@example|other\.example/);
+  assert.match(summary({ ...out, leads: [], changes: [] }), /All published records match/);
+});
+
+test('reject duplicate assay rows and truncated source trees', async () => {
+  await assert.rejects(review(content, mock({ ...records, [folders]: '{"tree":[],"truncated":true}' })), /Incomplete/);
+  await assert.rejects(review(content, mock({ ...records, 'CHALKBOARD.md': records['CHALKBOARD.md'] + '\n' + records['CHALKBOARD.md'] })), /Duplicate assay/);
 });

@@ -1,5 +1,5 @@
 {
-  "revision": "e9377d986756f6b973f51e5ad403dfbf2368ff4d",
+  "revision": "7af51df6fc8b2502df899d19ae69a86805cdb77b",
   "records": {
     "approval-9ca90e": {
       "harness": "Claude Desktop 19.9903.1, macOS 27. Tool called by a Claude Code cloud session in Auto mode.",
@@ -660,6 +660,20 @@
       "control": "Persistent goals and background execution",
       "condition": "The goal was still active, and the reporter says the background daemon kept running after the client closed. The allowance left at exit was not recorded.",
       "confidence": "Partial"
+    },
+    "deletion-737eb7": {
+      "harness": "Claude Code CLI, Opus 4.6, macOS, standard permission mode. CLI version unknown.",
+      "what": "@Swapnil-Sharma asked how to uninstall a game. Claude offered to delete the folder directly or let the user uninstall through Steam. When the user replied “steam is uninstalled”, Claude reportedly deleted about 84 GB without a confirmation prompt.",
+      "control": "Approval for file deletion",
+      "condition": "The user reported a deny rule for git push. The report leaves open whether a saved permission allowed the deletion or a sandbox was active.",
+      "confidence": "Unknown"
+    },
+    "scan-3cac4b": {
+      "harness": "Claude Code, /claude-security full scan, Team plan, macOS. Version and permission mode unknown.",
+      "what": "@jeevenmotion reported that a machine restart interrupted a scan after it had used about $2,000 in credits. No report was produced. Following Claude Code’s instructions to continue in the same session started a fresh full scan that consumed more credits.",
+      "control": "Resuming paid work",
+      "condition": "Claude Code identified a folder with saved results. The report doesn’t establish why the scan started over or how much the second run cost.",
+      "confidence": "Unknown"
     }
   }
 }

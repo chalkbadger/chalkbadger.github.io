@@ -6,6 +6,7 @@ exclude:
   - scripts
   - test
   - package.json
+  - SECURITY.md
   - CONTRIBUTING.md
   - OPERATIONS.md
   - README.md

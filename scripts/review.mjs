@@ -1,10 +1,12 @@
 // Read-only editorial comparison. Fetch public records, never the links inside them.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const base = 'https://raw.githubusercontent.com/chalkbadger/';
-const directory = 'https://api.github.com/repos/chalkbadger/stay-safe/contents/incidents?ref=main';
+const api = 'https://api.github.com/repos/chalkbadger/';
+const sha = /^[a-f0-9]{40}$/;
+const assayId = /^ASSAY-\d{4}-\d{4}$/;
 
 function incidents(markdown, file, digests) {
   const rows = markdown.replaceAll('\r\n', '\n').split(/^## /m).slice(1).map(section => {
@@ -75,7 +77,27 @@ export async function review(content, request = fetch) {
     return response.text();
   }
 
-  const board = await read(base + 'assay/main/CHALKBOARD.md');
+  async function revision(repo) {
+    const ref = JSON.parse(await read(api + repo + '/git/ref/heads/main'));
+    if (!sha.test(ref?.object?.sha)) throw new Error('Invalid main revision for ' + repo);
+    return ref.object.sha;
+  }
+  async function tree(id) {
+    if (!sha.test(id)) throw new Error('Missing assay tree');
+    const data = JSON.parse(await read(api + 'assay/git/trees/' + id));
+    if (data.truncated || !Array.isArray(data.tree)) throw new Error('Incomplete assay tree');
+    return new Map(data.tree.map(item => {
+      if (!sha.test(item.sha)) throw new Error('Invalid tree entry');
+      return [item.path, item.sha];
+    }));
+  }
+  // Read each repository at one commit even when a merge lands during the review.
+  const [assay, staySafe] = await Promise.all([revision('assay'), revision('stay-safe')]);
+  const root = await tree(assay);
+  const [reportsById, badges, board] = await Promise.all([
+    tree(root.get('assays')), tree(root.get('badges')), read(base + 'assay/' + assay + '/CHALKBOARD.md')
+  ]);
+  const assayHashes = {};
   const changes = [];
   const local = new Map(Object.values(content.assays).filter(a => a.issuer === 'Chalkbadger').map(a => [a.id, a]));
   const rows = board.split('\n').filter(line => /^\|\s*\[ASSAY-/.test(line));
@@ -83,28 +105,44 @@ export async function review(content, request = fetch) {
   for (const line of rows) {
     const id = line.match(/\[(ASSAY-\d{4}-\d{4})\]/)?.[1];
     const status = line.trim().replace(/\|$/, '').split('|').at(-2).trim();
-    if (!id || !status) throw new Error('Unrecognized assay row in CHALKBOARD.md');
+    if (!id || !status || status.length > 64 || !/^[a-zA-Z -]+$/.test(status)) throw new Error('Unrecognized assay row in CHALKBOARD.md');
+    if (Object.hasOwn(assayHashes, id)) throw new Error('Duplicate assay ' + id);
+    const report = reportsById.get(id) ?? null;
+    const badgeFile = badges.get(id + '.json') ?? null;
+    const listing = createHash('sha256').update(line.trim()).digest('hex');
+    assayHashes[id] = { report, badgeFile, listing };
+    const prior = content.assayHashes?.[id];
+    if (prior) {
+      if (prior.report !== report) changes.push(id + ' report, history or evidence changed');
+      if (prior.badgeFile !== badgeFile) changes.push(id + ' badge file changed');
+      if (prior.listing !== listing) changes.push(id + ' Chalkboard entry changed');
+    }
+    if (!report) changes.push(id + ' report folder missing');
     const record = local.get(id);
     if (!record) changes.push(id + ' is new on the Chalkboard (' + status + ')');
     else if (record.badge) {
       if (record.badge.status !== status) changes.push(id + ' status changed from ' + record.badge.status + ' to ' + status);
-      const badge = await read(base + 'assay/main/badges/' + id + '.json', true);
+      const badge = await read(base + 'assay/' + assay + '/badges/' + id + '.json', true);
       if (badge === null) changes.push(id + ' badge file is missing');
       else if (JSON.parse(badge).message !== record.badge.message) changes.push(id + ' badge wording differs');
-    }
+    } else if (badgeFile) changes.push(id + ' has a badge to review');
+    if (record && content.assayHashes && !prior) changes.push(id + ' has no reviewed fingerprint');
     local.delete(id);
+  }
+  for (const id of reportsById.keys()) {
+    if (assayId.test(id) && !assayHashes[id] && !local.has(id)) changes.push(id + ' report not listed on the Chalkboard');
   }
   for (const id of local.keys()) changes.push(id + ' missing from the Chalkboard');
 
-  const files = JSON.parse(await read(directory));
+  const files = JSON.parse(await read(api + 'stay-safe/contents/incidents?ref=' + staySafe));
   if (!Array.isArray(files) || files.length >= 1000) throw new Error('Incomplete incidents listing');
   const reports = [];
   for (const { type, name } of files) {
     if (type !== 'file' || !name.endsWith('.md') || /^README\.md$/i.test(name)) continue;
     if (!/^[a-z0-9-]+\.md$/.test(name)) throw new Error('Unexpected incident filename');
-    reports.push(...incidents(await read(base + 'stay-safe/main/incidents/' + name), name, digests));
+    reports.push(...incidents(await read(base + 'stay-safe/' + staySafe + '/incidents/' + name), name, digests));
   }
-  reports.push(...incidents(await read(base + 'stay-safe/main/incidents.md'), 'incidents.md', digests).reverse());
+  reports.push(...incidents(await read(base + 'stay-safe/' + staySafe + '/incidents.md'), 'incidents.md', digests).reverse());
   if (!digests) return { changes, leads: unlinked(reports, content) };
 
   const leads = reports.filter(row => !Object.hasOwn(incidentHashes, row.id));
@@ -113,7 +151,24 @@ export async function review(content, request = fetch) {
     if (!digests.has(id)) incidentChanges.push(id + ' missing from Stay Safe');
     else if (digests.get(id) !== hash) incidentChanges.push(id + ' source section changed');
   }
-  return { changes, leads, incidentChanges };
+  return { changes, leads, incidentChanges, revisions: { assay, staySafe }, assayHashes,
+    incidentHashes: Object.fromEntries(digests) };
+}
+
+export function summary({ changes, leads, incidentChanges, revisions }) {
+  const items = [...changes, ...incidentChanges, ...leads.map(row => row.id + ' new incident')];
+  const title = items.length ? 'Editorial review needed' : 'All published records match';
+  const lines = ['## ' + title, '', '[Assay](https://github.com/chalkbadger/assay/tree/' + revisions.assay +
+    ') · [Stay Safe](https://github.com/chalkbadger/stay-safe/tree/' + revisions.staySafe +
+    ') · [Editorial steps](https://github.com/chalkbadger/chalkbadger.github.io/blob/main/OPERATIONS.md)', ''];
+  // Keep upstream prose, URLs and account mentions out of the workflow summary.
+  for (const item of items) {
+    const id = item.split(' ')[0];
+    const url = assayId.test(id) ? 'assay/tree/' + revisions.assay + '/assays/' + id :
+      'stay-safe/blob/' + revisions.staySafe + (/^I\d+$/.test(id) ? '/incidents.md' : '/incidents/' + id + '.md');
+    lines.push('- [' + id + '](https://github.com/chalkbadger/' + url + ') ' + item.slice(id.length + 1));
+  }
+  return lines.join('\n') + '\n';
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -122,19 +177,28 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const collection of ['assays', 'questions', 'tools', 'warnings']) {
       content[collection] = JSON.parse(readFileSync(new URL('../content/' + collection + '.json', import.meta.url), 'utf8'));
     }
-    const hashFile = new URL('../content/incident-hashes.json', import.meta.url);
-    if (existsSync(hashFile)) content.incidentHashes = JSON.parse(readFileSync(hashFile, 'utf8'));
-    const { changes, leads, incidentChanges } = await review(content);
-    console.log(changes.length + ' assay differences to review');
-    for (const change of changes) console.log('  ' + change);
-    if (incidentChanges) {
-      console.log(incidentChanges.length + ' changed or missing incidents');
-      for (const change of incidentChanges) console.log('  ' + change);
+    for (const kind of ['incident', 'assay']) {
+      content[kind + 'Hashes'] = JSON.parse(readFileSync(new URL('../content/' + kind + '-hashes.json', import.meta.url), 'utf8'));
     }
-    const show = process.argv.includes('--all') ? leads : leads.slice(0, 10);
-    console.log(leads.length + ' unlinked incidents' + (show.length < leads.length ? ' (first 10, use --all for the rest)' : ''));
-    for (const row of show) console.log(('  ' + row.id + ' · ' + row.title + ' · ' + row.sources[0]).replace(/\p{Cc}/gu, ''));
-    if (changes.length || (incidentChanges && (incidentChanges.length || leads.length))) process.exitCode = 2;
+    const result = await review(content);
+    const { changes, leads, incidentChanges } = result;
+    if (changes.length || incidentChanges.length || leads.length) process.exitCode = 2;
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary(result));
+    if (process.argv.includes('--summary')) {
+      console.log(summary(result));
+    } else if (process.argv.includes('--json')) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      console.log(changes.length + ' assay differences to review');
+      for (const change of changes) console.log('  ' + change);
+      if (incidentChanges) {
+        console.log(incidentChanges.length + ' changed or missing incidents');
+        for (const change of incidentChanges) console.log('  ' + change);
+      }
+      const show = process.argv.includes('--all') ? leads : leads.slice(0, 10);
+      console.log(leads.length + ' unlinked incidents' + (show.length < leads.length ? ' (first 10, use --all for the rest)' : ''));
+      for (const row of show) console.log(('  ' + row.id + ' · ' + row.title + ' · ' + row.sources[0]).replace(/\p{Cc}/gu, ''));
+    }
   } catch (error) {
     console.error('Review incomplete. ' + error.message + (error.cause?.code ? ' (' + error.cause.code + ')' : ''));
     process.exitCode = 1;

@@ -2,9 +2,24 @@
 
 Lead with the person who reported the incident or ran the assay. Give each finding its own page and a concrete headline. Use the framework to assign a topic. Skip summaries that repeat the source.
 
-## Daily editorial review
+## Keeping the directory current
 
-Run `npm run review` with network access. It compares the [Chalkboard](https://assay.chalkbadger.com/CHALKBOARD.html) and public badge messages with the directory, then looks for unlinked sources in [the original incident list](https://github.com/chalkbadger/stay-safe/blob/main/incidents.md) and [individual reports](https://github.com/chalkbadger/stay-safe/tree/main/incidents). It reads public records without credentials. It writes nothing. Use `npm run review -- --all` for the backlog.
+[Review upstream findings](https://github.com/chalkbadger/chalkbadger.github.io/actions/workflows/editorial.yml) runs every six hours, on site content changes and on demand. Its read-only job compares one commit from each public source. The run summary links each affected ID to the source revision. An editorial difference generates a warning. An incomplete comparison fails the job. The workflow has no publishing permissions.
+
+Run `npm run review -- --all` for a human-readable comparison. To capture exact revisions and fingerprints, run `node scripts/review.mjs --json > /tmp/chalkbadger-review.json` and check its exit code. Use only a complete result (0 or 2). Do not commit the whole output.
+
+1. Review the affected IDs against the linked sources. Give withdrawals and newly disputed claims priority. If the reviewed data cannot support an existing endorsement, follow the under-review procedure below.
+2. Update the matching content and contribution links. Keep stable IDs and original dates. For new incidents, add the archive record, reporter credit, pinned source, analysis and one useful check. Preserve verified earlier permalinks for unchanged records.
+3. Copy only the reviewed entries from `incidentHashes` and `assayHashes` into their matching files. Update the incident `revision` to `revisions.staySafe` when the archive has been reconciled. The assay report hash covers its full folder, including history and evidence. The other two fields track the badge file and the Chalkboard row, including challenges.
+4. Run `npm run snapshot` and repeat the comparison. Investigate remaining differences before claiming the site is current. Commit the content and root snapshot together. A maintainer reviews the changes before merging. GitHub Pages serves the merged snapshot.
+
+## Public submissions
+
+Triage [site issues](https://github.com/chalkbadger/chalkbadger.github.io/issues) by the decision the contributor needs. Check for an existing finding or issue. Verify the original report and link corrections to that record. Send reproducible challenges to the issuer and retain the decision in the test history. A submission alone cannot establish an incident, warning or badge. Follow [the security policy](SECURITY.md) for confidential disclosures. Never paste a private report into an issue or review summary.
+
+## Editorial checks
+
+The comparison needs network access. It compares the [Chalkboard](https://assay.chalkbadger.com/CHALKBOARD.html) and public badge messages with the directory, then looks for unlinked sources in [the original incident list](https://github.com/chalkbadger/stay-safe/blob/main/incidents.md) and [individual reports](https://github.com/chalkbadger/stay-safe/tree/main/incidents). It reads public records without credentials.
 
 An exit code of 2 means a badge or incident needs review. A 1 means the comparison was incomplete. A 0 means the public records match the last review. The script flags new IDs, missing entries and changes to existing Markdown sections, including changes to sources. It cannot determine whether a specific installation is affected.
 
@@ -41,6 +56,7 @@ Start each finding with `followups: []`. Add at most three entries, each with a 
 | --- | --- |
 | [questions.json](content/questions.json) | One entry per finding. Keep `id` and any `legacy` links stable. Set `kind`, `topic`, `date` and `followups`. Use `refs` for supporting links and `updated` for a substantive change. |
 | [incidents.json](content/incidents.json) | Capture the reviewed source revision, setup, observed outcome, relevant control, evidence for the enabling condition and any reported repair. Join one finding to each record through `incidentId`. |
+| [assay-hashes.json](content/assay-hashes.json) | Record the reviewed report tree, badge file and Chalkboard row for each Chalkbadger assay. |
 | [incident-hashes.json](content/incident-hashes.json) | Update a digest only after checking the source section and revising the corresponding finding. |
 | [tools.json](content/tools.json) | Add a stable lowercase key, display name, GitHub repository or project URL and focus. Status comes from linked records. |
 | [assays.json](content/assays.json) | Add a numeric key and permanent public ID. Record the issuer, tester, setup, observed result, evidence, history and challenge route. For a table of measured outcomes, add optional `measurements` with a caption, columns and rows. Include a link to the observations. Keep external badge placements separate. Check the badge message and state against the issuer. |

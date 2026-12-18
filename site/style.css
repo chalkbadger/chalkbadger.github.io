@@ -77,6 +77,7 @@ aside .section a+p{display:block;margin-top:10px}
 .action{display:inline-block;padding:10px 17px;background:var(--green);color:white;text-decoration:none;border-radius:4px;font-weight:600;font-size:1rem;line-height:1.45}
 .action:hover{color:white;background:#113d31}
 .send-response,.content>.section ul+p{margin-top:18px}
+.content>.submission-note{margin-top:22px;max-width:62ch}
 .refs+.refs{margin-top:8px}
 
 .finding,.content .section .entry{margin-top:18px;border-top:1px solid var(--rule);padding-top:18px;border-bottom:0;padding-bottom:0}

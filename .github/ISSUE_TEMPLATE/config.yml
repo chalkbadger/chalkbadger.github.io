@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security issue privately to Chalkbadger
+    url: https://github.com/chalkbadger/stay-safe/security/advisories/new
+    about: Use Stay Safe’s private form. Disclose other products’ vulnerabilities directly to their makers.
+  - name: Challenge a published assay
+    url: https://assay.chalkbadger.com/CHALKBOARD.html
+    about: Check the claim and its history, then send public evidence to the issuer.

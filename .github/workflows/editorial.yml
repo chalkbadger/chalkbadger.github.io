@@ -1,0 +1,40 @@
+name: Review upstream findings
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'scripts/review.mjs'
+      - '.github/workflows/editorial.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editorial-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Compare the reviewed records with both public repositories
+        run: |
+          result=0
+          node scripts/review.mjs --summary || result=$?
+          if [ "$result" = 2 ]; then
+            echo "::warning::Upstream findings have changed. See the review summary for source links."
+          else
+            exit "$result"
+          fi
