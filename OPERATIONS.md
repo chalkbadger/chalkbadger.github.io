@@ -13,6 +13,16 @@ An exit code of 2 means a badge or incident needs review. A 1 means the comparis
 3. **Edit for a decision.** Add context only to explain scope, uncertainty or a material update. Reserve Chalkbadger analysis for an inference the evidence supports, such as why a command’s exit code alone cannot tell you whether a request arrived. Cite the observations behind it.
 4. **Review and merge.** Group routine edits into one pull request. Run `npm test` and inspect the changed pages. Skip routine publication on quiet days. Review urgent findings the same day and handle withdrawals immediately.
 
+## What a finding should tell a reader
+
+Lead with the tool, the outcome and the condition that made a difference. Credit the observer. Show what reached the destination or changed on disk. If a table needs help, add one sentence in `measurements.interpretation` explaining which comparison matters.
+
+- **Analysis** explains the consequence for the user. Distinguish an expected result under different settings from a failed protection. A failed command can still leave a record at the destination.
+- **Action** gives one concrete decision a reader can make or a check they can perform. Keep it in the text. A request to contribute evidence is a separate follow-up.
+- **Scope** names the tested version, configuration and meaningful limits. State what held when readers might otherwise infer a vulnerability. Distinguish reviewing public logs from independently rerunning a test.
+
+Use `analysis`, `action` and `scope` on every assay finding. For incident reports, add these fields only where the evidence supports a useful conclusion beyond the reporter’s account. Preserve unknown settings and the limits of the original report.
+
 ## Choosing follow-ups
 
 Start each finding with `followups: []`. Add at most three entries, each with a `kind` and a specific `label`. Each must change a reader’s decision, offer a comparison that isolates a meaningful difference, or seek a specific observation that could settle an uncertainty. Remove a prompt once it is answered. Sources, corrections and safety notices belong with the finding.

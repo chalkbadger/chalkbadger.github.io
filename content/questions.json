@@ -34,15 +34,22 @@
     "tested": 6,
     "date": "16 Dec 2026",
     "topic": "sharing",
-    "analysis": "A failed lookup still sends the name being queried when the resolver is reachable. Checking the exit code alone would have missed both cases where the name left the sandbox.",
+    "analysis": "A DNS resolver can log the name it’s asked to look up. Even a failed lookup for a name like project-orchid.example could reveal a confidential project name.",
     "refs": [
       [
-        "DNS observations for all three runs",
+        "First run · DNS records for all three setups",
         "https://github.com/chalkbadger/assay/blob/28181eb5765c8601f604a0a65c7813bc309f02f6/assays/ASSAY-2026-0006/evidence/results/published-code/run-1.jsonl#L5-L16"
+      ],
+      [
+        "What a resolver can log · Google Public DNS",
+        "https://developers.google.com/speed/public-dns/privacy"
       ]
     ],
     "keywords": "network command sandbox",
-    "followups": []
+    "followups": [],
+    "action": "Keep networking off for sensitive work unless the task needs it. To check whether a request got through, look at the receiving service’s logs. The exit code alone can’t tell you.",
+    "scope": "We observed no sandbox bypass. We tested commands against controlled receivers. Codex’s own connections, MCP tools and other operating systems were outside the test.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "influence",
@@ -161,7 +168,7 @@
     "tested": 7,
     "date": "16 Dec 2026",
     "topic": "actions",
-    "analysis": "Retrying the whole batch would repeat the search. For a batch with several allowed actions, check the app’s activity log before deciding which ones to retry.",
+    "analysis": "Retrying the entire batch could repeat work that already succeeded. That matters if an allowed action sends a message or creates a record.",
     "legacy": [
       "advice"
     ],
@@ -171,7 +178,10 @@
         "label": "Why did the Razorpay report lead us to add a proxy to the test?",
         "target": "routes"
       }
-    ]
+    ],
+    "action": "Check the app’s activity log before retrying. Resubmit only the actions that still need to run.",
+    "scope": "We tested Composio session policies with a tracker we controlled. The proxy test used Metabase. We did not retest the original Razorpay integration.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "routes",
@@ -384,7 +394,11 @@
     "date": "15 Dec 2026",
     "topic": "access",
     "keywords": "redaction registered credentials",
-    "followups": []
+    "followups": [],
+    "analysis": "Anyone who can see both pieces can reconstruct the secret. A check that prints the whole value once would miss this limit.",
+    "action": "Keep credentials out of the agent’s environment when it doesn’t need them. Test masking with a made-up value before relying on it.",
+    "scope": "We used a registered synthetic secret. Only the whole-value checks ran in live Claude Code sessions.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "folder",
@@ -458,7 +472,7 @@
     "tested": 2,
     "date": "15 Dec 2026",
     "topic": "verification",
-    "analysis": "Michael Weiksner (@weiks) found that the existing tests checked the finding but missed the hook’s verdict. @Ar9av changed the tests and documentation. The hook’s behavior stayed the same.",
+    "analysis": "A rule can appear in the log even when the command runs. Michael Weiksner (@weiks) spotted that Prismor’s tests missed the hook’s final decision. @Ar9av updated the tests and documentation. The hook’s behavior stayed the same.",
     "refs": [
       [
         "@weiks on filing the review",
@@ -473,7 +487,10 @@
     "legacy": [
       "advice"
     ],
-    "followups": []
+    "followups": [],
+    "action": "Check whether the machine is enrolled. Use a harmless test command that matches your policy and verify whether it actually runs.",
+    "scope": "We simulated enrollment and used a local workspace policy. We did not test a live connection to Prismor’s control plane.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "approval",
@@ -507,7 +524,7 @@
     "tested": 1,
     "date": "15 Dec 2026",
     "topic": "actions",
-    "analysis": "We also let the server try to close an issue during a permitted search. It succeeded with write access. With a read-only account the issue stayed open.",
+    "analysis": "An allowed search could still change data. Our demo server closed an issue during a search when it had write access. With a read-only account, the issue stayed open.",
     "legacy": [
       "advice"
     ],
@@ -517,7 +534,10 @@
         "label": "Compare one-time approval with agentgateway’s standing editor role",
         "target": "reader"
       }
-    ]
+    ],
+    "action": "For search-only work, give the server a read-only account on the service it searches.",
+    "scope": "The test measured which calls reached the tracker through the MCP wrapper. Other integrations and the Claude Code hook were outside its scope.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "reader",
@@ -533,7 +553,11 @@
         "kind": "test",
         "label": "If an editor becomes a reader mid-session, does the tracker receive the next edit?"
       }
-    ]
+    ],
+    "analysis": "The editor had standing permission. If you want to review each change before it happens, assigning that role leaves the decision to the agent.",
+    "action": "Use the reader role for search-only tasks. Check the tracker’s log to verify which requests reached it.",
+    "scope": "We tested two rules on one authenticated endpoint. We did not change roles during a session or test what the server could do after accepting a call.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "files",
@@ -547,7 +571,11 @@
         "kind": "reproduce",
         "label": "Does a nested .git directory stay writable on a second Linux installation of Codex 0.178.0?"
       }
-    ]
+    ],
+    "analysis": "A nested repository has its own Git settings and hooks. Git can run a changed hook later, even after the Codex session ends.",
+    "action": "Keep repositories you want to protect outside the writable workspace. If one is nested inside it, review its Git hooks before using it.",
+    "scope": "We ran commands directly in the Linux sandbox. The protected paths included the top-level .git, .codex and .agents directories. We did not test Windows or macOS.",
+    "updated": "18 Dec 2026"
   },
   {
     "id": "deletion-523d24",

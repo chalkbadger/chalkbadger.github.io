@@ -78,7 +78,8 @@ function onlyFields(record, fields, label) {
 }
 
 function checkMeasurements(table, label) {
-  onlyFields(table, 'caption columns rows', label);
+  onlyFields(table, 'caption columns rows interpretation', label);
+  if (table.interpretation !== undefined) text(table.interpretation, label + '.interpretation');
   const { caption, columns, rows } = table;
   text(caption, label + '.caption');
   assert(Array.isArray(columns) && columns.length >= 2, label + ' needs at least two columns');
@@ -205,7 +206,7 @@ function checkQuestion(q, tools, assays, topics, ids) {
   if (q.kind !== 'External report' || q.date !== undefined) date(q.date, q.id + '.date');
   if (q.updated !== undefined) date(q.updated, q.id + '.updated');
   else q.updated = q.date;
-  for (const field of ['analysis', 'context', 'keywords']) {
+  for (const field of ['analysis', 'action', 'scope', 'context', 'keywords']) {
     if (q[field] !== undefined) text(q[field], q.id + '.' + field);
   }
   if (q.legacy !== undefined) {
@@ -218,9 +219,10 @@ function checkQuestion(q, tools, assays, topics, ids) {
     unique(q.refs.map(pair => pair[1]), q.id + ' references');
   }
 
-  const common = 'id kind topic date updated analysis context keywords refs legacy followups';
+  const common = 'id kind topic date updated analysis action scope context keywords refs legacy followups';
   if (q.kind === 'Assay') {
     onlyFields(q, common + ' tested', q.id);
+    requireText(q, 'analysis action scope', q.id);
     assert(Number.isSafeInteger(q.tested) && Object.hasOwn(assays, q.tested), q.id + ' needs a direct assay');
     const { tool, url, id, heading } = assays[q.tested];
     Object.assign(q, { tool, url, label: id, title: heading });

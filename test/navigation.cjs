@@ -267,8 +267,13 @@ for(const q of records){
  if(q.tested){
    const a=run('assays['+q.tested+']');
    assert(detail.includes(a.result)&&detail.includes(a.history));
+   assert(detail.includes('<h2>Scope</h2>')&&detail.includes(a.setup)&&detail.includes(q.scope));
+   assert(detail.includes('<h2>What you can do</h2>'));
+   assert(detail.indexOf(q.analysis)>detail.indexOf(a.result));
+   assert(detail.indexOf(q.action)>detail.indexOf(q.analysis));
    if(a.measurements){
      assert(detail.includes('<caption>'+a.measurements.caption+'</caption>'));
+     if(a.measurements.interpretation)assert(detail.includes(a.measurements.interpretation));
      for(const cell of a.measurements.rows.flat())assert(detail.includes('>'+cell+'<'));
    }
  }
@@ -289,6 +294,18 @@ for(const q of records){
 }
 console.log('PASS bylines, quotes, measurements, topic filters, old anchors and 0–3 context-specific follow-ups');
 
+// Preserve the interpretation of the previously published DNS evidence.
+const dns=page('#questions/network');
+assert(dns.includes('A failed Codex command can still send data over the network'));
+assert(dns.includes('no sandbox bypass')&&dns.includes('first published run'));
+const measured=Array.from(dns.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>(\d+)<\/td><td>(\d+)<\/td><td>(Yes|No)<\/td><\/tr>/g),m=>m.slice(1));
+assert.deepEqual(measured,[
+ ['Default workspace-write','2','0','No'],
+ ['Networking enabled','2','2','Yes'],
+ ['Outside the sandbox','2','2','Yes']
+]);
+assert(search('#questions','resolver').includes('#questions/network'));
+
 // Recheck every active decision, including indirect comparisons and previous URLs.
 for(const q of records.filter(q=>q.tested)){
  const id=q.id, a=run('assays['+q.tested+']');
@@ -305,6 +322,7 @@ for(const q of records.filter(q=>q.tested)){
      const html=page(route);
      assert(html.includes(state)&&html.includes(a.history),route+' missing status and history');
      assert(!html.includes(a.result)&&!html.includes(q.title),route+' stale result');
+     for(const text of [q.analysis,q.action,q.scope,a.measurements?.interpretation].filter(Boolean))assert(!html.includes(text),route+' stale advice');
      if(a.measurements)assert(!html.includes(a.measurements.caption));
    }
    for(const other of records.filter(item=>item.followups.some(f=>f.target===id))){

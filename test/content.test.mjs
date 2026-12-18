@@ -118,6 +118,7 @@ test('assays preserve measurement headings, order and zeroes as text', t => {
 });
 
 for (const [name, change, reason] of [
+  ['blank interpretation', { interpretation: ' ' }, /interpretation/],
   ['blank caption', { caption: ' ' }, /caption/],
   ['single column', { columns: ['Setup'] }, /two columns/],
   ['blank heading', { columns: ['Setup', ''] }, /columns/],
@@ -142,6 +143,9 @@ for (const [name, collection, edit, reason] of [
   ['topic route collision', 'questions', q => incident(q).id = 'topic', /Invalid question ID/],
   ['undated incident', 'questions', q => delete incident(q).date, /\.date/],
   ['undated research', 'questions', q => delete report(q).date, /\.date/],
+  ['assay without impact', 'questions', q => delete direct(q).analysis, /\.analysis/],
+  ['assay without an action', 'questions', q => delete direct(q).action, /\.action/],
+  ['assay without scope', 'questions', q => delete direct(q).scope, /\.scope/],
   ['undated assay', 'questions', q => delete direct(q).date, /\.date/],
   ['invalid external date', 'questions', q => addExternal(q, { date: '31 Feb 2026' }), /real date/],
   ['missing role', 'questions', q => addExternal(q, { role: undefined }), /attribution role/],

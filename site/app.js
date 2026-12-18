@@ -99,7 +99,7 @@ function ordered(view,query='',topic=''){
       q.incidentId,i?.control,i?.what,i?.condition,i?.repair,i?.harness,i?.confidence,
       ...(q.refs||[]).map(([name])=>name),
       q.by&&'@'+q.by,q.n&&'#'+q.n,q.authors,q.quote,a?.setup,a?.badge?.status,
-      !archived(q)&&[q.context,q.analysis,q.keywords,a?.result,a?.badge?.message,
+      !archived(q)&&[q.context,q.analysis,q.action,q.scope,q.keywords,a?.measurements?.interpretation,a?.result,a?.badge?.message,
         ...q.followups.map(f=>f.label)].join(' ')].filter(Boolean).join(' ').toLowerCase();
     return words.every(w=>/^i\d+$/.test(w)?q.incidentId?.toLowerCase()===w:
       /^badges?$/.test(w)?!!a?.badge&&hasTest(q):fields.includes(w));
@@ -285,11 +285,12 @@ function followups(q){
 }
 function measurements(a){
   if(!a?.measurements||!activeResult(a))return '';
-  const {caption,columns,rows}=a.measurements;
+  const {caption,columns,rows,interpretation}=a.measurements;
   const head=columns.map(c=>'<th scope="col">'+c+'</th>').join('');
   const body=rows.map(([key,...values])=>'<tr><th scope="row">'+key+'</th>'+
     values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
-  return '<table><caption>'+caption+'</caption><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
+  return '<table><caption>'+caption+'</caption><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>'+
+    (interpretation?'<p class="interpretation">'+interpretation+'</p>':'');
 }
 function incidentBody(q){
   const i=q.incident;
@@ -307,16 +308,20 @@ function singleQuestion(q){
   const refs=(q.refs||[]).map(([name,url])=>link(url,name));
   if(q.curated)refs.unshift(link(q.curated,'Stay Safe · '+(q.incidentId||'Incident record')));
   if(a)refs.push(...assaySources(a));
-  const scope=a?.setup||q.incident?.harness;
+  const setup=a?.setup||q.incident?.harness;
   const tools=reportedTools(q).map(toolLink);
-  const side=(tools.length||scope?section(a?'Tool':'Reported setup',tools.join(', ')+(scope?'<p class="meta">'+scope+'</p>':'')):'')+
+  const limits=!past&&q.scope?'<p>'+q.scope+'</p>':'';
+  const side=(tools.length||setup||limits?section(a?'Scope':'Reported setup',
+    tools.join(', ')+(setup?'<p class="meta">'+setup+'</p>':'')+limits):'')+
     (a?.badge?section('Badge',link(badgeUrl(a.id),a.badge.status)+(past?'':'<p class="meta">'+a.badge.message+'</p>')):'')+
     (refs.length?section('Sources',snippets(refs),'sources'):'');
   const before='<p class="crumb">'+link('#questions','Findings')+' / '+link(listingUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
   const anchors=['sources',...(q.legacy||[]),...(a?['test']:[])].map(key=>'<span class="anchor" tabindex="-1" id="reply-'+key+'"></span>').join('');
   const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
   const body=anchors+(a?'<p class="observation">'+outcome(a)+'</p>'+measurements(a):incidentBody(q))+
-    (!past&&q.analysis?section('Chalkbadger analysis','<p>'+q.analysis+'</p>','analysis'):'')+alerts+followups(q);
+    (!past&&q.analysis?section('Chalkbadger analysis','<p>'+q.analysis+'</p>','analysis'):'')+
+    (!past&&q.action?section('What you can do','<p>'+q.action+'</p>','practical'):'')+
+    alerts+followups(q);
   return layout(headline(q),body,side,before);
 }
 function toolRows(query){
