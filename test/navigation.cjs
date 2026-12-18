@@ -106,11 +106,17 @@ for(const [key,label] of Object.entries(run('topics'))){
 }
 assert.equal(entries(search('#questions/topic/limits/reports','#113559')).length,1);
 assert.equal(entries(search('#questions/topic/access','@dil-butasi')).length,0);
+const focused=page('#questions/topic/limits/unanswered');
+assert(!focused.includes(run('spotlight.title'))&&!focused.includes('class="comparison"'));
+assert(focused.includes('href="#questions/unanswered">All topics</a>'));
+assert(focused.includes('href="#questions/topic/actions/unanswered"'));
+assert(!focused.includes('href="#questions/topic/influence/unanswered"'));
+assert(!pages.get('#questions/reports').includes(run('spotlight.title')));
 assert(page('#questions/cost/key').includes('@DevonGithub'));
 assert(page('#questions/folder/windows').includes('reply-windows'));
 const warn=pages.get('#warnings');
 assert(/warning/i.test(plain(warn)),'missing warnings heading');
-console.log('PASS',offline?'offline':'hosted',routes.size,'routes,',links.size,'link formats,',qs.length,'questions,',tools.length,'tools,',badges.length,'badges and',run('cases.filter(q=>!q.tested).length'),'reports');
+console.log('PASS',offline?'offline':'hosted',routes.size,'routes,',links.size,'link formats,',qs.length,'findings,',tools.length,'tools,',badges.length,'badges and',run('cases.filter(q=>!q.tested).length'),'reports');
 assert(search('#tools','OpenCode').includes('#tools/opencode'));
 assert(!search('#tools','OpenCode').includes('#tools/codex'));
 const publicIds=run('warnings.map(w=>w.id)');

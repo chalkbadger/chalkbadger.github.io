@@ -25,8 +25,7 @@ function layout(title,body,side,before=''){
 function press(title,url,cls=''){
   return '<a class="action '+cls+'" href="'+url+'">'+title+'</a>';
 }
-const forTool=id=>cases.filter(q=>q.tool===id);
-const actualReports=id=>forTool(id).filter(q=>q.kind==='Incident');
+const actualReports=id=>cases.filter(q=>q.tool===id&&q.kind==='Incident');
 const toolLink=id=>link(toolUrl(id),toolsIndex[id].name);
 const warningUrl=w=>'#warnings/'+w.id;
 const openWarnings=id=>warnings.filter(w=>w.tool===id&&w.status==='Open');
@@ -48,7 +47,7 @@ const archived=q=>q.tested&&!hasTest(q);
 const decision=a=>a.id+' · '+a.badge.status+'. See the dated decision before relying on this result.';
 const outcome=a=>activeResult(a)?a.result:decision(a);
 const headline=q=>archived(q)?assays[q.tested].id+' · '+assays[q.tested].badge.status:q.title;
-const topicUrl=topic=>'#questions/topic/'+topic;
+const listingUrl=(topic,view)=>'#questions'+(topic?'/topic/'+topic:'')+(view?'/'+view:'');
 const findingFor=a=>cases.find(q=>q.tested&&assays[q.tested]===a);
 function line(items){
   return '<div class="byline">'+items.filter(Boolean).map(s=>'<span>'+s+'</span>').join('')+'</div>';
@@ -96,10 +95,11 @@ function rowList(view,query,topic){
   return (query.trim()?'<p class="found">'+textCount(shown.length,'finding')+'</p>':'')+
     shown.map(q=>questionRow(q,'h2',view==='unanswered')).join('');
 }
-function topicList(active){
+function topicList(active,view){
+  const group=ordered(view);
   const rows=Object.entries(topics).map(([key,name])=>{
-    const n=cases.filter(q=>q.topic===key).length;
-    return n?'<li><a href="'+topicUrl(key)+'"'+(key===active?' aria-current="page"':'')+'>'+name+' <span>'+n+'</span></a></li>':'';
+    const n=group.filter(q=>q.topic===key).length;
+    return n?'<li><a href="'+listingUrl(key,view)+'"'+(key===active?' aria-current="page"':'')+'>'+name+' <span>'+n+'</span></a></li>':'';
   }).join('');
   return '<ul class="topics">'+rows+'</ul>';
 }
@@ -111,15 +111,15 @@ function comparison(){
 }
 function home(){
   const {view,topic}=viewState();
-  const root=topic?topicUrl(topic):'#questions';
   const controls='<nav class="filters" aria-label="Findings">'+tabs.map(([key,name])=>
-    '<a href="'+root+(key?'/'+key:'')+'"'+(key===view?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
-  const list=topicList(topic);
+    '<a href="'+listingUrl(topic,key)+'"'+(key===view?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
+  const list=topicList(topic,view);
   const mobile='<details class="mobile-topics"><summary>Browse by topic</summary>'+list+'</details>';
-  const side=section('Browse by topic',list,'desktop-topics')+comparison()+warningIndex()+
+  const extras=topic||view?'':comparison()+warningIndex();
+  const side=section('Browse by topic',list,'desktop-topics')+extras+
     section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard')]));
   return layout(topic?topics[topic]:'What can my AI agent do?',mobile+controls+
-    '<div id="results" aria-live="polite">'+rowList(view,'',topic)+'</div>',side,topic?crumb('All findings','#questions'):'');
+    '<div id="results" aria-live="polite">'+rowList(view,'',topic)+'</div>',side,topic?'<p class="crumb reset-topic">'+link(listingUrl('',view),'All topics')+'</p>':'');
 }
 const badgeUrl=query=>'#badges?q='+encodeURIComponent(query);
 function warningIndex(items=warnings){
@@ -241,17 +241,21 @@ function badgeDirectory(){
 }
 function followups(q){
   if(archived(q))return '';
-  const actions=q.followups.map(f=>{
-    if(f.kind==='compare'&&archived(findQuestion(f.target)))return '';
+  const items=q.followups.filter(f=>f.kind!=='compare'||!archived(findQuestion(f.target)));
+  if(!items.length)return '';
+  const single=items.length===1;
+  let heading='Follow-ups';
+  const actions=items.map(f=>{
     const routes={
       compare:['Compare','#questions/'+f.target],test:['Propose a test','#contribute/questions/'+q.id],
       evidence:['Share evidence','#evidence/questions/'+q.id],worked:['Share experience','#worked/'+q.id],
       reproduce:['Reproduce','#reproduce/'+q.label],challenge:['Challenge','#challenge/'+q.label]
     };
     const [label,url]=routes[f.kind];
-    return '<li><span>'+label+'</span>'+link(url,f.label)+'</li>';
+    if(single)heading=label;
+    return '<li>'+(single?'':'<span>'+label+'</span>')+link(url,f.label)+'</li>';
   }).join('');
-  return actions?section('Follow-up','<ul class="followups">'+actions+'</ul>','follow'):'';
+  return section(heading,'<ul class="followups">'+actions+'</ul>','follow');
 }
 function measurements(a){
   if(!a?.measurements||!activeResult(a))return '';
@@ -269,7 +273,7 @@ function singleQuestion(q){
   const side=(q.tool?section('Tool',toolLink(q.tool)+(a?'<p class="meta">'+a.setup+'</p>':'')):'')+
     (a?.badge?section('Badge',link(badgeUrl(a.id),a.badge.status)+(past?'':'<p class="meta">'+a.badge.message+'</p>')):'')+
     (refs.length?section('Sources',snippets(refs),'sources'):'');
-  const before='<p class="crumb">'+link('#questions','Findings')+' / '+link(topicUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
+  const before='<p class="crumb">'+link('#questions','Findings')+' / '+link(listingUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
   const anchors=['sources',...(q.legacy||[]),...(a?['test']:[])].map(key=>'<span class="anchor" tabindex="-1" id="reply-'+key+'"></span>').join('');
   const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
   const body=anchors+(a?'<p class="observation">'+outcome(a)+'</p>'+measurements(a):excerpt(q)+(q.context?'<p>'+q.context+'</p>':''))+
@@ -433,8 +437,8 @@ function filterRows(save=true){
   if(!results)return;
   const directory=['tools','warnings','badges'].includes(tab);
   results.innerHTML=tab==='tools'?toolRows(query):tab==='warnings'?warningRows(query):tab==='badges'?badgeRows(query):rowList(view,query,topic);
-  if(save&&location.protocol!=='file:')history.replaceState(null,'',(directory?'#'+tab : (topic?topicUrl(topic):'#questions')+(view?'/'+view:''))+suffix);
-  document.querySelectorAll('.filters a').forEach(a=>a.hash=a.hash.split('?')[0]+suffix);
+  if(save&&location.protocol!=='file:')history.replaceState(null,'',(directory?'#'+tab:listingUrl(topic,view))+suffix);
+  document.querySelectorAll('.filters a, .topics a, .reset-topic a').forEach(a=>a.hash=a.hash.split('?')[0]+suffix);
 }
 search.addEventListener('input',()=>filterRows());
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
