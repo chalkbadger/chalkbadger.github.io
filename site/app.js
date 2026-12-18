@@ -10,10 +10,6 @@ const textCount=(n,noun)=>n+' '+noun+(n===1?'':'s');
 const board=ass+'CHALKBOARD.html';
 const sourceUrl=o=>o.url||issue(toolsIndex[o.tool].repo,o.n);
 const sourceName=o=>o.label||toolsIndex[o.tool].name+' #'+o.n;
-function sourceHost(o){
-  const host=new URL(sourceUrl(o)).hostname;
-  return host==='github.com'?'GitHub':host;
-}
 function snippets(links) {
   return '<div class="refs">'+links.filter(Boolean).join('')+'</div>';
 }
@@ -24,22 +20,13 @@ function crumb(name,url){
   return '<p class="crumb">'+link(url,name)+'</p>';
 }
 function layout(title,body,side,before=''){
-  return '<div class="columns"><div class="content">'+before+'<h1>'+title+'</h1>'+body+'</div><aside>'+side+'</aside></div>';
+  return '<div class="columns"><div class="content">'+before+'<h1>'+title+'</h1>'+body+'</div>'+(side?'<aside>'+side+'</aside>':'')+'</div>';
 }
 function press(title,url,cls=''){
   return '<a class="action '+cls+'" href="'+url+'">'+title+'</a>';
 }
-const askPrompt=()=>section('Still deciding?', '<p>Tell us what the agent should do and where it should stop. A link to an existing discussion is welcome.</p>'+link('#ask','Ask for advice'));
-const makerPrompt=(id='')=>section('I make a tool',
-  '<p>Which promise do you want people to be able to check? Send a link to the claim and a test we can run.</p>'+
-  press('Request a badge','#propose'+(id?'/'+id:''))+
-  '<p class="small">We publish what we find, including failures. '+link(rules+'#independence-and-money','Who pays for testing?')+'</p>','maker');
-
-const originals=q=>q.kind==='Assay'?[]:[q,...(q.also||[])];
-const incidents=q=>originals(q).filter(o=>o.kind!=='Test review');
-const names=q=>[...new Set([q.tool,...(q.also||[]).map(o=>o.tool)].filter(Boolean))];
-const forTool=id=>cases.filter(q=>names(q).includes(id));
-const actualReports=id=>cases.flatMap(incidents).filter(o=>o.tool===id);
+const forTool=id=>cases.filter(q=>q.tool===id);
+const actualReports=id=>forTool(id).filter(q=>q.kind==='Incident');
 const toolLink=id=>link(toolUrl(id),toolsIndex[id].name);
 const warningUrl=w=>'#warnings/'+w.id;
 const openWarnings=id=>warnings.filter(w=>w.tool===id&&w.status==='Open');
@@ -55,82 +42,84 @@ function toolStatus(id){
   return [alerts,badges,!alerts&&!badges?'Unchecked':''].filter(Boolean);
 }
 const findQuestion=id=>cases.find(q=>q.id===id);
-const answerLink=(q,key)=>questionUrl(q)+'/'+key;
-function sourceCount(q){
-  const items=originals(q);
-  if(!items.length)return '';
-  const host=items.every(o=>sourceHost(o)==='GitHub')?'GitHub ':'';
-  if(items.length>1)return link(answerLink(q,'sources'),textCount(items.length,host+'report'));
-  const type=q.kind==='Test review'?q.author+' review':q.kind==='Research report'?q.label+' research':'User report';
-  return link(sourceUrl(q),type+' on '+sourceHost(q));
-}
-// Keep the original URLs available after a review, including individual answers.
-// A historical assay is evidence of a past decision, never a current recommendation.
 const activeResult=a=>!!a&&(!a.badge||a.badge.status==='Current');
 const hasTest=q=>activeResult(assays[q.tested]);
 const archived=q=>q.tested&&!hasTest(q);
 const decision=a=>a.id+' · '+a.badge.status+'. See the dated decision before relying on this result.';
 const outcome=a=>activeResult(a)?a.result:decision(a);
-const questionSummary=q=>archived(q)?decision(assays[q.tested]):q.summary;
-const counts=q=>[
-  sourceCount(q),
-  q.experience?link(answerLink(q,q.experience.key),'Worked for one user'):'',
-  !archived(q)&&q.answers.length?link(answerLink(q,q.answers[0].key),textCount(q.answers.length,'recommendation')):'',
-  q.tested?link(answerLink(q,'test'),hasTest(q)?'Tested by '+assays[q.tested].tester:'Test history'):q.answers.length||q.experience?'':'Unanswered'
-].filter(Boolean);
+const headline=q=>archived(q)?assays[q.tested].id+' · '+assays[q.tested].badge.status:q.title;
+const topicUrl=topic=>'#questions/topic/'+topic;
+const findingFor=a=>cases.find(q=>q.tested&&assays[q.tested]===a);
 function line(items){
   return '<div class="byline">'+items.filter(Boolean).map(s=>'<span>'+s+'</span>').join('')+'</div>';
 }
-function questionRow(q,tag='h2'){
-  const tools=names(q).map(toolLink).join(', ')||q.label;
-  return '<article class="entry"><'+tag+'>'+link(questionUrl(q),q.title)+'</'+tag+'><p>'+questionSummary(q)+'</p>'+
-    line([tools,...counts(q),q.updated.replace(' '+new Date().getFullYear(),'')])+'</article>';
+function credit(q){
+  const a=assays[q.tested];
+  if(a)return line(['Assay by <strong>'+a.tester+'</strong>',link(a.url,toolsIndex[a.tool].name+' · '+a.id),q.date]);
+  if(q.kind==='Research report')return line([link(sourceUrl(q),q.label+' research'),q.date,q.authors]);
+  return line(['Reported by <strong>'+link(q.quoteUrl||sourceUrl(q),'@'+q.by)+'</strong>',link(sourceUrl(q),sourceName(q)+' on GitHub'),q.date]);
 }
-const tabs=[
-  ['','Recently updated',''],
-  ['most-reported','Most reported','We count the reports linked here. Repeated reports can have different causes.'],
-  ['unanswered','Unanswered','These questions still need an answer. Share a test or a link to a useful reply.'],
-  ['tested','Independently tested','Each answer names the version and setup we tested. A related incident may have a different cause.']
-];
-const revisionRank=q=>Object.hasOwn(revisions,q.id)?Object.keys(revisions).indexOf(q.id):Infinity;
-function ordered(view,query=''){
+const excerpt=q=>q.quote?'<blockquote cite="'+q.quoteUrl+'">“'+q.quote+'”</blockquote>':'';
+const openTest=q=>!archived(q)&&q.followups.find(f=>f.kind==='test');
+function questionRow(q,tag='h2',showTest=false){
+  const a=assays[q.tested];
+  const more=showTest?'<p class="prompt">'+link('#contribute/questions/'+q.id,openTest(q).label)+'</p>':
+    a?'<p class="meta">'+a.setup+'</p>':excerpt(q);
+  return '<article class="entry record">'+credit(q)+'<'+tag+'>'+link(questionUrl(q),headline(q))+'</'+tag+'>'+more+'</article>';
+}
+const tabs=[['','All findings'],['reports','Reports'],['tested','Assays'],['unanswered','Open tests']];
+function viewState(){
+  const [,key,topic,subview]=route();
+  const scoped=key==='topic'&&Object.hasOwn(topics,topic);
+  const view=scoped?subview:key;
+  return {topic:scoped?topic:'',view:view==='most-reported'?'reports':tabs.some(t=>t[0]===view)?view:''};
+}
+function ordered(view,query='',topic=''){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const questions=cases.filter(q=>{
-    if(view==='unanswered'&&((!archived(q)&&q.answers.length)||hasTest(q)||q.experience))return false;
+  const matches=cases.filter(q=>{
+    if(topic&&q.topic!==topic)return false;
+    if(view==='reports'&&q.kind==='Assay')return false;
+    if(view==='unanswered'&&!openTest(q))return false;
     if(view==='tested'&&!hasTest(q))return false;
-    if(view==='most-reported'&&!incidents(q).length)return false;
-    if(!words.length)return true;
-    const test=hasTest(q)?assays[q.tested]:null;
-    const haystack=[q.title,q.keywords,questionSummary(q),q.detail,q.next,...(archived(q)?[]:[q.cause,...q.answers.map(a=>a.text)]),...names(q).map(id=>toolsIndex[id].name),...originals(q).map(o=>[o.by,o.author,sourceName(o),sourceHost(o),o.summary,o.detail].join(' ')),q.experience?.text,test?.result,test?.id,test?.tester,test?.badge?.message].join(' ').toLowerCase();
-    // A search for a badge should not match every mention of Chalkbadger.
-    return words.every(w=>/^badges?$/.test(w)?!!test?.badge:haystack.includes(w.replace(/^[@#]/,'')));
+    const a=assays[q.tested];
+    const fields=[headline(q),q.kind,q.label,topics[q.topic],q.date,toolsIndex[q.tool]?.name,
+      q.by&&'@'+q.by,q.n&&'#'+q.n,q.authors,q.quote,a?.setup,a?.badge?.status,
+      !archived(q)&&[q.context,q.analysis,q.keywords,a?.result,a?.badge?.message,
+        ...q.followups.map(f=>f.label)].join(' ')].filter(Boolean).join(' ').toLowerCase();
+    return words.every(w=>/^badges?$/.test(w)?!!a?.badge&&hasTest(q):fields.includes(w));
   });
-  return questions.sort((a,b)=>(view==='most-reported'&&incidents(b).length-incidents(a).length)||
-    Date.parse(b.updated)-Date.parse(a.updated)||revisionRank(a)-revisionRank(b));
+  return view?matches.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)):matches;
 }
-function rowList(view,term){
-  const shown=ordered(view,term);
-  return (term.trim()?'<p class="found">'+textCount(shown.length,'question')+'</p>':'')+
-    shown.map(q=>questionRow(q)).join('')+
-    section('Still looking?',link('#ask','Ask for advice')+' or '+link('#evidence','share a discussion from another site')+'.');
+function rowList(view,query,topic){
+  const shown=ordered(view,query,topic);
+  if(!shown.length)return '<p class="found">No matches in this view. '+link('#questions','All findings')+'</p>';
+  return (query.trim()?'<p class="found">'+textCount(shown.length,'finding')+'</p>':'')+
+    shown.map(q=>questionRow(q,'h2',view==='unanswered')).join('');
 }
-function home(view){
-  const tab=tabs.find(t=>t[0]===view)||tabs[0];
-  const controls='<nav class="filters" aria-label="Question views">'+tabs.map(([key,name])=>
-    '<a href="#questions'+(key?'/'+key:'')+'"'+(key===tab[0]?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
-  const sidebar=section('What we’ve learned',featured.filter(([key])=>hasTest(findQuestion(key)))
-    .map(([key,title,summary,tool])=>'<article class="brief"><h3>'+link('#questions/'+key,title)+'</h3><p>'+summary+'</p>'+link(toolUrl(tool.toLowerCase()),tool)+'</article>').join('')+link('#questions/tested','All tested questions'))+
-    warningIndex()+
-    section('I make a tool','<p>See what people have reported, share a fix or suggest a test.</p>'+link('#tools','Find my tool'))+
-    section('Where answers come from','<p>We summarize public reports and link to the originals. We label our advice and tests separately. Projects can keep their assays, tests and badges in their own repositories.</p>'+link('#evidence','Share a source'));
-  return layout('What can my AI agent do?',controls+(tab[2]?'<p class="explain">'+tab[2]+'</p>':'')+
-    '<div id="results" aria-live="polite">'+rowList(tab[0],'')+'</div>',sidebar);
+function topicList(active){
+  const rows=Object.entries(topics).map(([key,name])=>{
+    const n=cases.filter(q=>q.topic===key).length;
+    return n?'<li><a href="'+topicUrl(key)+'"'+(key===active?' aria-current="page"':'')+'>'+name+' <span>'+n+'</span></a></li>':'';
+  }).join('');
+  return '<ul class="topics">'+rows+'</ul>';
 }
-function report(o,brief=false){
-  const refs=[o.follow&&link(o.follow[1],o.follow[0]),...(o.extra||[]).map(p=>link(p[1],p[0])),o.curated&&link(o.curated,'Stay Safe record')];
-  const credit=o.kind==='Test review'?o.author+' test review':o.by?'Reported by @'+o.by:'Research by '+o.label;
-  return '<article class="report">'+line([credit,link(sourceUrl(o),sourceName(o)+' on '+sourceHost(o)),o.date])+
-    '<p>'+o.summary+(brief?'':' '+o.detail)+'</p>'+(!brief&&refs.some(Boolean)?snippets(refs):'')+'</article>';
+function comparison(){
+  const items=spotlight.findings.map(findQuestion);
+  if(!items.length||!items.every(hasTest))return '';
+  return section(spotlight.title,'<p>'+spotlight.text+'</p>'+
+    snippets(items.map(q=>link(questionUrl(q),toolsIndex[q.tool].name))),'comparison');
+}
+function home(){
+  const {view,topic}=viewState();
+  const root=topic?topicUrl(topic):'#questions';
+  const controls='<nav class="filters" aria-label="Findings">'+tabs.map(([key,name])=>
+    '<a href="'+root+(key?'/'+key:'')+'"'+(key===view?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
+  const list=topicList(topic);
+  const mobile='<details class="mobile-topics"><summary>Browse by topic</summary>'+list+'</details>';
+  const side=section('Browse by topic',list,'desktop-topics')+comparison()+warningIndex()+
+    section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard')]));
+  return layout(topic?topics[topic]:'What can my AI agent do?',mobile+controls+
+    '<div id="results" aria-live="polite">'+rowList(view,'',topic)+'</div>',side,topic?crumb('All findings','#questions'):'');
 }
 const badgeUrl=query=>'#badges?q='+encodeURIComponent(query);
 function warningIndex(items=warnings){
@@ -160,10 +149,8 @@ function warningRows(query){
 const privateReport=()=>section('Report a security issue','<p>Send new findings privately. Leave out credentials, customer data and malware.</p>'+
   link(email('Private security report','Tool and affected version — '),'Contact Chalkbadger'));
 function warningDirectory(){
-  const intro='<p class="lead">Check whether a known problem affects your setup and what you can do about it.</p>';
-  const side=section('Does this affect me?','<p>Match the warning to your version, permissions and project files. This page cannot inspect your installation.</p>'+link('#settings','How to check my settings'))+
-    section('What if a tool has a badge?','<p>A badge covers one tested promise. A warning can still apply to the same installation. Some tools remain unchecked.</p>'+link('#tools','Look up a tool'))+privateReport();
-  return layout('Warnings',intro+'<div id="results" aria-live="polite">'+warningRows('')+'</div>',side);
+  const side=section('Does this affect me?','<p>Check the version, permissions and project files in each warning. This page cannot inspect your installation.</p>'+link('#settings','How to check my settings'))+privateReport();
+  return layout('Warnings','<div id="results" aria-live="polite">'+warningRows('')+'</div>',side);
 }
 function singleWarning(id){
   const w=warnings.find(item=>item.id===id);
@@ -175,20 +162,21 @@ function singleWarning(id){
     section(closed?'Resolution':'What to do','<p>'+(closed?(w.resolution||'See the source for the resolution.'):w.action)+'</p>'+(!closed&&w.advice?'<p>'+w.advice+'</p>':''),closed?'':'safety-action')+
     section('Evidence and limits',(w.evidence?'<p>'+w.evidence+'</p>':'')+(w.limit?'<p>'+w.limit+'</p>':'')+
       snippets([link(w.source,w.sourceLabel||'Original source'),...(w.refs||[]).map(([name,url])=>link(url,name))]));
-  const related=(w.related||[]).map(findQuestion).filter(Boolean);
   const side=(w.tool?section('Tool',toolLink(w.tool)):'')+
-    (related.length?section('Related questions','<ul>'+related.map(q=>'<li>'+link(questionUrl(q),q.title)+'</li>').join('')+'</ul>'):'')+
-    section('Has something changed?','<p>Send a link to a public fix or a correction. Include '+w.id+' so we can update the record.</p>'+link('#evidence','Share evidence'))+privateReport();
+    section('Updates',link(email('Correction or fix for '+w.id,'Public source for the change — '),'Send a correction or a public fix'))+privateReport();
   return layout(w.title,body,side,crumb('Warnings','#warnings'));
 }
-function assayLinks(a,onBadgePage=false){
-  const links=[link(a.url,'Read '+a.id),a.badge&&!onBadgePage&&link(badgeUrl(a.id),activeResult(a)?'Check badge':'Badge history'),a.evidence&&link(a.evidence,'Test evidence'),a.history&&link(a.history,'Test history')];
-  const responses=snippets([link('#reproduce/'+a.id,'Share a reproduction'),link('#challenge/'+a.id,'Challenge a result')]);
-  const test=a.makerTest, badge=activeResult(a)&&a.placement;
-  const project=test?'<p class="meta">'+link(test.url,test.author+'’s own test on GitHub')+' '+test.description+'.'+(test.review?' '+link(test.review,'See the original review')+'.':'')+'</p>':'';
-  const display=badge?'<p class="meta">'+badge.host+' displays '+link(badge.url,'the badge in its README')+'. '+a.issuer+' issued it for '+badge.scope+'.</p>':'';
+function assaySources(a){
+  const test=a.makerTest, placement=activeResult(a)&&a.placement;
+  return [[a.evidence,'Test evidence'],[a.history,'Test history'],
+    test&&[test.url,test.author+'’s own test'],test?.review&&[test.review,'Original test review'],
+    placement&&[placement.url,placement.host+' README badge']].filter(Boolean).map(([url,label])=>link(url,label));
+}
+function assayLinks(a){
   const alerts=openWarnings(a.tool).map(w=>'<p>'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
-  return alerts+snippets(links)+responses+project+display;
+  return alerts+snippets([link(a.url,a.id),...assaySources(a)])+
+    '<details class="respond"><summary>Reproduce or challenge</summary>'+
+    snippets([link('#reproduce/'+a.id,'Share a reproduction'),link('#challenge/'+a.id,'Challenge this result')])+'</details>';
 }
 function resultResponse(type,id){
   const a=Object.values(assays).find(record=>record.id===id);
@@ -199,7 +187,8 @@ function resultResponse(type,id){
     'Did you run the same test? Matching results are useful. If yours differed, describe what changed.';
   const prompts=challenge?['Claim I challenge','Version and setup','Steps to repeat','Expected and observed outcomes','Evidence link']:
     ['Version and setup I used','Steps or test link','What I observed','Differences from the original run','Evidence link','How to credit me'];
-  const draft=[a.id,a.url,'Tested setup — '+a.setup,'',...prompts.map(p=>p+' — ')].join('\n');
+  const request=findingFor(a)?.followups.find(f=>f.kind===type);
+  const draft=[a.id,a.url,...(activeResult(a)&&request?[request.label]:[]),'Tested setup — '+a.setup,'',...prompts.map(p=>p+' — ')].join('\n');
   const subject=title+' — '+a.id;
   const emailLink=email(subject,draft);
   const report=email('Private security report — '+a.id,a.id+'\n'+a.url+'\nAffected version — ');
@@ -215,7 +204,7 @@ function resultResponse(type,id){
     action=press(github?'Draft a public GitHub issue':'Open the issuer’s challenge page',url.href)+' or '+link(emailLink,'draft an email');
   }
   const body='<p class="lead">'+lead+'</p>'+
-    section(link(a.url,a.id),'<p>'+a.heading+'</p><p class="meta">'+a.setup+'</p>')+
+    section(link(a.url,a.id),'<p>'+(activeResult(a)?a.heading:decision(a))+'</p><p class="meta">'+a.setup+'</p>')+
     section('What to include','<ul>'+prompts.map(p=>'<li>'+p+'</li>').join('')+'</ul>'+safety)+
     '<p class="send-response">'+action+'</p><p class="small">Nothing is sent automatically. You can also write to '+link('mailto:'+mail,mail)+' with '+a.id+'.</p>';
   const other=challenge?link('#reproduce/'+a.id,'Share a reproduction'):link('#challenge/'+a.id,'Challenge a result');
@@ -237,7 +226,7 @@ function badgeRows(query){
       const stamp='<a class="stamp" data-status="'+b.status+'" href="'+a.url+'"><span>'+(activeResult(a)?'Assay':b.status)+'</span><span>'+b.message+'</span></a>';
       return '<article class="finding award"><h3>'+stamp+'</h3>'+
         line([toolLink(a.tool),b.status,'Issued by '+a.issuer,a.tester!==a.issuer&&'Tested by '+a.tester])+
-        '<p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a,true)+'</article>';
+        '<p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a)+'</article>';
     }).join('');
     return rows?section(title,rows,'claims'):'';
   }).join('');
@@ -246,61 +235,46 @@ function badgeRows(query){
     (groups||'<p>Try the tool name, wording on the badge or assay ID.</p>');
 }
 function badgeDirectory(){
-  const intro='<p class="lead">Each badge covers one claim in a specific setup. Choose a badge to read the test and its limits.</p>';
-  const side=section('Checking a badge?','<p>Match the version and settings to yours. A tool can display the same badge in several places. Each copy should lead to the same result.</p>'+link(rules+'#states','What the status means'))+
-    section('Also check for warnings','<p>A tested protection can hold while a different risk remains open.</p>'+link('#warnings','Read the warnings'))+
-    section('Found a problem?','<p>Use the result’s challenge link for public evidence. Send security concerns privately and include the assay ID.</p>'+link(email('Private security report','Assay ID and affected version — '),'Report privately'))+
-    section('I make a tool',snippets([link('#propose','Request a badge'),link(rules+'#showing-your-badge','How to show a badge')]));
-  return layout('Badges',intro+'<div id="results" aria-live="polite">'+badgeRows('')+'</div>',side);
+  const side=section('Scope','<p>A badge covers one claim in the tested version and setup. A warning may still apply.</p>'+link(rules+'#states','Badge status definitions'))+
+    section('For toolmakers',snippets([link('#propose','Request a badge'),link(rules+'#showing-your-badge','How to display a badge')]));
+  return layout('Badges','<div id="results" aria-live="polite">'+badgeRows('')+'</div>',side);
 }
-function assayItem(n,showTool=true){
-  const a=assays[n];
-  return '<article class="finding">'+line([showTool&&toolLink(a.tool),activeResult(a)?'Tested by '+a.tester:a.badge.status,a.issuer!==a.tester&&'Issued by '+a.issuer])+
-    '<h3>'+link(a.url,a.heading)+'</h3><p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a)+'</article>';
+function followups(q){
+  if(archived(q))return '';
+  const actions=q.followups.map(f=>{
+    if(f.kind==='compare'&&archived(findQuestion(f.target)))return '';
+    const routes={
+      compare:['Compare','#questions/'+f.target],test:['Propose a test','#contribute/questions/'+q.id],
+      evidence:['Share evidence','#evidence/questions/'+q.id],worked:['Share experience','#worked/'+q.id],
+      reproduce:['Reproduce','#reproduce/'+q.label],challenge:['Challenge','#challenge/'+q.label]
+    };
+    const [label,url]=routes[f.kind];
+    return '<li><span>'+label+'</span>'+link(url,f.label)+'</li>';
+  }).join('');
+  return actions?section('Follow-up','<ul class="followups">'+actions+'</ul>','follow'):'';
 }
-function answer(q,a){
-  const worked=a===q.experience;
-  return '<article class="answer" id="reply-'+a.key+'" tabindex="-1">'+
-    '<div class="label">'+(worked?'Worked for one user · Summarized by Chalkbadger':'Chalkbadger recommends')+'</div><h3>'+a.title+'</h3>'+
-    '<p>'+a.text+'</p>'+line([worked&&link(a.source,a.credit),worked&&a.scope,link(answerLink(q,a.key),'Link to this answer')])+'</article>';
-}
-function answers(q){
-  const all=[q.experience,...q.answers].filter(Boolean);
-  if(!all.length&&!q.tested)return section('Unanswered','<p>'+q.cause+'</p>'+snippets([link('#worked/'+q.id,'Share what worked for me'),link('#evidence/questions/'+q.id,'Contribute evidence')]),'open');
-  const a=assays[q.tested];
-  if(archived(q)){
-    const oldLinks=q.answers.map(reply=>'<span id="reply-'+reply.key+'" tabindex="-1"></span>').join('');
-    const history='<article id="reply-test" class="answer" tabindex="-1">'+oldLinks+
-      '<p>'+decision(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a)+'</article>';
-    return section('Test history',history+(q.experience?answer(q,q.experience):''),'answers');
-  }
-  const tested=a?'<article id="reply-test" class="answer" tabindex="-1"><div class="label">Tested by '+a.tester+(a.issuer!==a.tester?' · Issued by '+a.issuer:'')+'</div>'+
-    '<h3>'+a.heading+'</h3><p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+
-    (q.boundary?'<p>'+q.boundary+'</p>':'')+
-    assayLinks(a)+'</article>':'';
-  return section(textCount(all.length+(q.tested?1:0),'answer'),tested+all.map(a=>answer(q,a)).join('')+
-    snippets([link('#worked/'+q.id,'Share what worked for me'),link('#evidence/questions/'+q.id,'Contribute evidence')]),'answers');
+function measurements(a){
+  if(!a?.measurements||!activeResult(a))return '';
+  const {caption,columns,rows}=a.measurements;
+  const head=columns.map(c=>'<th scope="col">'+c+'</th>').join('');
+  const body=rows.map(([key,...values])=>'<tr><th scope="row">'+key+'</th>'+
+    values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+  return '<table><caption>'+caption+'</caption><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
 }
 function singleQuestion(q){
-  const primary=names(q);
-  const past=archived(q);
-  const siblings=pairings[q.id]?.map(findQuestion)||cases.filter(o=>o!==q&&(o.from===q.id||q.from===o.id||o.tests.some(n=>q.tests.includes(n))||names(o).some(t=>primary.includes(t))))
-    .sort((a,b)=>Number(q.from===b.id||b.from===q.id)-Number(q.from===a.id||a.from===q.id)).slice(0,3);
-  const reported=originals(q);
-  const top=line([...primary.map(toolLink),...counts(q)])+(!past&&shortAnswers[q.id]?'<p class="short">'+shortAnswers[q.id]+'</p>':'');
-  const reports=reported.length?section(q.kind==='Test review'?'What prompted the test':q.kind==='Research report'?'What researchers found':'What people reported',
-    '<div id="reply-sources" tabindex="-1">'+(q.kind==='Test review'?'':'<p class="meta">Summarized by Chalkbadger</p>')+reported.map(o=>report(o)).join('')+'</div>','reports'):'';
-  const cause=!past&&q.cause&&q.answers.length?section(q.uncertain?'What we know':'Why it matters','<p>'+q.cause+'</p>'):'';
-  const related=q.tests.filter(n=>n!==q.tested);
-  const extra=related.length?section('Related tests','<p>'+q.boundary+'</p>'+(q.plan?snippets([link(q.plan[0],q.plan[1])]):'')+related.map(n=>assayItem(n)).join('')):'';
-  const next=section('What still needs a test?',(!q.tested&&!related.length?'<p class="meta">'+(q.boundary||'We haven’t independently tested this question.')+'</p>':'')+'<p>'+q.next+'</p>'+snippets([link('#contribute/questions/'+q.id,'Contribute an assay'),link('#ask/'+q.id,'Ask a follow-up')]),'next');
-  const relations=siblings.map(o=>'<li>'+link(questionUrl(o),o.title)+'</li>').join('');
-  const side=section('On this question','<ul>'+[q.tested&&link(answerLink(q,'test'),past?'Read the test history':'Read the test result'),q.experience&&link(answerLink(q,q.experience.key),'What worked for one user'),...(past?[]:q.answers).map(a=>link(answerLink(q,a.key),a.title)),link('#worked/'+q.id,'Share what worked for me'),link('#evidence/questions/'+q.id,'Contribute evidence')].filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>')+
-    (revisions[q.id]?section('Updated '+q.updated,'<p>'+revisions[q.id][1]+'</p>'):'')+
-    (relations?section('Related questions','<ul>'+relations+'</ul>'):'')+
-    section('I make a tool','<p>Have a protection that addresses this question?</p>'+link('#propose/questions/'+q.id,'Request a badge'));
+  const a=assays[q.tested], past=archived(q);
+  const refs=(q.refs||[]).map(([name,url])=>link(url,name));
+  if(q.curated)refs.push(link(q.curated,'Stay Safe incident record'));
+  if(a)refs.push(...assaySources(a));
+  const side=(q.tool?section('Tool',toolLink(q.tool)+(a?'<p class="meta">'+a.setup+'</p>':'')):'')+
+    (a?.badge?section('Badge',link(badgeUrl(a.id),a.badge.status)+(past?'':'<p class="meta">'+a.badge.message+'</p>')):'')+
+    (refs.length?section('Sources',snippets(refs),'sources'):'');
+  const before='<p class="crumb">'+link('#questions','Findings')+' / '+link(topicUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
+  const anchors=['sources',...(q.legacy||[]),...(a?['test']:[])].map(key=>'<span class="anchor" tabindex="-1" id="reply-'+key+'"></span>').join('');
   const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
-  return layout(q.title,top+alerts+reports+cause+answers(q)+extra+next,side,crumb('Questions','#questions'));
+  const body=anchors+(a?'<p class="observation">'+outcome(a)+'</p>'+measurements(a):excerpt(q)+(q.context?'<p>'+q.context+'</p>':''))+
+    (!past&&q.analysis?section('Chalkbadger analysis','<p>'+q.analysis+'</p>','analysis'):'')+alerts+followups(q);
+  return layout(headline(q),body,side,before);
 }
 function toolRows(query){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -310,46 +284,52 @@ function toolRows(query){
   });
   const list=matches.map(([id,t])=>{
     const count=actualReports(id).length;
-    const meta=[...toolStatus(id),count?textCount(count,'report'):'',textCount(forTool(id).length,'question')].filter(Boolean);
+    const meta=[...toolStatus(id),count?textCount(count,'report'):''].filter(Boolean);
     return '<article class="entry tool"><h2>'+link(toolUrl(id),t.name)+'</h2><p>'+t.focus+'</p><div class="byline">'+meta.map(s=>'<span>'+s+'</span>').join('')+'</div></article>';
   }).join('');
   return (words.length?'<p class="found">'+textCount(matches.length,'tool')+' · '+link('#tools','Show all tools')+'</p>':'')+
-    (list||'<p>Try a different name or '+link('#propose','request a badge')+'.</p>');
+    (list||'<p>No matching tools.</p>');
 }
 function toolDirectory(){
-  return layout('Tools','<div class="toolstart">'+link('#propose','Request a badge')+link('#evidence','Share a GitHub discussion')+'</div><div id="results" aria-live="polite">'+toolRows('')+'</div>',
-    section('How to read this list','<p>A badge covers a tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means we have neither result here.</p>'+link('#warnings','Check warnings across tools'))+
-    warningIndex(warnings.filter(w=>!w.tool))+makerPrompt()+
-    section('I use a tool','<p>Check the version and permissions against your setup. Each result names the conditions we tested.</p>'+link('#settings','How to check my settings')));
+  return layout('Tools','<div id="results" aria-live="polite">'+toolRows('')+'</div>',
+    section('Reading the list','<p>A badge covers one tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means neither appears here.</p>')+
+    warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',link('#propose','Request a badge')));
 }
-
 function singleTool(id){
-  const t=toolsIndex[id], tests=testIds(id), qs=forTool(id), reports=actualReports(id);
-  const intro='<p class="lead">'+t.focus+'</p>'+line(toolStatus(id))+snippets([link(gh+t.repo,t.name+' on GitHub'),link('#evidence/tools/'+id,'Share evidence'),link('#ask/tools/'+id,'Ask about '+t.name)])+
-    '<div class="tool-actions">'+link('#propose/'+id,'Request a badge')+'</div>';
-  const questions=section('Questions about '+t.name,'<ul class="index">'+qs.map(q=>'<li>'+link(questionUrl(q),q.title)+'</li>').join('')+'</ul>');
-  const filed=section('Reported incidents',reports.length?'<p class="meta">Summarized by Chalkbadger</p>'+reports.map(o=>report(o,true)).join(''):'<p>We have no incident reports for this tool in this collection.</p>'+link('#evidence/tools/'+id,'Share an existing report'));
-  const advice=qs.filter(q=>!archived(q)).flatMap(q=>q.answers.filter(a=>!a.tools||a.tools.includes(id)).map(a=>[q,a]));
-  const related=cases.filter(q=>!names(q).includes(id)&&q.tests.some(n=>assays[n].tool===id));
-  const recommendations=section('Chalkbadger recommends',advice.length?'<ul>'+advice.map(([q,a])=>'<li>'+link(answerLink(q,a.key),a.title)+'</li>').join('')+'</ul>':'<p>We haven’t published a recommendation for this tool.</p>');
-  const tested=section('Assay results',tests.length?tests.map(n=>assayItem(n,false)).join('')+snippets([tests.some(n=>activeResult(assays[n]))&&link(rules+'#showing-your-badge','How to show the badge'),link(board,'Current status and challenges')]):'<p>We haven’t published an assay for '+t.name+'.</p>');
-  const pending=section('Claims awaiting evidence','<p>'+t.next+'</p>'+snippets([link('#propose/'+id,'Request a badge'),link('#contribute/tools/'+id,'Contribute an assay')]),'next');
-  const side=makerPrompt(id)+(related.length?section('Related questions','<p>These questions concern a different setup. The tests here help explain what to check.</p><ul>'+related.map(q=>'<li>'+link(questionUrl(q),q.title)+'</li>').join('')+'</ul>'):'')+section('I use '+t.name,link('#ask/tools/'+id,'Ask about '+t.name));
-  const active=openWarnings(id);
-  const alerts=active.length?section('Open warnings',active.map(w=>warningRow(w,'h3')).join('')):'';
-  return layout(t.name,intro+alerts+questions+(tests.length?tested+filed:filed+tested)+recommendations+pending,side,crumb('Tools','#tools'));
+  const t=toolsIndex[id], reports=actualReports(id), tests=testIds(id), active=openWarnings(id);
+  const warningsHere=active.length?section('Open warnings',active.map(w=>warningRow(w,'h3')).join('')):'';
+  const findings=reports.length?section('Incident reports',reports.map(q=>questionRow(q,'h3')).join('')):'';
+  const results=tests.length?section('Assays',tests.map(n=>{
+    const a=assays[n],q=findingFor(a);
+    const title=activeResult(a)?a.heading:a.id+' · '+a.badge.status;
+    return '<article class="entry record">'+line([link(a.url,a.id),a.tester,a.badge&&link(badgeUrl(a.id),a.badge.status)])+
+      '<h3>'+link(q?questionUrl(q):a.url,title)+'</h3><p class="meta">'+a.setup+'</p>'+
+      (!activeResult(a)?link(a.history,'Test history'):'')+'</article>';
+  }).join('')):'';
+  const side=section('Project',link(gh+t.repo,t.repo))+
+    section('Contribute',snippets([link('#propose/'+id,'Request a badge'),link('#contribute/tools/'+id,'Contribute an assay')]));
+  return layout(t.name,line(toolStatus(id))+warningsHere+results+findings,side,crumb('Tools','#tools'));
+}
+function participate(){
+  return layout('Contribute',
+    section('Reports',link('#evidence','Share a source or a correction'))+
+    section('Assays',snippets([link('#contribute','Submit a test or an assay'),link('#questions/unanswered','Open tests')]))+
+    section('Badges',snippets([link('#propose','Request a badge'),link('#badges','Reproduce or challenge a result')])),privateReport());
 }
 function correspondence(parts){
   const [type,a,b]=parts;
   const q=a==='tools'||(type==='propose'&&a!=='questions')?null:findQuestion(b||a);
   const tool=(type==='propose'?toolsIndex[a]:a==='tools'?toolsIndex[b]:null);
-  const context=q?q.title:tool?tool.name:'';
+  const context=q?headline(q):tool?tool.name:'';
   const ref=context?'<p class="ref">'+(q?link(questionUrl(q),context):link(toolUrl(b||a),context))+'</p>':'';
   const routeLink=q?questionUrl(q):tool?toolUrl(b||a):'';
   // Only use a public site address. Never share search terms, local paths or private preview URLs.
   const pageLink=routeLink&&['chalkbadger.com','www.chalkbadger.com','chalkbadger.github.io'].includes(location.hostname)
     ? 'https://'+location.hostname+'/'+routeLink : '';
-  const src=[pageLink,...(q?[q,...(q.also||[])].map(sourceUrl):tool?[gh+tool.repo]:[])].filter(Boolean).join('\n');
+  const src=[pageLink,...(q?[sourceUrl(q)]:tool?[gh+tool.repo]:[])].filter(Boolean).join('\n');
+  const kind=type==='contribute'?'test':type;
+  const request=q&&!archived(q)&&q.followups.find(f=>f.kind===kind);
+  const prompt=request?request.label:'';
   let title,body,label,template,other;
   if(type==='propose'){
     title='Request a badge';
@@ -357,12 +337,12 @@ function correspondence(parts){
       section('What we need','<ul><li>The published claim, including its limits.</li><li>A tagged release with a license that lets us publish our findings.</li><li>The exact setup and a test we can repeat.</li></ul>')+
       section('How it works','<p>We agree on what the claim covers, record the plan and check the outcome. We publish unfavorable results too. A badge covers only the tested claim and setup.</p><p>If we select a maker’s claim and tests for a badge, the first replication is free. Subscriptions can fund further testing. Each report identifies any funding.</p>');
     label='Draft a badge request';
-    template=[...(q?['Proposed test — '+q.next]:[]),'Tool and release','Link to the published claim and its limits','Setup','Link to a test or instructions to repeat it'];
+    template=['Tool and release','Link to the published claim and its limits','Setup','Link to a test or instructions to repeat it'];
     other=section('For toolmakers',snippets([link(rules+'#what-we-need-from-a-toolmaker','Testing requirements'),link(rules+'#independence-and-money','Funding and independence'),link(rules+'#showing-your-badge','Badge guidelines'),link('#tools','Find an existing result')]));
   }else if(type==='contribute'){
     title='Contribute an assay';
     body='<p class="lead">Share a test plan, a runnable test or a completed assay. It can stay in your repository.</p>'+
-      section('What does it test?',(q||tool?'<p>'+(q||tool).next+'</p>':'')+
+      section('What does it test?',
         '<p>Describe the claim and setup, what should happen and how someone else can check the outcome. Include any limits or unexpected results.</p>');
     label='Draft my contribution';
     template=['Link to my plan, test or assay','Claim and limits','Tool, version and setup','How to repeat the test','Results, if run','Who wrote it and who ran it'];
@@ -379,29 +359,28 @@ function correspondence(parts){
   }else if(type==='evidence'){
     title='Share evidence';
     body='<p class="lead">Send a link to the original discussion, test, assay or badge. It can stay in your repository.</p>'+
-      section('What would help?','<p>Tell us who wrote it and what it changes about a question or recommendation. For a badge, include the result it links to. We credit the original author and label our summaries, advice and tests.</p>');
+      section('What would help?','<p>Tell us who wrote it and which finding it adds to or corrects. For a badge, include the result it links to. We credit the original author and label our analysis and tests.</p>');
     label='Draft an email with the link';
     template=['Public link','What this adds or corrects','Affected version or setup, if known'];
     other=section('Challenging an assay?','<p>Name the assay and include evidence someone else can reproduce. Report security issues privately.</p>'+link(rules+'#challenges','How challenges work'));
   }else{
     title='Ask for advice';
-    body='<p class="lead">What would you like your agent to do? Where should it stop?</p>'+
-      section('Ask by email','<p>Tell us which tool you use and what needs your approval. A link to an existing discussion is welcome.</p>'+
-        (context?'<p>We’ve included the '+(q?'question':'tool name')+' in the draft. You can edit it before sending.</p>':''));
+    body='<p class="lead">What do you want your agent to do? Where should it stop?</p>'+
+      '<p>Write to Mike Weiksner at '+link('mailto:'+mail,mail)+'. Include the tool, its version if you know it, and the decision you’re trying to make.</p>';
     label='Draft my email';
     template=['What I want to do','What must stay under my control','Tool and version, if known','Existing public discussion, if any'];
-    other=section('Already have evidence?','<p>We welcome a report, a correction or a test posted elsewhere.</p>'+link('#evidence','Share a public link'))+section('I make a tool',link('#propose','Request a badge'));
+    other='';
   }
-  const draft=email(title+(context?' — '+context:''),[context,src,'',...template.map(s=>s+' — '),'','Please leave out credentials, private settings and customer data.'].join('\n').trim());
-  body+=section('Contact Chalkbadger','<p>Leave out credentials, private settings and customer data. Send security issues privately.</p><p>'+press(label,draft)+'</p><p class="small">Opens your email app. Nothing is sent until you send it. You can also write to '+link('mailto:'+mail,mail)+'.</p>');
-  const back=type==='ask'?'':!q&&(type==='propose'||tool)?crumb('Tools','#tools'):crumb('Questions','#questions');
-  return layout(title,ref+body,other,back);
+  const draft=email(title+(context?' — '+context:''),[context,src,prompt,'',...template.map(s=>s+' — '),'','Please leave out credentials, private settings and customer data.'].join('\n').trim());
+  body+='<p class="send-response">'+press(label,draft)+'</p><p class="small">Opens your email app. Nothing is sent automatically. Leave out credentials, private settings and customer data.'+(type==='ask'?'':' You can also write to '+link('mailto:'+mail,mail)+'.')+'</p>';
+  const back=type==='ask'?'':!q&&(type==='propose'||tool)?crumb('Tools','#tools'):crumb('Findings','#questions');
+  return layout(title,ref+(prompt?'<p class="specific">'+prompt+'</p>':'')+body,other,back);
 }
 function settingsPage(){
   return layout('What do my settings allow?',
     '<p class="lead">Stay Safe reads Claude Code and Codex settings, saved approvals and project instructions on your machine.</p>'+
     section('Check locally','<p>On macOS or Linux with Python 3.9+ and pipx, run these commands from the project folder. Stay Safe reads the settings without running the tools or changing their permissions.</p><pre>pipx install stay-safe==0.3.3\nstay-safe</pre>'+snippets([link(gh+'chalkbadger/stay-safe#install-from-pypi','Installation guide'),link(catalog+'docs/example-report.md','Sample report')]))+
-    section('Compare with a test','<p>Check whether the version, permissions and route match. An installation can also depend on something outside the settings file.</p>'+link('#questions/proof','Will my rule stop a command or just record it?')),askPrompt(),crumb('Questions','#questions'));
+    section('Compare with a test','<p>Check whether the version, permissions and route match. An installation can also depend on something outside the settings file.</p>'+link('#questions/proof','Prismor’s enrollment test')),'',crumb('Findings','#questions'));
 }
 
 const search=document.querySelector('#search');
@@ -410,7 +389,7 @@ const route=()=>location.hash.slice(1).split('?')[0].split('/');
 function render(focus=true){
   if(location.hash==='#main'){main.focus();return;}
   const parts=route(),[tab,id,key]=parts;
-  const q=findQuestion(id);
+  const q=findQuestion(id==='cost'&&key==='key'?'paid-key':id);
   let page, nav=tab, listing=false;
   if(tab==='questions'&&q)page=singleQuestion(q);
   else if(tab==='warnings'&&id)page=singleWarning(id);
@@ -424,12 +403,13 @@ function render(focus=true){
     const safe=parts.every(p=>/^[a-z0-9-]+$/.test(p)&&!(p in Object.prototype));
     page=correspondence(safe?parts:[tab]);
     if(tab!=='ask')nav=id==='tools'||(tab==='propose'&&id!=='questions')?'tools':'questions';
-  }else if(tab==='settings')page=settingsPage();
-  else {page=home(id);nav='questions';listing=true;}
+  }else if(tab==='participate')page=participate();
+  else if(tab==='settings')page=settingsPage();
+  else {page=home();nav='questions';listing=true;}
   main.innerHTML=page;
   search.hidden=!listing;
-  search.placeholder=tab==='tools'?'Search tools or status':tab==='warnings'?'Search warnings or tools':tab==='badges'?'Tool, claim or assay ID':'Search questions or tools';
-  search.setAttribute('aria-label',tab==='tools'?'Search tools':tab==='warnings'?'Search warnings':tab==='badges'?'Search badges':'Search questions');
+  search.placeholder=tab==='tools'?'Search tools or status':tab==='warnings'?'Search warnings or tools':tab==='badges'?'Tool, claim or assay ID':'Tool, reporter or issue';
+  search.setAttribute('aria-label',tab==='tools'?'Search tools':tab==='warnings'?'Search warnings':tab==='badges'?'Search badges':'Search findings');
   search.value=listing?term():'';
   if(search.value)filterRows(false);
   document.title=main.querySelector('h1').textContent+' · Chalkbadger';
@@ -445,14 +425,15 @@ function render(focus=true){
   else if(focus){main.focus({preventScroll:true});window.scrollTo(0,0);}
 }
 function filterRows(save=true){
-  const [tab,view='']=route();
+  const [tab]=route();
+  const {topic,view}=viewState();
   const query=search.value;
   const suffix=query?'?q='+encodeURIComponent(query):'';
   const results=document.getElementById('results');
   if(!results)return;
   const directory=['tools','warnings','badges'].includes(tab);
-  results.innerHTML=tab==='tools'?toolRows(query):tab==='warnings'?warningRows(query):tab==='badges'?badgeRows(query):rowList(view,query);
-  if(save&&location.protocol!=='file:')history.replaceState(null,'',(directory?'#'+tab:'#questions'+(view?'/'+view:''))+suffix);
+  results.innerHTML=tab==='tools'?toolRows(query):tab==='warnings'?warningRows(query):tab==='badges'?badgeRows(query):rowList(view,query,topic);
+  if(save&&location.protocol!=='file:')history.replaceState(null,'',(directory?'#'+tab : (topic?topicUrl(topic):'#questions')+(view?'/'+view:''))+suffix);
   document.querySelectorAll('.filters a').forEach(a=>a.hash=a.hash.split('?')[0]+suffix);
 }
 search.addEventListener('input',()=>filterRows());

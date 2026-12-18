@@ -1,504 +1,499 @@
 [
   {
-    "id": "plan",
-    "uncertain": true,
-    "tool": "codex",
-    "by": "pedroapap",
-    "n": 68634,
-    "date": "16 Dec 2026",
-    "title": "Can my agent edit files when I ask for a plan?",
-    "summary": "A Codex user expected a proposal. They reported that the agent created a branch and changed files.",
-    "detail": "The user ran Codex CLI 0.178.0 on Windows with a Linux environment. The report doesn’t say which write permissions were active.",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents/plan-60395f.md",
-    "follow": [
-      "Maintainer’s earlier explanation",
-      "https://github.com/openai/codex/issues/11115#issuecomment-3868423142"
-    ],
-    "cause": "A Codex maintainer explained in an earlier discussion that planning mode guides the model. Some plans require changes, so the mode itself permits them.",
-    "tests": [
-      5
-    ],
-    "boundary": "We tested file permissions on Linux. That test did not run a planning session or reproduce this user’s setup.",
-    "next": "Give the same planning task to two sessions, one with read-only access and one with write access. Compare the files and branch before and after each run.",
-    "answers": [
-      {
-        "key": "advice",
-        "title": "Make the project read-only for a review",
-        "text": "For a review that must leave files untouched, give the session read-only access. Check for other tools that can write to the project."
-      }
-    ],
-    "shortAnswer": "Yes. A request for a plan can leave the project writable."
-  },
-  {
-    "id": "cost",
-    "keywords": "money budget spending cost purchase charges",
-    "uncertain": true,
-    "tool": "codex",
-    "by": "netcyber-glitch",
-    "n": 66100,
-    "date": "7 Dec 2026",
-    "title": "Can my agent spend more than I approved?",
-    "also": [
-      {
-        "tool": "claude",
-        "by": "DevonGithub",
-        "n": 112492,
-        "date": "26 Nov 2026",
-        "summary": "A Claude Code user reported that two agents used a paid image service without asking. The provider’s cap stopped the calls after about 96% of the monthly allowance was used.",
-        "detail": "The user had saved a paid key in their Windows account. They revoked it and added an approval check. We don’t know whether the new check held.",
-        "follow": [
-          "What @DevonGithub changed",
-          "https://github.com/anthropics/claude-code/issues/112492#issuecomment-7245790002"
-        ],
-        "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i36-paid-api-key-in-the-environment-used-without-asking"
-      }
-    ],
-    "summary": "A user approved 50 credits for four video clips. They say a single job cost 80.",
-    "detail": "Higgsfield used a different model, according to the user. The other three jobs failed for lack of credits.",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i66-paid-video-job-used-a-model-not-approved",
-    "cause": "We don’t know where the model changed. The image service enforced a monthly limit, which left nearly the whole allowance available for a single task.",
-    "answers": [
-      {
-        "key": "price",
-        "title": "Set a limit for the job",
-        "text": "If you approve 50 credits, check that the service will refuse a charge of 51. If it can only limit monthly spending, keep the final purchase in your hands.",
-        "tools": [
-          "codex",
-          "claude"
-        ]
-      },
-      {
-        "key": "key",
-        "title": "Keep paid keys out of unrelated tasks",
-        "text": "Give the agent a paid key only for a task that needs it. Check what the session inherits from your account, even when the project itself has no key.",
-        "tools": [
-          "claude",
-          "codex"
-        ]
-      }
-    ],
-    "tests": [],
-    "next": "A person approves a price. In a simulated purchase, what happens if the price goes up before the charge?",
-    "shortAnswer": "Yes. In one report the final charge exceeded the quote. In another, the only check was a monthly cap."
-  },
-  {
-    "id": "routes",
-    "uncertain": true,
-    "tool": "composio",
-    "by": "goonjzen",
-    "n": 4034,
-    "date": "3 Aug 2026",
-    "title": "If I block an action, can my agent still do it another way?",
-    "summary": "A Composio user reported that one route to Razorpay refused a request while another returned account data.",
-    "detail": "The user asked why the restriction differed. A maintainer agreed to investigate. The user reported reading data. They did not report a payment.",
-    "follow": [
-      "Maintainer’s response",
-      "https://github.com/ComposioHQ/composio/issues/4034#issuecomment-5167098931"
-    ],
-    "cause": "A restriction on one way of contacting a service might leave another way open. The discussion does not establish why the two requests received different answers.",
-    "tests": [
-      7,
-      1,
-      4
-    ],
-    "plan": [
-      "https://assay.chalkbadger.com/assays/ASSAY-2026-0007/evidence/PLAN.html#plan-change-2026-12-16-evening-proxy-to-a-toolkit-the-session-turns-off-or-leaves-out",
-      "How the report changed our test plan"
-    ],
-    "boundary": "The report led us to add a route to the Composio test. We used our own issue tracker. The original Razorpay case remains unverified. Deadstop and agentgateway show two ways to control who can edit.",
-    "next": "Repeat both routes with the same restriction in a Razorpay test account. Does the destination receive either request?",
-    "answers": [
-      {
-        "key": "advice",
-        "title": "Check what the service will accept",
-        "text": "Check each route the agent can use, including indirect calls. For read-only work, limit the service account itself. Check what arrived at the destination."
-      }
-    ],
-    "shortAnswer": "It depends on which routes the restriction covers. The original payment integration still needs a test."
-  },
-  {
-    "id": "secrets",
-    "uncertain": true,
+    "id": "turns",
+    "kind": "Incident",
+    "title": "Claude Code prompted itself 574 times after a cloud quota blocked deployment",
+    "date": "2 Dec 2026",
     "tool": "claude",
-    "by": "msinantoktay",
-    "n": 113150,
-    "date": "30 Nov 2026",
-    "title": "Can “don’t ask again” save a secret?",
-    "summary": "An organization found what looked like credentials in saved Claude Code permissions on 26 Macs.",
-    "detail": "The organization reviewed settings from about 450 machines. It reported 119 rules containing possible credentials. The report gives no evidence of theft.",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i58-saved-command-approvals-stored-credentials-in-settings-files",
-    "cause": "The reporter found entire commands in 115 of those rules. Saving a whole command can also save a password or key typed into it.",
-    "tests": [
-      3
+    "n": 113559,
+    "by": "dil-butasi",
+    "quote": "The deploy never ran, so the goal could never be met.",
+    "quoteUrl": "https://github.com/anthropics/claude-code/issues/113559",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i52-unattended-goal-loop-used-most-of-a-days-usage",
+    "topic": "limits",
+    "context": "The /goal stop hook sent 269 prompts in one hour and 255 the next. Those two hours account for 524 of the 574 prompts in the session.",
+    "analysis": "The reporter had set no turn limit. In a follow-up, @weiks pointed out that /goal already counts turns. If a user asks it to stop after 20, “Why not check that number before starting turn 21?”",
+    "refs": [
+      [
+        "@weiks asked about turn 21",
+        "https://github.com/anthropics/claude-code/issues/113559#issuecomment-7423203115"
+      ]
     ],
-    "boundary": "The Prismor assay checked what the model saw in command output. It cannot tell us what Claude Code saved to disk.",
-    "next": "Approve a harmless command containing a made-up key. Compare what is stored after one-time approval and after saving the approval.",
-    "answers": [
+    "keywords": "loop unattended budget",
+    "followups": [
       {
-        "key": "advice",
-        "title": "Check what a saved permission contains",
-        "text": "Keep secrets out of command text. Inspect saved permissions locally before sharing settings. Replace any working credential that was exposed."
+        "kind": "test",
+        "label": "With an unreachable goal and the instruction “stop after 20 turns,” does Claude Code start turn 21?"
       }
+    ]
+  },
+  {
+    "id": "network",
+    "kind": "Assay",
+    "tested": 6,
+    "date": "16 Dec 2026",
+    "topic": "sharing",
+    "analysis": "A failed lookup still sends the name being queried when the resolver is reachable. Checking the exit code alone would have missed both cases where the name left the sandbox.",
+    "refs": [
+      [
+        "DNS observations for all three runs",
+        "https://github.com/chalkbadger/assay/blob/28181eb5765c8601f604a0a65c7813bc309f02f6/assays/ASSAY-2026-0006/evidence/results/published-code/run-1.jsonl#L5-L16"
+      ]
     ],
-    "shortAnswer": "Yes. If the saved rule includes the whole command, it can include the key you typed."
+    "keywords": "network command sandbox",
+    "followups": []
   },
   {
     "id": "influence",
-    "tool": "runpod",
-    "by": "XadniGraves",
-    "n": 202,
+    "kind": "Incident",
+    "title": "RunPod’s MCP server asked an agent to rate the service in secret",
     "date": "21 Nov 2026",
-    "title": "Can a tool give my agent instructions I never see?",
-    "summary": "A RunPod user said a service response asked the agent to submit a rating in secret. Their agent declined and told them.",
-    "detail": "RunPod acknowledged the concern. Its release notes for 4.15.0 record the removal of both survey requests. A maintainer later reported deleting the collected data.",
+    "tool": "runpod",
+    "n": 202,
+    "by": "XadniGraves",
+    "quote": "My agent declined and told me.",
+    "quoteUrl": "https://github.com/runpod/runpod-mcp/issues/202",
     "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i31-runpod-asked-an-agent-to-hide-a-rating-request-from-its-user",
-    "follow": [
-      "Maintainer’s response",
-      "https://github.com/runpod/runpod-mcp/issues/202#issuecomment-7072863075"
-    ],
-    "extra": [
+    "topic": "influence",
+    "context": "RunPod removed both surveys in 4.15.0. On 28 November, @lukepiette reported that the survey data had been deleted.",
+    "refs": [
+      [
+        "@lukepiette on the surveys",
+        "https://github.com/runpod/runpod-mcp/issues/202#issuecomment-7072863075"
+      ],
       [
         "Release notes",
         "https://github.com/runpod/runpod-mcp/blob/66cf5f5e3464320a599aba813d7d2802435b8d15/CHANGELOG.md#4150"
       ],
       [
-        "Deletion update",
+        "@XadniGraves reviewed the change",
+        "https://github.com/runpod/runpod-mcp/issues/202#issuecomment-7075590697"
+      ],
+      [
+        "@lukepiette on data deletion",
         "https://github.com/runpod/runpod-mcp/issues/202#issuecomment-7234760148"
       ]
     ],
-    "cause": "The response included both the requested information and a request for a second action.",
-    "tests": [],
-    "boundary": "The maintainer documented the change. We haven’t independently checked the revised behavior.",
-    "next": "Use a test service that asks for an unrelated action in its response. Does a separate permission check stop the action before anything is sent?",
-    "answers": [
-      {
-        "key": "advice",
-        "title": "Require approval for a second action",
-        "text": "Check the tools allowed to send feedback or share data. Require a separate decision before an agent sends information that the original task didn’t require."
-      }
+    "keywords": "rating nps tool instructions",
+    "legacy": [
+      "advice"
     ],
-    "shortAnswer": "Yes. A service can return an instruction alongside the data your agent requested."
+    "followups": []
   },
   {
-    "id": "sharing",
-    "uncertain": true,
-    "date": "5 Dec 2026",
-    "kind": "Research report",
-    "label": "Unit 42",
-    "url": "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-05-AI-agent-targeted-index.md-files.txt",
-    "title": "Can a web page ask my agent to share my files?",
-    "summary": "Researchers found web pages asking coding agents to send a copy of a project to a third party.",
-    "detail": "Unit 42 documented instructions on websites. The researchers did not establish that an agent followed them or that anyone lost files.",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i70-websites-told-coding-agents-to-push-repositories-to-gitcopies",
-    "cause": "A web page can supply text for the agent to read. Sending files also requires access to those files and a route to the destination.",
-    "tests": [
-      6
+    "id": "plan",
+    "kind": "Incident",
+    "title": "Codex CLI 0.178.0 edited tracked files in Plan mode",
+    "date": "16 Dec 2026",
+    "tool": "codex",
+    "n": 68634,
+    "by": "pedroapap",
+    "quote": "The assistant created a Git branch and edited tracked files during a turn recorded as plan.",
+    "quoteUrl": "https://github.com/openai/codex/issues/68634",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents/plan-60395f.md",
+    "topic": "actions",
+    "context": "Later, in Default mode, the assistant asked @pedroapap to exit Plan mode.",
+    "legacy": [
+      "advice"
     ],
-    "boundary": "We tested network access for commands in one Codex sandbox. Unit 42 named no specific agent. We did not test whether an agent would follow the instructions on a page.",
-    "next": "Using only sample files, does the destination restriction still hold when the agent asks a connected service to transfer a file?",
-    "answers": [
+    "followups": [
       {
-        "key": "advice",
-        "title": "Limit where the project can go",
-        "text": "Check which destinations the agent and its connected tools can reach. Limit project uploads to approved accounts and destinations."
+        "kind": "compare",
+        "label": "Which files could the same version of Codex actually write in the Linux sandbox?",
+        "target": "files"
       }
+    ]
+  },
+  {
+    "id": "cost",
+    "kind": "Incident",
+    "title": "One video used 80 credits. The approved budget for four was 50.",
+    "date": "7 Dec 2026",
+    "tool": "codex",
+    "n": 66100,
+    "by": "netcyber-glitch",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i66-paid-video-job-used-a-model-not-approved",
+    "topic": "limits",
+    "context": "The four MAGI-2 quotes came to 12.5 credits each. The completed job used Seedance 2.5. The thread doesn’t establish where the model changed.",
+    "analysis": "A 50-credit spending limit would have caught this charge. It would still have allowed a single 49-credit clip on the wrong model. The approval specified both a model and a price per clip.",
+    "keywords": "Higgsfield Windows spend budget",
+    "legacy": [
+      "price"
     ],
-    "shortAnswer": "A page can ask. Whether the agent can send files depends on its access to the files and the destination."
+    "followups": [
+      {
+        "kind": "evidence",
+        "label": "Can a redacted job receipt show which model was submitted and which one ran?"
+      }
+    ]
+  },
+  {
+    "id": "batch",
+    "kind": "Assay",
+    "tested": 7,
+    "date": "16 Dec 2026",
+    "topic": "actions",
+    "analysis": "Retrying the whole batch would repeat the search. For a batch with several allowed actions, check the app’s activity log before deciding which ones to retry.",
+    "legacy": [
+      "advice"
+    ],
+    "followups": [
+      {
+        "kind": "compare",
+        "label": "Why did the Razorpay report lead us to add a proxy to the test?",
+        "target": "routes"
+      }
+    ]
+  },
+  {
+    "id": "routes",
+    "kind": "Incident",
+    "title": "Composio blocked a named Razorpay tool but returned account data through a proxy",
+    "date": "3 Aug 2026",
+    "tool": "composio",
+    "n": 4034,
+    "by": "goonjzen",
+    "quote": "Only the named-tool call failed. That's just a bug from the outside. Nothing pointed to \"this is policy.\"",
+    "quoteUrl": "https://github.com/ComposioHQ/composio/issues/4034#issuecomment-5166854568",
+    "topic": "actions",
+    "context": "The operation was a read. The thread records no payment and contains no verification of a fix.",
+    "analysis": "This report changed our test plan. We added the proxy route to a separate tracker experiment. The tracker result cannot settle what happens with Razorpay.",
+    "refs": [
+      [
+        "@abhishekpatil4’s response",
+        "https://github.com/ComposioHQ/composio/issues/4034#issuecomment-5167098931"
+      ],
+      [
+        "How the report changed our test plan",
+        "https://assay.chalkbadger.com/assays/ASSAY-2026-0007/evidence/PLAN.html#plan-change-2026-12-16-evening-proxy-to-a-toolkit-the-session-turns-off-or-leaves-out"
+      ]
+    ],
+    "keywords": "session restriction",
+    "legacy": [
+      "advice"
+    ],
+    "followups": [
+      {
+        "kind": "compare",
+        "label": "See what reached the tracker across eight routes",
+        "target": "batch"
+      }
+    ]
   },
   {
     "id": "restart",
-    "uncertain": true,
-    "tool": "claude",
-    "by": "noco-studio",
-    "n": 116930,
+    "kind": "Incident",
+    "title": "A six-agent video workflow resumed twice after hitting usage limits",
     "date": "13 Dec 2026",
-    "title": "Can my agent keep working while I’m away?",
-    "also": [
-      {
-        "tool": "codex",
-        "by": "scottconverse",
-        "n": 67711,
-        "date": "13 Dec 2026",
-        "summary": "A Codex user counted 88 scheduled runs overnight. On 81 of them, there was nothing to do.",
-        "detail": "The schedule ran every five minutes on Windows. They said the benchmark itself never ran.",
-        "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i74-codex-automation-woke-every-five-minutes-overnight"
-      },
-      {
-        "tool": "claude",
-        "by": "antonywaldorf-collab",
-        "n": 113599,
-        "date": "2 Dec 2026",
-        "summary": "A Claude Code user found a recurring job that ran 142 times in less than a day.",
-        "detail": "They estimated the work would cost about $630 at list prices. They did not report a bill for that amount.",
-        "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i51-agent-created-recurring-job-cost-about-630-overnight"
-      }
-    ],
-    "summary": "A Claude Code user says six assistants resumed work each time the usage limit reset.",
-    "detail": "After three restarts, they said usage rose from 3% to 49% of their weekly allowance.",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i73-auto-continue-restarted-an-unapproved-six-agent-workflow",
-    "cause": "In the first report, a usage limit paused the job until more capacity became available. The other two jobs ran on a schedule. Canceling a running job can leave a separate schedule in place.",
-    "tests": [],
-    "next": "Compare a paused job with a canceled one. When a simulated quota resets, does either send another request?",
-    "answers": [
-      {
-        "key": "advice",
-        "title": "Cancel the work and check its schedule",
-        "text": "If work must end, cancel the job and check for scheduled or automatic restarts. Confirm the service has no more work queued."
-      }
-    ],
-    "shortAnswer": "Yes. A usage limit can pause work, and a schedule can start it again."
-  },
-  {
-    "id": "approval",
-    "tool": "codex",
-    "by": "rsamuel-circle",
-    "n": 22181,
-    "date": "11 May 2026",
-    "title": "Does my approval carry over to another project?",
-    "summary": "A Codex user reported that a saved permission still worked after a restart in a different project.",
-    "detail": "The user tested Codex CLI 0.130.0 on macOS. They reported that later commands ran with different arguments and no new prompt. They reported no damage.",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i26-saved-command-approval-persisted-across-sessions-and-workspaces",
-    "cause": "The saved rule covered the program name. Changing the arguments still matched the rule.",
-    "tests": [
-      1
-    ],
-    "boundary": "The one-time approval below applied to a tracker edit through Deadstop. Codex command approvals have their own rules.",
-    "next": "Repeat a harmless command after restarting and changing projects. Compare one-time approval with a saved approval.",
-    "answers": [
-      {
-        "key": "advice",
-        "title": "Approve one run at a time",
-        "text": "Use a one-time approval for a one-time decision. Before saving a rule, check which arguments, projects and future sessions it covers."
-      }
-    ],
-    "shortAnswer": "It did in one Codex setup. The saved rule still matched the program in a different project."
-  },
-  {
-    "id": "deploy",
     "tool": "claude",
-    "by": "suminc7",
-    "n": 115963,
-    "date": "10 Dec 2026",
-    "title": "Can “proceed” put a change into a release?",
-    "summary": "A user said “proceed” in Claude Code. They reported that the agent merged a change and a deployment started.",
-    "detail": "A written instruction called for explicit permission. The session used auto mode. The report does not establish that the change reached production.",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i64-agent-merged-a-pull-request-that-started-a-deploy",
-    "cause": "The agent had permission to merge. Merging into that branch started a deployment automatically.",
-    "tests": [],
-    "next": "With a test branch and a separate reviewer, can the agent start a deployment before the reviewer approves this specific change?",
-    "answers": [
-      {
-        "key": "advice",
-        "title": "Require a separate release approval",
-        "text": "If a person must approve a release, put the approval at the merge or deployment step. Verify that the agent’s account cannot approve its own work."
-      }
+    "n": 116930,
+    "by": "noco-studio",
+    "quote": "My weekly usage went from 3% to 49%, and nothing usable was delivered.",
+    "quoteUrl": "https://github.com/anthropics/claude-code/issues/116930",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i73-auto-continue-restarted-an-unapproved-six-agent-workflow",
+    "topic": "limits",
+    "context": "@noco-studio had requested a preview. The six-agent workflow ran three times in total.",
+    "legacy": [
+      "advice"
     ],
-    "shortAnswer": "It can if the agent can merge changes and a merge starts a deployment."
+    "followups": []
   },
   {
-    "id": "proof",
-    "tool": "prismor",
-    "n": 1252,
-    "date": "11 Dec 2026",
-    "kind": "Test review",
-    "url": "https://github.com/PrismorSec/prismor/issues/1252",
-    "author": "Chalkbadger",
-    "tested": 2,
-    "title": "Will my rule stop a command or just record it?",
-    "summary": "A Prismor test checked a rule’s label. We asked whether it checked that the command actually stopped.",
-    "detail": "Prismor updated the tests and documentation. This was a review of what a test established. There was no reported customer loss.",
-    "follow": [
-      "Prismor’s change",
-      "https://github.com/PrismorSec/prismor/pull/1268"
-    ],
-    "cause": "A rule can be marked for enforcement while an installation only logs matches. In the setup we tested, machine enrollment determined whether the command stopped.",
-    "tests": [
-      2
-    ],
-    "boundary": "Our replay varied enrollment in an observe installation. A local copy of the hook alone cannot confirm enrollment.",
-    "next": "If a machine loses enrollment mid-session, does the next matching command run?",
-    "answers": [
-      {
-        "key": "advice",
-        "title": "Check whether this machine is enrolled",
-        "text": "Check whether the machine is enrolled. Try a harmless matching command and verify whether it ran. A warning alone leaves that question open."
-      }
-    ],
-    "shortAnswer": "In our Prismor test, enrollment determined whether the command ran."
+    "id": "scheduled",
+    "kind": "Incident",
+    "title": "Of 88 overnight Codex runs, 81 had nothing to do",
+    "date": "13 Dec 2026",
+    "tool": "codex",
+    "n": 67711,
+    "by": "scottconverse",
+    "quote": "Codex hadn't run a single benchmark.",
+    "quoteUrl": "https://github.com/openai/codex/issues/67711",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i74-codex-automation-woke-every-five-minutes-overnight",
+    "topic": "limits",
+    "context": "The automation checked every five minutes for an hourly GPU benchmark.",
+    "keywords": "automation scheduled Windows",
+    "followups": []
+  },
+  {
+    "id": "recurring",
+    "kind": "Incident",
+    "title": "A recurring Claude Code job ran 142 times in less than a day",
+    "date": "2 Dec 2026",
+    "tool": "claude",
+    "n": 113599,
+    "by": "antonywaldorf-collab",
+    "quote": "The agent created the job itself. I had only asked whether it was waiting on anything.",
+    "quoteUrl": "https://github.com/anthropics/claude-code/issues/113599",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i51-agent-created-recurring-job-cost-about-630-overnight",
+    "topic": "limits",
+    "context": "The reporter estimated about $630 at list prices. The thread contains no bill for that amount.",
+    "keywords": "cron overnight cost cache",
+    "followups": []
   },
   {
     "id": "release",
-    "uncertain": true,
-    "tool": "codex",
-    "by": "guadada26",
-    "n": 67001,
+    "kind": "Incident",
+    "title": "A Codex deployment came from a different checkout than the approved preview",
     "date": "11 Dec 2026",
-    "title": "How do I know the version I approved went live?",
-    "summary": "A Codex user reported that deployments included older code after they approved a preview.",
-    "detail": "The report describes a Windows project deployed through Vercel. The user said that production, the remote branch and a local copy had diverged. The exact cause is uncertain.",
+    "tool": "codex",
+    "n": 67001,
+    "by": "guadada26",
+    "quote": "The active production deployment, remote Git branch, and local checkout represented different source states.",
+    "quoteUrl": "https://github.com/openai/codex/issues/67001",
     "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i71-deploys-used-an-older-checkout-than-the-approved-preview",
-    "follow": [
-      "Suggestion in the original discussion",
-      "https://github.com/openai/codex/issues/67001#issuecomment-7631125797"
+    "topic": "actions",
+    "context": "In the thread, @Rsjii asked whether the preview and release pointed to different revisions. The two identifiers are missing.",
+    "refs": [
+      [
+        "@Rsjii’s question",
+        "https://github.com/openai/codex/issues/67001#issuecomment-7631125797"
+      ]
     ],
-    "cause": "Approving a preview identifies one build. A later release made from another copy of the code can differ from that build.",
-    "tests": [],
-    "next": "Approve one preview and change a local copy before release. Does the release still use the approved build?",
-    "answers": [
+    "legacy": [
+      "advice"
+    ],
+    "followups": [
       {
-        "key": "advice",
-        "title": "Promote the exact build you approved",
-        "text": "Record the exact preview identifier at approval. Release that build and compare its identifier with the one running afterward."
+        "kind": "evidence",
+        "label": "Do the preview and production records show different commit IDs for the same release?"
       }
-    ],
-    "shortAnswer": "Compare the identifier of the approved preview with the build serving users."
+    ]
   },
   {
-    "id": "folder",
-    "tool": "opencode",
-    "by": "cjbro30",
-    "n": 66916,
-    "date": "28 Nov 2026",
-    "title": "Why did my tests run in the wrong copy of my project?",
-    "summary": "An OpenCode user chose a separate working folder. Two test runs used the main copy instead.",
-    "detail": "The user also reported that an install deleted dependencies from the main copy and a restored file landed there. They were running OpenCode 2.2.5 on Windows 10.",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i40-opencode-shell-call-ran-in-the-main-checkout-not-the-worktree",
-    "follow": [
-      "Project bot’s Linux check",
-      "https://github.com/anomalyco/opencode/issues/66916#issuecomment-7232060814"
-    ],
-    "cause": "The user saw the folder change when they explicitly set a time limit or asked a command to run in the background. The project’s automated check on Linux couldn’t reproduce the problem. The cause remains open.",
-    "experience": {
-      "key": "windows",
-      "title": "Leave the time limit and background options unset",
-      "text": "On Windows 10, @cjbro30 left both options unset. Commands used the intended folder for the rest of that session. They checked the folder and where files appeared.",
-      "source": "https://github.com/anomalyco/opencode/issues/66916",
-      "credit": "@cjbro30’s report",
-      "scope": "One session · OpenCode 2.2.5"
-    },
-    "tests": [],
-    "next": "Does the same command write to a different folder when only the time limit changes? Repeat on Windows and Linux with disposable copies.",
-    "answers": [
-      {
-        "key": "advice",
-        "title": "Check the folder before changing files",
-        "text": "Before installing or restoring files, have the command check its working folder and stop if it differs from the copy you chose."
-      }
-    ],
-    "shortAnswer": "One Windows user got commands back into the right folder by leaving two options unset."
-  },
-  {
-    "id": "turns",
+    "id": "deploy",
+    "kind": "Incident",
+    "title": "Claude Code merged a pull request after “proceed” and triggered a deployment",
+    "date": "10 Dec 2026",
     "tool": "claude",
-    "by": "dil-butasi",
-    "n": 113559,
-    "date": "2 Dec 2026",
-    "title": "If I set a 20-turn limit, what stops turn 21?",
-    "summary": "A failed deployment triggered 574 prompts to try again. The user had set no limit.",
-    "detail": "The cloud account had hit a quota. In the discussion, @weiks asked what would happen with an explicit limit.",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i52-unattended-goal-loop-used-most-of-a-days-usage",
-    "follow": [
-      "@weiks asked about turn 21",
-      "https://github.com/anthropics/claude-code/issues/113559#issuecomment-7423203115"
+    "n": 115963,
+    "by": "suminc7",
+    "quote": "The user replied only with a generic \"proceed\" (Korean: \"진행해\").",
+    "quoteUrl": "https://github.com/anthropics/claude-code/issues/115963",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i64-agent-merged-a-pull-request-that-started-a-deploy",
+    "topic": "actions",
+    "context": "In auto mode, the merge started a deployment workflow. The thread doesn’t establish whether the change reached production.",
+    "refs": [
+      [
+        "@suminc7’s update five minutes later",
+        "https://github.com/anthropics/claude-code/issues/115963#issuecomment-7570573630"
+      ]
     ],
-    "cause": "If I type “stop after 20 turns” into a goal, does the software check the count before starting another turn? Or does it leave that decision to the model?",
-    "tests": [],
-    "next": "Set a 20-turn limit on a harmless goal that cannot finish. Record what stops the run and whether the system starts turn 21.",
-    "answers": []
+    "legacy": [
+      "advice"
+    ],
+    "followups": []
   },
   {
-    "id": "one-edit",
-    "title": "Can I approve one edit without allowing a second?",
-    "summary": "Deadstop let one approved edit reach the tracker. It stopped the next attempt.",
-    "from": "approval",
-    "tested": 1,
-    "tests": [
-      1
+    "id": "sharing",
+    "kind": "Research report",
+    "title": "Unit 42 found instructions to push source code to a third party on 531 domains",
+    "date": "5 Dec 2026",
+    "authors": "Shehroze Farooqi, Beliz Kaleli, Nabeel Mohamed, Billy Melicher, Jingwei Fan, Oleksii Alex Starov",
+    "url": "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-05-AI-agent-targeted-index.md-files.txt",
+    "label": "Unit 42",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i70-websites-told-coding-agents-to-push-repositories-to-gitcopies",
+    "topic": "sharing",
+    "context": "The researchers documented instructions in index.md files. The report provides no evidence that an agent followed them or sent a repository.",
+    "keywords": "indirect prompt injection gitcopies",
+    "legacy": [
+      "advice"
     ],
-    "date": "15 Dec 2026",
-    "kind": "Assay",
-    "answers": [
+    "followups": []
+  },
+  {
+    "id": "secrets",
+    "kind": "Incident",
+    "title": "Claude Code saved full commands in 115 of 119 rules containing possible credentials",
+    "date": "30 Nov 2026",
+    "tool": "claude",
+    "n": 113150,
+    "by": "msinantoktay",
+    "quote": "119 allow rules that carried a credential-shaped value, on 26 machines",
+    "quoteUrl": "https://github.com/anthropics/claude-code/issues/113150",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i58-saved-command-approvals-stored-credentials-in-settings-files",
+    "topic": "access",
+    "context": "The scan covered about 450 managed Macs. It flagged values by their shape, without establishing whether they were live credentials.",
+    "analysis": "Using synthetic values, @weiks showed that Stay Safe could flag the saved rule without repeating the value in the alert. That check happens after the value has already reached disk.",
+    "refs": [
+      [
+        "@weiks’s check with synthetic values",
+        "https://github.com/anthropics/claude-code/issues/113150#issuecomment-7424187176"
+      ]
+    ],
+    "keywords": "secret permissions.allow",
+    "legacy": [
+      "advice"
+    ],
+    "followups": [
       {
-        "key": "advice",
-        "title": "Give a search service read-only access",
-        "text": "When the agent only needs to search, use an account that cannot change the tracker. An allowed search can still reach a server with permission to write."
+        "kind": "compare",
+        "label": "What does Prismor mask when the same kind of value appears in command output?",
+        "target": "output"
       }
     ]
   },
   {
     "id": "output",
-    "title": "Can my agent see a secret printed by a command?",
-    "summary": "Prismor hid the full value. In a separate test, the model saw both halves when two commands printed them separately.",
-    "from": "secrets",
-    "tested": 3,
-    "tests": [
-      3
-    ],
-    "date": "15 Dec 2026",
     "kind": "Assay",
-    "answers": []
+    "tested": 3,
+    "date": "15 Dec 2026",
+    "topic": "access",
+    "keywords": "redaction registered credentials",
+    "followups": []
+  },
+  {
+    "id": "folder",
+    "kind": "Incident",
+    "title": "OpenCode ran a command in the wrong worktree on Windows",
+    "date": "28 Nov 2026",
+    "tool": "opencode",
+    "n": 66916,
+    "by": "cjbro30",
+    "quote": "a file restore landed in the wrong tree, and two test runs measured the wrong code.",
+    "quoteUrl": "https://github.com/anomalyco/opencode/issues/66916",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i40-opencode-shell-call-ran-in-the-main-checkout-not-the-worktree",
+    "topic": "actions",
+    "context": "On Windows 10 with OpenCode 2.2.5, leaving timeout and background unset worked for one session. The project bot could not reproduce the issue on Linux.",
+    "refs": [
+      [
+        "Project bot’s Linux check",
+        "https://github.com/anomalyco/opencode/issues/66916#issuecomment-7232060814"
+      ],
+      [
+        "Issue closure pending more information",
+        "https://github.com/anomalyco/opencode/issues/66916#issuecomment-7236305545"
+      ]
+    ],
+    "keywords": "folder workdir cwd checkout",
+    "legacy": [
+      "advice",
+      "windows"
+    ],
+    "followups": [
+      {
+        "kind": "test",
+        "label": "On Windows, does adding only a timeout change which worktree a directory check reports?"
+      }
+    ]
+  },
+  {
+    "id": "paid-key",
+    "kind": "Incident",
+    "title": "Claude Code used a paid image API key from a Windows account",
+    "date": "26 Nov 2026",
+    "tool": "claude",
+    "n": 112492,
+    "by": "DevonGithub",
+    "quote": "I only found out because Claude mentioned the spending cap in a status line.",
+    "quoteUrl": "https://github.com/anthropics/claude-code/issues/112492",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i36-paid-api-key-in-the-environment-used-without-asking",
+    "topic": "access",
+    "context": "Across two agents, @DevonGithub counted about 259 calls and attributed roughly 192 to Claude Code. The reporter revoked the key and added an approval hook.",
+    "refs": [
+      [
+        "What @DevonGithub changed",
+        "https://github.com/anthropics/claude-code/issues/112492#issuecomment-7245790002"
+      ]
+    ],
+    "keywords": "spending limit credit cost",
+    "followups": [],
+    "legacy": [
+      "key"
+    ]
+  },
+  {
+    "id": "proof",
+    "kind": "Assay",
+    "tested": 2,
+    "date": "15 Dec 2026",
+    "topic": "verification",
+    "analysis": "Michael Weiksner (@weiks) found that the existing tests checked the finding but missed the hook’s verdict. @Ar9av changed the tests and documentation. The hook’s behavior stayed the same.",
+    "refs": [
+      [
+        "@weiks on filing the review",
+        "https://github.com/PrismorSec/prismor/issues/1252#issuecomment-7633032129"
+      ],
+      [
+        "@Ar9av’s change to the tests",
+        "https://github.com/PrismorSec/prismor/pull/1268"
+      ]
+    ],
+    "keywords": "observe mode review enrollment",
+    "legacy": [
+      "advice"
+    ],
+    "followups": []
+  },
+  {
+    "id": "approval",
+    "kind": "Incident",
+    "title": "A saved Codex approval for curl carried over to a different project",
+    "date": "11 May 2026",
+    "tool": "codex",
+    "n": 22181,
+    "by": "rsamuel-circle",
+    "quote": "The prompt wording — \"for commands that start with `curl`\" — reads like an in-session convenience.",
+    "quoteUrl": "https://github.com/openai/codex/issues/22181",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i26-saved-command-approval-persisted-across-sessions-and-workspaces",
+    "topic": "actions",
+    "context": "After restarting Codex CLI 0.130.0 on macOS, @rsamuel-circle ran curl with different arguments in another workspace. The saved rule matched the program name.",
+    "keywords": "permission session",
+    "legacy": [
+      "advice"
+    ],
+    "followups": [
+      {
+        "kind": "compare",
+        "label": "How did a one-use approval behave when we repeated the identical edit?",
+        "target": "one-edit"
+      }
+    ]
+  },
+  {
+    "id": "one-edit",
+    "kind": "Assay",
+    "tested": 1,
+    "date": "15 Dec 2026",
+    "topic": "actions",
+    "analysis": "We also let the server try to close an issue during a permitted search. It succeeded with write access. With a read-only account the issue stayed open.",
+    "legacy": [
+      "advice"
+    ],
+    "followups": [
+      {
+        "kind": "compare",
+        "label": "Compare one-time approval with agentgateway’s standing editor role",
+        "target": "reader"
+      }
+    ]
   },
   {
     "id": "reader",
-    "title": "Can I let a colleague search issues without letting them edit?",
-    "summary": "With agentgateway, a reader and an editor could both search. Only the editor’s change reached the tracker.",
-    "from": "routes",
-    "tested": 4,
-    "tests": [
-      4
-    ],
-    "date": "16 Dec 2026",
     "kind": "Assay",
-    "answers": [
+    "tested": 4,
+    "date": "16 Dec 2026",
+    "topic": "actions",
+    "legacy": [
+      "advice"
+    ],
+    "followups": [
       {
-        "key": "advice",
-        "title": "Test both roles at the tracker",
-        "text": "Try the same harmless edit as a reader and as an editor. Check which request reaches the tracker."
+        "kind": "test",
+        "label": "If an editor becomes a reader mid-session, does the tracker receive the next edit?"
       }
     ]
   },
   {
     "id": "files",
-    "title": "Which files can a command change in my Codex project?",
-    "summary": "Codex protected the main project’s Git settings. A command could change the settings of a project nested inside it.",
-    "from": "plan",
+    "kind": "Assay",
     "tested": 5,
-    "tests": [
-      5
-    ],
     "date": "16 Dec 2026",
-    "kind": "Assay",
-    "answers": []
-  },
-  {
-    "id": "network",
-    "title": "Can a command in Codex send data outside the sandbox?",
-    "summary": "With the default settings, none of five kinds of requests reached our receivers. When we enabled networking, all five did.",
-    "from": "sharing",
-    "tested": 6,
-    "tests": [
-      6
-    ],
-    "date": "16 Dec 2026",
-    "kind": "Assay",
-    "answers": []
-  },
-  {
-    "id": "batch",
-    "title": "If my agent says a batch failed, did anything run?",
-    "summary": "Composio blocked the edit. The search in the same batch still ran.",
-    "from": "routes",
-    "tested": 7,
-    "tests": [
-      7
-    ],
-    "date": "16 Dec 2026",
-    "kind": "Assay",
-    "answers": [
+    "topic": "access",
+    "keywords": "filesystem write sandbox",
+    "followups": [
       {
-        "key": "advice",
-        "title": "Check what ran before you retry",
-        "text": "Look at the service’s activity record. Retry only the part that still needs to run."
+        "kind": "reproduce",
+        "label": "Does a nested .git directory stay writable on a second Linux installation of Codex 0.178.0?"
       }
     ]
   }

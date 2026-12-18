@@ -61,7 +61,7 @@ const pages=new Map();
 for(const hash of routes){
  assert(routes.size<1000,'unexpected number of linked pages');
  const html=page(hash); pages.set(hash,html);
- if(hash.startsWith('#questions/')&&hash.split('/').length===3)assert(html.includes('id="reply-'+hash.split('/')[2]+'"'),hash);
+ if(hash.startsWith('#questions/')&&!hash.startsWith('#questions/topic/')&&hash.split('/').length===3)assert(html.includes('id="reply-'+hash.split('/')[2]+'"'),hash);
  for(const [,href] of html.matchAll(/href="([^"]+)"/g)){
    if(href.startsWith('#')){if(href!=='#main')routes.add(href);continue;}
    const link=new URL(href);assert(['mailto:','https:'].includes(link.protocol),href);links.add(href);
@@ -88,9 +88,29 @@ function search(hash,query){
 }
 assert(search('#questions','@goonjzen').includes('#questions/routes'));
 assert(search('#badges','ASSAY-2026-0004').includes('ASSAY-2026-0004'));
+const records=run('cases');
+const entries=html=>Array.from(html.matchAll(/<article class="entry record">([\s\S]*?)<\/article>/g),m=>m[1]);
+const home=entries(pages.get('#questions'));
+assert.equal(home.length,records.length);
+assert.equal(entries(pages.get('#questions/reports')).length,records.filter(q=>!q.tested).length);
+assert.equal(entries(pages.get('#questions/tested')).length,run('cases.filter(hasTest).length'));
+assert.equal(entries(pages.get('#questions/unanswered')).length,run('cases.filter(openTest).length'));
+assert.equal(plain(page('#questions/most-reported')),plain(page('#questions/reports')));
+for(const [key,label] of Object.entries(run('topics'))){
+ const subset=records.filter(q=>q.topic===key);
+ if(!subset.length)continue;
+ const topic='#questions/topic/'+key;
+ assert.equal(entries(pages.get(topic)).length,subset.length,label);
+ for(const q of subset)assert(entries(pages.get(topic)).some(row=>row.includes('#questions/'+q.id+'"')));
+ assert.equal(entries(pages.get(topic+'/reports')).length,subset.filter(q=>!q.tested).length);
+}
+assert.equal(entries(search('#questions/topic/limits/reports','#113559')).length,1);
+assert.equal(entries(search('#questions/topic/access','@dil-butasi')).length,0);
+assert(page('#questions/cost/key').includes('@DevonGithub'));
+assert(page('#questions/folder/windows').includes('reply-windows'));
 const warn=pages.get('#warnings');
 assert(/warning/i.test(plain(warn)),'missing warnings heading');
-console.log('PASS',offline?'offline':'hosted',routes.size,'routes,',links.size,'link formats,',qs.length,'questions,',tools.length,'tools,',badges.length,'badges and',run('cases.flatMap(incidents).length'),'reports');
+console.log('PASS',offline?'offline':'hosted',routes.size,'routes,',links.size,'link formats,',qs.length,'questions,',tools.length,'tools,',badges.length,'badges and',run('cases.filter(q=>!q.tested).length'),'reports');
 assert(search('#tools','OpenCode').includes('#tools/opencode'));
 assert(!search('#tools','OpenCode').includes('#tools/codex'));
 const publicIds=run('warnings.map(w=>w.id)');
@@ -161,7 +181,7 @@ for(const item of [...run('cases.map(q=>({hash:questionUrl(q),ask:"#ask/"+q.id,t
  assert(draft.includes('href="'+item.hash+'"'));
 }
 const generic=page('#ask');
-assert(generic.includes('Ask by email')&&generic.includes('Draft my email')&&generic.includes('Nothing is sent'));
+assert(generic.includes('Mike Weiksner')&&generic.includes('Draft my email')&&generic.includes('Nothing is sent'));
 console.log('PASS Four collections, separate Ask action, all contextual requests return to their source and include it in the email draft, plus generic Ask and no search-term carryover');
 
 // Walk the public contribution flow without sending a message or filing an issue.
@@ -188,35 +208,73 @@ for(const q of run('cases')){
  const contribute=draft(page('#contribute/questions/'+q.id),'Draft my contribution');
  assert(contribute.searchParams.get('subject').includes(q.title));
  const request=draft(page('#propose/questions/'+q.id),'Draft a badge request');
- assert(request.searchParams.get('body').includes(q.next));
+ assert(request.searchParams.get('body').includes(q.title));
 }
 assert(page('#challenge/unknown').includes('Result not found'));
 assert(!page('#questions?q=%3Cimg%20src%3Dx%3E').includes('<img src=x>'));
 console.log('PASS badge requests, assay contributions, reproductions and scoped challenges');
 
-// Snapshot a current decision, then change one field and inspect every derived view.
-const example=run('featured[0]');
-if(example){
- const [id,headline]=example;
- const q=run('findQuestion('+JSON.stringify(id)+')');
- const a=run('assays['+q.tested+']');
- const status=a.badge.status;
- a.badge.status='Current';
- assert(page('#questions').includes(headline));
+// Front-page credit, wording and discretionary follow-ups must survive rendering.
+for(const q of records){
+ const row=home.find(r=>r.includes('href="#questions/'+q.id+'"'));
+ const detail=page('#questions/'+q.id);
+ const author=q.by?'@'+q.by:q.authors||run('assays['+q.tested+'].tester');
+ const source=run('sourceUrl(findQuestion('+JSON.stringify(q.id)+'))');
+ for(const html of [row,detail]){
+   assert(html.includes(author)&&html.includes(source)&&html.includes(q.date),q.id+' credit');
+   assert(html.indexOf(author)<html.indexOf(q.title),q.id+' byline precedes title');
+   if(q.quote)assert(html.includes(q.quote)&&html.includes(q.quoteUrl));
+   assert(!html.includes('Summarized by')&&!html.includes('What still needs a test?'));
+ }
+ assert.equal(detail.includes('Chalkbadger analysis'),!!q.analysis);
+ if(q.tested){
+   const a=run('assays['+q.tested+']');
+   assert(detail.includes(a.result)&&detail.includes(a.history));
+   if(a.measurements){
+     assert(detail.includes('<caption>'+a.measurements.caption+'</caption>'));
+     for(const cell of a.measurements.rows.flat())assert(detail.includes('>'+cell+'<'));
+   }
+ }
+ const actions=Array.from(detail.matchAll(/href="(#(?:questions\/(?!topic\/)|contribute\/|propose\/|ask\/|worked\/|evidence\/|challenge\/|reproduce\/)[^"]+)"/g),m=>m[1]);
+ assert(actions.length<=3);
+ const expected=run('findQuestion('+JSON.stringify(q.id)+').followups.filter(f=>!archived(findQuestion('+JSON.stringify(q.id)+'))&&(f.kind!=="compare"||!archived(findQuestion(f.target))))');
+ assert.equal(actions.length,expected.length,q.id);
+ assert.equal(detail.includes('<ul class="followups">'),!!actions.length);
+ expected.forEach((f,i)=>{
+   assert(detail.includes(f.label));
+   if(f.kind==='compare')assert.equal(actions[i],'#questions/'+f.target);
+   else {
+     const destination=page(actions[i]);
+     const drafts=Array.from(destination.matchAll(/href="(mailto:[^"]+)"/g),m=>new URL(m[1]));
+     assert(drafts.some(d=>d.searchParams.get('body')?.includes(f.label)),q.id+' preserves the exact request in the draft');
+   }
+ });
+}
+console.log('PASS bylines, quotes, measurements, topic filters, old anchors and 0–3 context-specific follow-ups');
+
+// Recheck every active decision, including indirect comparisons and previous URLs.
+for(const q of records.filter(q=>q.tested)){
+ const id=q.id, a=run('assays['+q.tested+']');
+ if(!a.badge||a.badge.status!=='Current')continue;
+ const featured=run('spotlight');
+ if(featured.findings.includes(id)&&run('spotlight.findings.every(id=>hasTest(findQuestion(id)))'))assert(page('#questions').includes(featured.title));
  assert(page('#questions/tested').includes('#questions/'+id+'"'));
  for(const state of ['Under review','Out of date','Withdrawn']){
    a.badge.status=state;
-   assert(!page('#questions').includes(headline));
+   if(featured.findings.includes(id))assert(!page('#questions').includes(featured.title));
    assert(!page('#questions/tested').includes('#questions/'+id+'"'));
    assert(!search('#questions','badges').includes('#questions/'+id+'"'));
    for(const route of ['#questions/'+id+'/test','#tools/'+a.tool,'#badges?q='+a.id]){
      const html=page(route);
      assert(html.includes(state)&&html.includes(a.history),route+' missing status and history');
-     assert(!html.includes(a.result),route+' stale result');
-     for(const advice of q.answers)assert(!html.includes(advice.title),route+' stale advice');
+     assert(!html.includes(a.result)&&!html.includes(q.title),route+' stale result');
+     if(a.measurements)assert(!html.includes(a.measurements.caption));
    }
-   for(const advice of q.answers)assert(page('#questions/'+id+'/'+advice.key).includes('id="reply-'+advice.key+'"'));
+   for(const other of records.filter(item=>item.followups.some(f=>f.target===id))){
+     assert(!page('#questions/'+other.id).includes('href="#questions/'+id+'"'));
+   }
+   for(const key of q.legacy||[])assert(page('#questions/'+id+'/'+key).includes('id="reply-'+key+'"'));
  }
- a.badge.status=status;
- console.log('PASS review, expiry and withdrawal across featured content, filters, tool, badge, question and old answer links');
+ a.badge.status='Current';
 }
+console.log('PASS review, expiry and withdrawal across comparisons, filters, tools, badges, findings and old links');

@@ -1,101 +1,24 @@
 {
   "badgeDate": "17 Dec 2026",
   "badgeGroups": [
-    "Can I allow searches and block edits?",
-    "What do Claude Code hooks stop?",
-    "What can a sandboxed command reach?"
+    "Tool permissions",
+    "Claude Code hooks",
+    "Sandbox boundaries"
   ],
-  "revisions": {
-    "cost": [
-      "17 Dec 2026",
-      "Added two recommendations and what the Claude Code user changed."
-    ],
-    "folder": [
-      "17 Dec 2026",
-      "Compared the Windows workaround with the project’s Linux check."
-    ],
-    "restart": [
-      "17 Dec 2026",
-      "Grouped three reports about work continuing unattended."
-    ],
-    "turns": [
-      "17 Dec 2026",
-      "Added the follow-up about an explicit limit."
-    ],
-    "routes": [
-      "16 Dec 2026",
-      "Added the Composio test prompted by the report."
-    ],
-    "proof": [
-      "15 Dec 2026",
-      "Added the enrollment test."
-    ],
-    "influence": [
-      "28 Nov 2026",
-      "Linked the maintainer’s update on data deletion."
-    ]
+  "topics": {
+    "actions": "Actions & permissions",
+    "access": "Data access",
+    "sharing": "Data sharing",
+    "influence": "Outside instructions",
+    "limits": "Spending & limits",
+    "verification": "Verifying controls"
   },
-  "featured": [
-    [
+  "spotlight": {
+    "title": "How long does an approval last?",
+    "text": "In separate tests, Deadstop and agentgateway each passed 100 searches and stopped all 200 denied calls. The difference showed up on the next edit. Deadstop required fresh approval. The agentgateway editor had standing permission.",
+    "findings": [
       "one-edit",
-      "A search can close an issue",
-      "The server had permission to write. Giving it a read-only account kept the issue open.",
-      "Deadstop"
-    ],
-    [
-      "batch",
-      "Part of a failed job can still run",
-      "Check what reached the service before you retry.",
-      "Composio"
-    ],
-    [
-      "proof",
-      "A warning can mean the command ran",
-      "The same rule stopped a command on one machine and only logged it on another.",
-      "Prismor"
-    ]
-  ],
-  "pairings": {
-    "cost": [
-      "restart",
-      "turns",
-      "approval"
-    ],
-    "restart": [
-      "cost",
-      "turns"
-    ],
-    "turns": [
-      "restart",
-      "cost"
-    ],
-    "folder": [
-      "plan",
-      "release"
-    ],
-    "plan": [
-      "files",
-      "folder"
-    ],
-    "release": [
-      "deploy",
-      "folder"
-    ],
-    "deploy": [
-      "release",
-      "approval"
-    ],
-    "influence": [
-      "sharing",
-      "network"
-    ],
-    "approval": [
-      "one-edit",
-      "deploy"
-    ],
-    "secrets": [
-      "output",
-      "cost"
+      "reader"
     ]
   }
 }
