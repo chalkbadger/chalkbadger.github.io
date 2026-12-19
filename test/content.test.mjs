@@ -214,6 +214,7 @@ for (const [name, collection, edit, reason] of [
   ['invalid tested scope', 'assays', a => delete a[1].setup, /setup/],
   ['broken evidence', 'questions', q => direct(q).tested = 99999999, /direct assay/],
   ['bad badge state', 'assays', a => a[1].badge.status = 'Safe', /badge status/],
+  ['missing badge caption', 'assays', a => delete a[2].badge.caption, /badge.caption/],
   ['missing tool', 'warnings', w => w[0].tool = 'unknown-tool', /unknown tool/],
   ['private link', 'warnings', w => w[0].source = 'https://github.com/example/research-private/issues/42', /private content/],
   ['markup in prose', 'questions', q => incident(q).title = '<b>Example</b>', /plain text/],

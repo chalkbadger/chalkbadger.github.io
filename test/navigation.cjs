@@ -408,3 +408,36 @@ for(const q of records.filter(q=>q.tested)){
  a.badge.status='Current';
 }
 console.log('PASS review, expiry and withdrawal across comparisons, filters, tools, badges, findings and old links');
+
+// A maker with a current result and no README badge sees how to place it (#5).
+const badgeSnippet=/\[!\[([^\]]+)\]\(https:\/\/img\.shields\.io\/endpoint\?url=https:\/\/assay\.chalkbadger\.com\/badges\/(ASSAY-\d{4}-\d{4})\.json\)\]\(([^)\s]+)\)/g;
+const allAssays=JSON.parse(run('JSON.stringify(Object.values(assays))'));
+const currentFor=tool=>allAssays.filter(a=>a.tool===tool&&a.badge?.status==='Current');
+for(const tool of ['agentgateway','codex','composio','prismor']){
+ const html=page('#tools/'+tool), current=currentFor(tool);
+ assert(current.length&&current.every(a=>!a.placement),tool+' should have a current assay and no README badge');
+ assert(html.includes('<h2>Are you the maker?</h2>'),tool+' missing maker box');
+ assert(!html.includes('href="#propose/'+tool+'"'),tool+' should not ask the maker to request a badge it holds');
+ const snippets=Array.from(html.matchAll(badgeSnippet));
+ assert.deepEqual(snippets.map(m=>m[2]),current.map(a=>a.id),tool+' needs one snippet per current assay');
+ for(const a of current){
+   assert(html.includes('href="'+a.url+'"')&&html.includes('href="https://github.com/chalkbadger/assay/issues/new?title='+a.id+'%20review"'),a.id+' review links');
+   assert(html.includes(a.badge.caption),a.id+' caption');
+ }
+ assert(html.includes('release candidate'),tool+' should offer a release-candidate rerun');
+ assert(html.includes('href="https://github.com/chalkbadger/assay/blob/main/RULES.md#showing-your-badge"'),tool+' placement guidelines');
+}
+assert(page('#tools/prismor').includes('enrolled machines'),'Prismor’s enforce-rules caption must name enrolled machines');
+// Snippets must match the badge files' messages, which assays.json mirrors.
+for(const tool of tools)for(const [,alt,id,url] of page('#tools/'+tool).matchAll(badgeSnippet)){
+ const a=allAssays.find(record=>record.id===id);
+ assert.equal(alt,'Assay · '+a.badge.message,id+' snippet drifted from its badge message');
+ assert.equal(url,a.url,id+' snippet must link its assay page');
+}
+for(const tool of ['deadstop','cursor']){
+ const html=page('#tools/'+tool);
+ assert(!html.includes('Are you the maker?')&&!html.match(badgeSnippet),tool+' should keep the Contribute box');
+ assert(html.includes('<h2>Contribute</h2>')&&html.includes('href="#propose/'+tool+'"')&&html.includes('href="#contribute/tools/'+tool+'"'),tool+' Contribute box');
+}
+assert(currentFor('deadstop').some(a=>a.placement)&&!currentFor('cursor').length);
+console.log('PASS maker box for current results without a README badge');

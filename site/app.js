@@ -391,6 +391,17 @@ function toolDirectory(){
     section('Reading the list','<p>A badge covers one tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means neither appears here.</p>')+
     warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',link('#propose','Request a badge')));
 }
+// A maker whose tool holds a current badge, not yet in its README, gets the badge instead of a request form.
+const badgeMarkdown=a=>'[![Assay · '+a.badge.message+'](https://img.shields.io/endpoint?url='+ass+'badges/'+a.id+'.json)]('+a.url+')';
+function makerBox(id){
+  const current=testIds(id).map(n=>assays[n]).filter(a=>a.badge?.status==='Current');
+  if(!current.length||current.some(a=>a.placement))return '';
+  const badges=current.map(a=>'<div class="claim"><p>'+link(a.url,a.id)+' · '+link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')+'</p>'+
+    '<pre><code>'+badgeMarkdown(a)+'</code></pre><p class="meta">Caption: '+a.badge.caption+'</p></div>').join('');
+  return section('Are you the maker?','<p>Please review our '+(current.length===1?'result':'results')+'. Tell us what we got wrong, what we missed and what your users want tested next.</p>'+badges+
+    '<p>Shipping a new release? Send us a release candidate, and we’ll rerun the assay before you ship.</p>'+
+    link(rules+'#showing-your-badge','Put each badge next to the feature it covers'),'maker');
+}
 function singleTool(id){
   const t=toolsIndex[id], reports=actualReports(id), tests=testIds(id), active=openWarnings(id);
   const warningsHere=active.length?section('Open warnings',active.map(w=>warningRow(w,'h3')).join('')):'';
@@ -403,7 +414,7 @@ function singleTool(id){
       (!activeResult(a)?link(a.history,'Test history'):'')+'</article>';
   }).join('')):'';
   const side=section('Project',link(projectUrl(t),t.repo||t.name))+
-    section('Contribute',snippets([link('#propose/'+id,'Request a badge'),link('#contribute/tools/'+id,'Contribute an assay')]));
+    (makerBox(id)||section('Contribute',snippets([link('#propose/'+id,'Request a badge'),link('#contribute/tools/'+id,'Contribute an assay')])));
   return layout(t.name,line(toolStatus(id))+warningsHere+results+findings,side,crumb('Tools','#tools'));
 }
 function participate(q){

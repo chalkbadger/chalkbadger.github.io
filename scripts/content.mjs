@@ -105,6 +105,7 @@ function checkAssay(a, tools, groups) {
   if (a.measurements !== undefined) checkMeasurements(a.measurements, a.id + '.measurements');
   if (a.badge) {
     text(a.badge.message, a.id + '.badge.message');
+    text(a.badge.caption, a.id + '.badge.caption');
     assert(Number.isInteger(a.badge.group) && groups[a.badge.group], a.id + ' has an unknown badge group');
     assert(states.includes(a.badge.status), a.id + ' has an invalid badge status');
   }
