@@ -11,6 +11,19 @@ const read = (dir, name) => JSON.parse(readFileSync(join(dir, name + '.json'), '
 const write = (dir, name, records) => writeFileSync(join(dir, name + '.json'), JSON.stringify(records, null, 2) + '\n');
 const root = 'https://github.com/chalkbadger/stay-safe/blob/';
 
+// Editors assess the evidence. Catch repeated copy and extra requests before staging.
+function checkDecision(finding, record) {
+  const { id, analysis, action, followups } = finding;
+  assert(Array.isArray(followups) && followups.length <= 1, id + ' needs zero or one follow-up');
+  const seen = new Map();
+  for (const [field, text] of Object.entries({ what: record?.what, analysis, action })) {
+    assert(typeof text === 'string' && text.trim(), id + ' needs ' + field);
+    const key = text.trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '').toLowerCase();
+    assert(!seen.has(key), id + ' ' + field + ' repeats ' + seen.get(key));
+    seen.set(key, field);
+  }
+}
+
 export function prepareBatch(batch, delta, dir = 'content') {
   const { entries, revision } = batch;
   assert(/^[0-9a-f]{40}$/.test(revision) && revision === delta.revisions.staySafe,
@@ -28,6 +41,7 @@ export function prepareBatch(batch, delta, dir = 'content') {
     assert(lead && /^[a-z0-9-]+-[a-f0-9]{6}$/.test(id) &&
       !Object.hasOwn(archive.records, id) && !Object.hasOwn(hashes, id), 'Expected a new incident exactly once');
     assert(['Incident', 'External report', 'Research report'].includes(finding.kind), 'Expected a report');
+    checkDecision(finding, record);
     assert(finding.curated === undefined && finding.incidentId === undefined, 'Source links are assigned automatically');
     const url = finding.kind === 'Incident'
       ? 'https://github.com/' + tools[finding.tool]?.repo + '/issues/' + finding.n : finding.url;
@@ -54,19 +68,23 @@ export function prepareBatch(batch, delta, dir = 'content') {
   return { data, pending: [...pending.keys()] };
 }
 
-export async function applyBatch(batch, dir = 'content', request = fetch) {
+export async function applyBatch(batch, dir = 'content', request = fetch, { checkOnly = false } = {}) {
   const delta = await review({ assays: read(dir, 'assays'), assayHashes: read(dir, 'assay-hashes'),
     incidentHashes: read(dir, 'incident-hashes') }, request);
   const { data, pending } = prepareBatch(batch, delta, dir);
-  for (const [name, rows] of Object.entries(data)) write(dir, name, rows);
+  if (!checkOnly) for (const [name, rows] of Object.entries(data)) write(dir, name, rows);
   return { pending, assays: delta.changes };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  assert(process.argv[2], 'Provide the JSON batch path');
-  const batch = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  const { pending, assays } = await applyBatch(batch);
-  console.log('Prepared ' + batch.entries.length + ' homepage findings.');
+  const args = process.argv.slice(2);
+  const checkOnly = args.includes('--check');
+  const paths = args.filter(arg => !arg.startsWith('-'));
+  assert(paths.length === 1 && args.length === (checkOnly ? 2 : 1), 'Usage: npm run incidents -- [--check] batch.json');
+  const batch = JSON.parse(readFileSync(paths[0], 'utf8'));
+  const { pending, assays } = await applyBatch(batch, 'content', fetch, { checkOnly });
+  console.log((checkOnly ? 'Checked ' : 'Prepared ') + batch.entries.length + ' homepage findings.');
+  if (checkOnly) console.log('No site files changed. Review evidence, consequences and reader checks before approval.');
   if (pending.length) console.log('Still pending: ' + pending.join(', '));
   if (assays.length) console.log('Separate assay changes: ' + assays.length);
 }
