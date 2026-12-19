@@ -26,6 +26,28 @@ jobs:
       - name: Confirm the published copy matches this build
         if: hashFiles('index.html') != ''
         run: cmp preview.html index.html || { echo 'Run npm run snapshot and commit index.html'; exit 1; }
+      - name: Exercise the batch importer against current public sources in a disposable checkout
+        if: startsWith(github.ref, 'refs/heads/editorial/check-')
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { review } from './scripts/review.mjs';
+          const read = name => JSON.parse(readFileSync('content/' + name + '.json', 'utf8'));
+          const delta = await review({ assays: read('assays'), assayHashes: read('assay-hashes'),
+            incidentHashes: read('incident-hashes') });
+          const entries = delta.leads.map(({id, sources}) => ({
+            finding: { id, kind: 'External report', title: 'Fixture ' + id,
+              authors: 'Test fixture', role: 'Source', label: 'Public report', topic: 'actions', url: sources[0],
+              analysis: 'Test fixture for the importer.', action: 'Verify that the reported action took place.', followups: [] },
+            record: { harness: 'Test harness', what: 'Test observation', condition: 'Test condition',
+              control: 'Test control', confidence: 'Reported' }
+          }));
+          if (!entries.length) throw new Error('No pending incidents for the live smoke test');
+          writeFileSync('fixture.json', JSON.stringify({revision: delta.revisions.staySafe, entries}));
+          JS
+          npm run incidents -- fixture.json
+          npm run snapshot
+          node scripts/review.mjs --summary
       - name: Check the public Chalkbadger domain
         if: github.ref == 'refs/heads/main'
         continue-on-error: true
