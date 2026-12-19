@@ -1,20 +1,23 @@
 # Contributing to Chalkbadger
 
-Send the original issue, comment or test. Credit the person who made the observation and link directly to their work. A link and one sentence explaining what it establishes are often enough.
+You can [write a public GitHub issue with Chalkbadger](https://github.com/chalkbadger/chalkbadger.github.io/issues/new/choose) or [suggest work from your own repository](https://chalkbadger.com/#suggest). If the work already exists, leave it where you maintain it. Link to the original issue, exact comment, tagged release or file at a specific commit. Say what it shows and who deserves credit.
 
-**Report security issues to Chalkbadger through [Stay Safe’s private GitHub form](https://github.com/chalkbadger/stay-safe/security/advisories/new).** Report issues in other products privately to their makers. Keep unpublished findings, credentials, customer data and private settings out of this public repository, including its issues, pull requests and build logs.
+**Report vulnerabilities privately.** Use [Stay Safe’s private GitHub form](https://github.com/chalkbadger/stay-safe/security/advisories/new) for Chalkbadger. Report vulnerabilities in other products privately to their makers. Keep unpublished vulnerabilities, credentials, customer data and private settings out of public submissions and linked files.
 
-| I want to… | Where to start | What to include |
-| --- | --- | --- |
-| Share an incident | [Open an incident or correction](https://github.com/chalkbadger/chalkbadger.github.io/issues/new?template=01-incident.md) | The original reporter, date, setup and any correction or follow-up |
-| Ask for advice | [Ask for advice](https://github.com/chalkbadger/chalkbadger.github.io/issues/new?template=02-advice.md) | The action you want to permit and where the agent should stop |
-| Supply evidence | Respond to a finding’s specific request | Your setup, what happened, how you checked and where the workaround stopped working |
-| Request a badge | [Describe the claim](https://github.com/chalkbadger/chalkbadger.github.io/issues/new?template=03-assay.md) | The [published claim, tagged release, exact setup and repeatable test](https://github.com/chalkbadger/assay/blob/main/RULES.md#what-we-need-from-a-toolmaker) |
-| Contribute an assay | Check Findings → Open tests or propose your own test | Link the plan, code or completed test. Credit the author and whoever ran it. |
-| Share a reproduction | Find the result under Badges | Include the assay ID, setup, steps and observation. Matching and different outcomes both help. |
-| Challenge a result | Find the result under Badges | Identify the disputed claim and link repeatable evidence within scope. Use the private route for security findings. |
+## Where to post
 
-The site prepares a GitHub issue with the relevant public links. Review it and choose whether to post it. Submissions are public. Check the [existing issues](https://github.com/chalkbadger/chalkbadger.github.io/issues) first. A submission enters review and cannot publish directly to the site. Public challenges go to the issuer. For Chalkbadger assays, [the rules](https://github.com/chalkbadger/assay/blob/main/RULES.md#challenges) explain how the reviewer decides and where the decision is recorded.
+Check [existing submissions](https://github.com/chalkbadger/chalkbadger.github.io/issues) first. If someone has already reported the same thing, add your observation to that issue.
+
+| Contribution | What helps us review it |
+| --- | --- |
+| [Report an incident or correction](https://github.com/chalkbadger/chalkbadger.github.io/issues/new?template=01-incident.md) | Describe what you observed, when it happened and which tool and setting were involved. For a correction, identify the finding. |
+| [Ask for advice or share experience](https://github.com/chalkbadger/chalkbadger.github.io/issues/new?template=02-advice.md) | Explain what you want the agent to do and where it should stop. |
+| [Propose an assay or share a reproduction](https://github.com/chalkbadger/chalkbadger.github.io/issues/new?template=03-assay.md) | Give the claim or assay ID, setup, steps and any result. Matching and different outcomes both help. |
+| [Request a badge](https://chalkbadger.com/#propose) | Include the [published claim, tagged release, exact setup and repeatable test](https://github.com/chalkbadger/assay/blob/main/RULES.md#what-we-need-from-a-toolmaker). |
+| [Suggest work in another repository](https://github.com/chalkbadger/chalkbadger.github.io/issues/new?template=04-link.md) | Link the public work and explain which finding it supports, changes or adds. Credit the original reporter, author and tester as applicable. |
+| [Challenge a result](https://chalkbadger.com/#badges) | Choose the assay and challenge it with the issuer. Identify the disputed claim and include repeatable evidence or a link to it. |
+
+[Contribute on the site](https://chalkbadger.com/#participate) to prepare a GitHub draft with the relevant links. You decide whether to post it. We review submissions before publishing and credit the original contributors. [Assay’s challenge rules](https://github.com/chalkbadger/assay/blob/main/RULES.md#challenges) explain where decisions are recorded.
 
 ## Editing the site
 

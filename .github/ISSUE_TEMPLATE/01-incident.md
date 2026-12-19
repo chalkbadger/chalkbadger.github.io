@@ -1,14 +1,16 @@
 ---
 name: Incident or correction
-about: Share an original report, correction or published fix.
+about: Report what you observed or correct an existing finding.
 title: "Incident or correction — "
 ---
 
-<!-- Public. Omit private settings, credentials, customer data and undisclosed vulnerabilities. -->
-**Original public report or exact comment**
-Include the reporter and date, or link to the finding you’re correcting.
+<!-- This issue is public. Omit secrets, private settings, customer data and undisclosed vulnerabilities.
+For Chalkbadger, report vulnerabilities privately at https://github.com/chalkbadger/stay-safe/security/advisories/new
+For other products, contact the maker privately. -->
 
-**What happened or changed?**
-Mention the tool, version and relevant setting if known.
+**What happened, or which finding needs a correction?**
 
-**Published fix or follow-up, if any**
+**Tool, version, settings and date, if known**
+
+**Original reporter and public source, if already published**
+Link the exact issue or comment and any published fix.

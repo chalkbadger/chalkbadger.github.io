@@ -1,16 +1,19 @@
 ---
 name: Assay, reproduction or badge request
-about: Link a test or request independent review of one published claim.
+about: Propose a test, share a result or request a badge for a published claim.
 title: "Assay or badge — "
 ---
 
-<!-- Public. Omit private settings, credentials, customer data and undisclosed vulnerabilities. -->
-**Which claim or assay ID?**
-Include a link to the claim, the release and any limits.
+<!-- This issue is public. Omit secrets, private settings, customer data and undisclosed vulnerabilities.
+For Chalkbadger, report vulnerabilities privately at https://github.com/chalkbadger/stay-safe/security/advisories/new
+For other products, contact the maker privately. -->
 
-**What setup should we use?**
+**Claim or assay ID**
+For a badge, link the published claim and tagged release.
 
-**Where is the test or plan?**
-Link a public repository or describe the steps. Include observations if you ran the test.
+**How can someone repeat the test?**
+Describe the setup and steps or link to the test at a specific commit.
+
+**What did you observe, if you ran it?**
 
 **Who wrote the test and who ran it?**

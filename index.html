@@ -86,6 +86,12 @@ aside .section a+p{display:block;margin-top:10px}
 .action:hover{color:white;background:#113d31}
 .send-response,.content>.section ul+p{margin-top:18px}
 .content>.submission-note{margin-top:22px;max-width:62ch}
+.repo-option{margin:19px 0}
+.repo-option summary{font-size:1rem;font-weight:550}
+.repo-form{margin-top:20px;max-width:36rem}
+.repo-form label{display:block;font-weight:600}
+.repo-form input{display:block;width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:white;padding:10px 12px;border:1px solid #70847f;border-radius:4px;margin:7px 0}
+.repo-form button{font-family:inherit;cursor:pointer;border:0;margin-top:17px}
 .refs+.refs{margin-top:8px}
 
 .finding,.content .section .entry{margin-top:18px;border-top:1px solid var(--rule);padding-top:18px;border-bottom:0;padding-bottom:0}
@@ -318,7 +324,7 @@ thead th{background:var(--light);font-size:.92rem;font-weight:600}
   <a href="#questions" class="brand"><img src="data:image/png;base64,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" width="34" height="34" alt="">Chalkbadger</a>
   <div class="footlinks">
     <a href="#settings">How to check my settings</a>
-    <a href="#participate">Contribute</a>
+    <a id="participate-link" href="#participate">Contribute</a>
     <a id="security-report" href="https://github.com/chalkbadger/stay-safe/security/advisories/new">Stay Safe · Private security report</a>
   </div>
  </div>
@@ -365,19 +371,59 @@ function layout(title,body,side,before=''){
 function press(title,url,cls=''){
   return '<a class="action '+cls+'" href="'+url+'">'+title+'</a>';
 }
-function publicDraft(title,context,questions,destination=publicIssues+'/new'){
+const publicNotice='<!-- This issue is public. Keep credentials, private settings, customer data and undisclosed vulnerabilities out of it. -->';
+function issueUrl(destination,title,context,questions){
   const url=new URL(destination);
-  const github=url.hostname==='github.com'&&url.pathname.endsWith('/issues/new');
-  if(github){
-    const notice='<!-- This issue is public. Keep credentials, private settings, customer data and undisclosed vulnerabilities out of it. -->';
-    const prompts=questions.map(question=>'**'+question+'**');
-    url.searchParams.set('title',title);
-    url.searchParams.set('body',[notice,...context.filter(Boolean),...prompts].join('\n\n')+'\n\n');
+  const prompts=questions.map(question=>'**'+question+'**');
+  url.searchParams.set('title',title);
+  url.searchParams.set('body',[publicNotice,...context.filter(Boolean),...prompts].join('\n\n')+'\n\n');
+  return url.href.replaceAll('&','&amp;');
+}
+function repositoryForm(draft){
+  return '<form class="repo-form" data-draft="'+draft+'">'+
+    '<label for="repo-link">Public GitHub link</label>'+
+    '<input id="repo-link" type="url" required maxlength="600" autocomplete="off" spellcheck="false" aria-describedby="repo-help" placeholder="https://github.com/owner/project/…">'+
+    '<p id="repo-help" class="small">Use a public issue, comment, pull request, file or release. Check that the link opens when signed out.</p>'+
+    '<button type="submit" class="action">Continue to GitHub</button></form>';
+}
+function linkedDraft(draft,value){
+  // A link is evidence inside a draft. Never navigate to or fetch the pasted URL.
+  const link=value.trim();
+  if(link.length>600||!/^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+(?:[\/#]|$)/i.test(link)||
+    /[\s?\\<>]|\/(?:\.|%2e){1,2}(?:\/|#|$)|%0[ad]/i.test(link))return null;
+  let source;
+  try{source=new URL(link);}catch{return null;}
+  const [,owner,repo]=source.pathname.split('/');
+  if(!owner||!repo||source.hostname!=='github.com'||source.username||source.password)return null;
+  const url=new URL(draft);
+  if(url.origin!=='https://github.com'||!url.pathname.endsWith('/issues/new'))return null;
+  if(url.searchParams.get('title')==='Suggest work')url.searchParams.set('title','Suggest work — '+owner+'/'+repo);
+  url.searchParams.set('body',url.searchParams.get('body').replace(publicNotice,()=>publicNotice+'\n\n**Original work**\n'+source.href));
+  return url.href;
+}
+function draftNotice(){
+  return '<p class="small submission-note"><strong>GitHub issues are public.</strong> Review the draft before posting. Leave out credentials, customer data and private settings. '+securityGuidance+'</p>';
+}
+function publicDraft(title,context,questions,destination=publicIssues+'/new',linkQuestions){
+  const url=new URL(destination);
+  if(url.hostname!=='github.com'||!url.pathname.endsWith('/issues/new')){
+    return '<p class="small submission-note">'+securityGuidance+'</p><p class="send-response">'+
+      press('Open the issuer’s challenge page',url.href.replaceAll('&','&amp;'))+'</p>';
   }
-  const privacy=(github?'<strong>GitHub issues are public.</strong> Review the draft before posting. ':'')+
-    'Leave out credentials, customer data and private settings. '+securityGuidance;
-  return '<p class="small submission-note">'+privacy+'</p><p class="send-response">'+
-    press(github?'Draft an issue on GitHub':'Open the issuer’s challenge page',url.href.replaceAll('&','&amp;'))+'</p>';
+  const draft=issueUrl(destination,title,context,questions);
+  const linked=issueUrl(destination,title,context,linkQuestions||['What does the linked work show?','Relevant version or setup','Who should we credit?']);
+  return draftNotice()+'<p class="send-response">'+press('Draft an issue on GitHub',draft)+'</p>'+
+    '<details class="repo-option"><summary>Link work from your repository</summary>'+repositoryForm(linked)+'</details>';
+}
+function repositorySuggestion(){
+  const draft=issueUrl(publicIssues+'/new','Suggest work',[],
+    ['What does this show?','Related finding or assay ID, if any','Who should we credit?']);
+  return layout('Suggest work from your repository',
+    '<p class="lead">Keep your report, test or badge in your own repository. Share a link and tell us what it shows.</p>'+
+    draftNotice()+repositoryForm(draft),
+    section('How we use your work','<p>We review the evidence and link to the original author. You keep maintaining the work in your repository.</p>')+
+    section('Challenging a result?', '<p>Start with the '+link('#badges','published badge')+' so your evidence goes to the issuer with the assay ID.</p>'),
+    crumb('Contribute','#participate'));
 }
 const reportedTools=q=>[q.tool,...(q.alsoTools||[])].filter(Boolean);
 const actualReports=id=>cases.filter(q=>!q.tested&&reportedTools(q).includes(id));
@@ -566,11 +612,12 @@ function resultResponse(type,id){
   const title=challenge?'Challenge a result':'Share a reproduction';
   const lead=challenge?'Which part of this claim fails in the tested setup? Send evidence someone else can repeat.':
     'Did you run the same test? Matching results are useful. If yours differed, describe what changed.';
-  const prompts=challenge?['Claim I challenge','Version and setup','Steps to repeat','Expected and observed outcomes','Evidence link']:
-    ['Version and setup I used','Steps or test link','What I observed','Differences from the original run','Evidence link','How to credit me'];
+  const prompts=challenge?['Claim I challenge','Version and setup','Steps to repeat','Expected and observed outcomes','Supporting link, if any']:
+    ['Version and setup I used','Steps or test link','What I observed','Differences from the original run','How to credit me'];
   const request=findingFor(a)?.followups.find(f=>f.kind===type);
   const context=[a.id,a.url,activeResult(a)&&request?.label,'Tested setup — '+a.setup];
-  const draft=publicDraft(challenge?a.id+' challenge':title+' — '+a.id,context,prompts,challenge?a.challenge:undefined);
+  const draft=publicDraft(challenge?a.id+' challenge':title+' — '+a.id,context,prompts,challenge?a.challenge:undefined,
+    [challenge?'Which claim does this challenge?':'Which result did you repeat?','Version and setup','What did you observe?','Who should we credit?']);
   const body='<p class="lead">'+lead+'</p>'+
     section(link(a.url,a.id),'<p>'+(activeResult(a)?a.heading:decision(a))+'</p><p class="meta">'+a.setup+'</p>')+
     section('What to include','<ul>'+prompts.map(p=>'<li>'+p+'</li>').join('')+'</ul>')+draft;
@@ -705,12 +752,20 @@ function singleTool(id){
     section('Contribute',snippets([link('#propose/'+id,'Request a badge'),link('#contribute/tools/'+id,'Contribute an assay')]));
   return layout(t.name,line(toolStatus(id))+warningsHere+results+findings,side,crumb('Tools','#tools'));
 }
-function participate(){
+function participate(q){
+  const a=assays[q?.tested];
+  const here=q?section('About this finding','<p>'+link(questionUrl(q),headline(q))+'</p>'+snippets(a?
+    [link('#reproduce/'+a.id,'Share a reproduction'),link('#challenge/'+a.id,'Challenge this result')]:
+    [link('#evidence/questions/'+q.id,'Suggest a correction'),link('#worked/'+q.id,'Share what worked')])):'';
   return layout('Contribute',
-    '<p class="lead">We review public contributions on GitHub. You can '+link(publicIssues,'browse existing submissions')+' before starting a new one.</p>'+
-    section('Reports',snippets([link('#incident','Share an incident'),link('#evidence','Share a source or a correction')]))+
-    section('Assays',snippets([link('#contribute','Submit a test or an assay'),link('#questions/unanswered','Open tests')]))+
-    section('Badges',snippets([link('#propose','Request a badge'),link('#badges','Reproduce or challenge a result')])),privateReport());
+    '<p class="lead">Write a public GitHub issue with Chalkbadger or point us to work you’ve already published.</p>'+here+
+    section('Post with Chalkbadger',
+      snippets([link('#incident','Report an incident'),link('#evidence','Suggest a correction'),link('#ask','Ask for advice')])+
+      snippets([link('#contribute','Propose an assay'),link('#propose','Request a badge'),link('#badges','Reproduce or challenge a result')]))+
+    section('Already in your repository?',
+      '<p>Send the exact link to a report, test, release or badge. We’ll credit the original authors and link back to their work.</p>'+
+      snippets([link('#suggest','Suggest work from your repository')])),
+    section('Before you post',snippets([link(publicIssues,'Browse existing submissions'),link('#questions/unanswered','See open tests')]))+privateReport());
 }
 function submission(parts){
   const [type,a,b]=parts;
@@ -731,9 +786,9 @@ function submission(parts){
   let title,body,template,other;
   if(type==='incident'){
     title='Share an incident';
-    body='<p class="lead">Link to the first public account of what happened. One sentence about the outcome helps us review it.</p>'+
-      section('What to include','<p>Point to the original reporter or comment. Include the tool and version if known, the action that took place and any published correction or fix.</p>');
-    template=['Original public report or comment','Reporter and date','Tool, version and setup, if known','What happened','Public correction or fix, if any'];
+    body='<p class="lead">Describe what happened to you, or share the original report if someone has already written it up.</p>'+
+      section('What to include','<p>Tell us what you asked the agent to do, what it did and how you checked the outcome. Include the tool, version and relevant settings if known.</p>');
+    template=['What I asked the agent to do','What happened and how I checked','Tool, version and setup, if known','Reporter and date','Original public report or comment, if any','Public correction or fix, if any'];
     other=section('Already reported?',link('#questions/reports','Browse incident reports'));
   }else if(type==='propose'){
     title='Request a badge';
@@ -744,10 +799,10 @@ function submission(parts){
     other=section('For toolmakers',snippets([link(rules+'#what-we-need-from-a-toolmaker','Testing requirements'),link(rules+'#independence-and-money','Funding and independence'),link(rules+'#showing-your-badge','Badge guidelines'),link('#tools','Find an existing result')]));
   }else if(type==='contribute'){
     title='Contribute an assay';
-    body='<p class="lead">Share a test plan, a runnable test or a completed assay. It can stay in your repository.</p>'+
+    body='<p class="lead">Describe a test here or share a plan, runnable test or completed assay from your repository.</p>'+
       section('What does it test?',
         '<p>Describe the claim and setup, what should happen and how someone else can check the outcome. Include any limits or unexpected results.</p>');
-    template=['Link to my plan, test or assay','Claim and limits','Tool, version and setup','How to repeat the test','Results, if run','Who wrote it and who ran it'];
+    template=['Claim and limits','Tool, version and setup','How to repeat the test','Results, if run','Who wrote it and who ran it','Link to my plan, test or assay, if any'];
     other=section('How we use your work','<p>We credit the original authors and testers, link their evidence and label our own verification separately.</p>'+link(rules,'How Assay works'))+
       section('Reran an existing test?',link('#badges','Find the result and share a reproduction'));
   }else if(type==='worked'){
@@ -760,9 +815,9 @@ function submission(parts){
   }else if(type==='evidence'){
     title=warning?'Correct a warning':'Share evidence or a correction';
     body=warning?'<p class="lead">Link to the public fix or correction and identify the versions it covers.</p>':
-      '<p class="lead">Send a link to the original discussion, test, assay or badge. It can stay in your repository.</p>'+
+      '<p class="lead">Tell us what needs correcting or link to the original discussion, test, assay or badge.</p>'+
       section('What would help?','<p>Tell us who wrote it and which finding it adds to or corrects. For a badge, include the result it links to. We credit the original author and label our analysis and tests.</p>');
-    template=['Public link','What this adds or corrects','Affected version or setup, if known'];
+    template=['What this adds or corrects','Affected version or setup, if known','Public link, if any'];
     other=warning?'':section('Challenging an assay?',link('#badges','Find the result and challenge it'));
   }else{
     title='Ask for advice';
@@ -802,10 +857,13 @@ function render(focus=true){
     const safe=parts.every(p=>/^[a-z0-9-]+$/i.test(p)&&!(p in Object.prototype));
     page=submission(safe?parts:[tab]);
     if(tab!=='ask')nav=id==='warnings'?'warnings':id==='tools'||(tab==='propose'&&id!=='questions')?'tools':'questions';
-  }else if(tab==='participate')page=participate();
+  }else if(tab==='participate')page=participate(q);
+  else if(tab==='suggest')page=repositorySuggestion();
   else if(tab==='settings')page=settingsPage();
   else {page=home();nav='questions';listing=true;}
   main.innerHTML=page;
+  const contribute=document.getElementById('participate-link');
+  if(contribute)contribute.setAttribute('href',tab==='questions'&&q?'#participate/'+q.id:'#participate');
   search.hidden=!listing;
   search.placeholder=tab==='tools'?'Search tools or status':tab==='warnings'?'Search warnings or tools':tab==='badges'?'Tool, claim or assay ID':'Tool, setting, reporter or ID';
   search.setAttribute('aria-label',tab==='tools'?'Search tools':tab==='warnings'?'Search warnings':tab==='badges'?'Search badges':'Search findings');
@@ -837,6 +895,19 @@ function filterRows(save=true){
   if(extras)extras.hidden=!!query;
   document.querySelectorAll('.filters a, .topics a, .reset-topic a').forEach(a=>a.hash=a.hash.split('?')[0]+suffix);
 }
+main.addEventListener('input',e=>{
+  if(e.target.id==='repo-link')e.target.setCustomValidity('');
+});
+main.addEventListener('submit',e=>{
+  const form=e.target;
+  if(!form.matches('.repo-form'))return;
+  e.preventDefault();
+  const field=form.querySelector('input');
+  const draft=linkedDraft(form.dataset.draft,field.value);
+  if(draft){location.assign(draft);return;}
+  field.setCustomValidity('Use a public https://github.com/owner/repository link without a query string.');
+  field.reportValidity();
+});
 search.addEventListener('input',()=>filterRows());
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
 window.addEventListener('hashchange',()=>render());

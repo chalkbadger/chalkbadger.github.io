@@ -4,11 +4,13 @@ about: Explain a decision about an agent’s permissions or share a check that h
 title: "Advice — "
 ---
 
-<!-- Public. Omit private settings, credentials, customer data and undisclosed vulnerabilities. -->
-**What should the agent be able to do?**
+<!-- This issue is public. Omit secrets, private settings, customer data and undisclosed vulnerabilities.
+For Chalkbadger, report vulnerabilities privately at https://github.com/chalkbadger/stay-safe/security/advisories/new
+For other products, contact the maker privately. -->
 
-**Where should it stop?**
+**What should the agent do and where should it stop?**
 
 **Tool and version, if known**
 
-**What you tried and how you checked, if applicable**
+**What have you tried?**
+Describe your check or link to an existing public discussion.

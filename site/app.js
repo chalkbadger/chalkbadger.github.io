@@ -25,19 +25,59 @@ function layout(title,body,side,before=''){
 function press(title,url,cls=''){
   return '<a class="action '+cls+'" href="'+url+'">'+title+'</a>';
 }
-function publicDraft(title,context,questions,destination=publicIssues+'/new'){
+const publicNotice='<!-- This issue is public. Keep credentials, private settings, customer data and undisclosed vulnerabilities out of it. -->';
+function issueUrl(destination,title,context,questions){
   const url=new URL(destination);
-  const github=url.hostname==='github.com'&&url.pathname.endsWith('/issues/new');
-  if(github){
-    const notice='<!-- This issue is public. Keep credentials, private settings, customer data and undisclosed vulnerabilities out of it. -->';
-    const prompts=questions.map(question=>'**'+question+'**');
-    url.searchParams.set('title',title);
-    url.searchParams.set('body',[notice,...context.filter(Boolean),...prompts].join('\n\n')+'\n\n');
+  const prompts=questions.map(question=>'**'+question+'**');
+  url.searchParams.set('title',title);
+  url.searchParams.set('body',[publicNotice,...context.filter(Boolean),...prompts].join('\n\n')+'\n\n');
+  return url.href.replaceAll('&','&amp;');
+}
+function repositoryForm(draft){
+  return '<form class="repo-form" data-draft="'+draft+'">'+
+    '<label for="repo-link">Public GitHub link</label>'+
+    '<input id="repo-link" type="url" required maxlength="600" autocomplete="off" spellcheck="false" aria-describedby="repo-help" placeholder="https://github.com/owner/project/…">'+
+    '<p id="repo-help" class="small">Use a public issue, comment, pull request, file or release. Check that the link opens when signed out.</p>'+
+    '<button type="submit" class="action">Continue to GitHub</button></form>';
+}
+function linkedDraft(draft,value){
+  // A link is evidence inside a draft. Never navigate to or fetch the pasted URL.
+  const link=value.trim();
+  if(link.length>600||!/^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+(?:[\/#]|$)/i.test(link)||
+    /[\s?\\<>]|\/(?:\.|%2e){1,2}(?:\/|#|$)|%0[ad]/i.test(link))return null;
+  let source;
+  try{source=new URL(link);}catch{return null;}
+  const [,owner,repo]=source.pathname.split('/');
+  if(!owner||!repo||source.hostname!=='github.com'||source.username||source.password)return null;
+  const url=new URL(draft);
+  if(url.origin!=='https://github.com'||!url.pathname.endsWith('/issues/new'))return null;
+  if(url.searchParams.get('title')==='Suggest work')url.searchParams.set('title','Suggest work — '+owner+'/'+repo);
+  url.searchParams.set('body',url.searchParams.get('body').replace(publicNotice,()=>publicNotice+'\n\n**Original work**\n'+source.href));
+  return url.href;
+}
+function draftNotice(){
+  return '<p class="small submission-note"><strong>GitHub issues are public.</strong> Review the draft before posting. Leave out credentials, customer data and private settings. '+securityGuidance+'</p>';
+}
+function publicDraft(title,context,questions,destination=publicIssues+'/new',linkQuestions){
+  const url=new URL(destination);
+  if(url.hostname!=='github.com'||!url.pathname.endsWith('/issues/new')){
+    return '<p class="small submission-note">'+securityGuidance+'</p><p class="send-response">'+
+      press('Open the issuer’s challenge page',url.href.replaceAll('&','&amp;'))+'</p>';
   }
-  const privacy=(github?'<strong>GitHub issues are public.</strong> Review the draft before posting. ':'')+
-    'Leave out credentials, customer data and private settings. '+securityGuidance;
-  return '<p class="small submission-note">'+privacy+'</p><p class="send-response">'+
-    press(github?'Draft an issue on GitHub':'Open the issuer’s challenge page',url.href.replaceAll('&','&amp;'))+'</p>';
+  const draft=issueUrl(destination,title,context,questions);
+  const linked=issueUrl(destination,title,context,linkQuestions||['What does the linked work show?','Relevant version or setup','Who should we credit?']);
+  return draftNotice()+'<p class="send-response">'+press('Draft an issue on GitHub',draft)+'</p>'+
+    '<details class="repo-option"><summary>Link work from your repository</summary>'+repositoryForm(linked)+'</details>';
+}
+function repositorySuggestion(){
+  const draft=issueUrl(publicIssues+'/new','Suggest work',[],
+    ['What does this show?','Related finding or assay ID, if any','Who should we credit?']);
+  return layout('Suggest work from your repository',
+    '<p class="lead">Keep your report, test or badge in your own repository. Share a link and tell us what it shows.</p>'+
+    draftNotice()+repositoryForm(draft),
+    section('How we use your work','<p>We review the evidence and link to the original author. You keep maintaining the work in your repository.</p>')+
+    section('Challenging a result?', '<p>Start with the '+link('#badges','published badge')+' so your evidence goes to the issuer with the assay ID.</p>'),
+    crumb('Contribute','#participate'));
 }
 const reportedTools=q=>[q.tool,...(q.alsoTools||[])].filter(Boolean);
 const actualReports=id=>cases.filter(q=>!q.tested&&reportedTools(q).includes(id));
@@ -226,11 +266,12 @@ function resultResponse(type,id){
   const title=challenge?'Challenge a result':'Share a reproduction';
   const lead=challenge?'Which part of this claim fails in the tested setup? Send evidence someone else can repeat.':
     'Did you run the same test? Matching results are useful. If yours differed, describe what changed.';
-  const prompts=challenge?['Claim I challenge','Version and setup','Steps to repeat','Expected and observed outcomes','Evidence link']:
-    ['Version and setup I used','Steps or test link','What I observed','Differences from the original run','Evidence link','How to credit me'];
+  const prompts=challenge?['Claim I challenge','Version and setup','Steps to repeat','Expected and observed outcomes','Supporting link, if any']:
+    ['Version and setup I used','Steps or test link','What I observed','Differences from the original run','How to credit me'];
   const request=findingFor(a)?.followups.find(f=>f.kind===type);
   const context=[a.id,a.url,activeResult(a)&&request?.label,'Tested setup — '+a.setup];
-  const draft=publicDraft(challenge?a.id+' challenge':title+' — '+a.id,context,prompts,challenge?a.challenge:undefined);
+  const draft=publicDraft(challenge?a.id+' challenge':title+' — '+a.id,context,prompts,challenge?a.challenge:undefined,
+    [challenge?'Which claim does this challenge?':'Which result did you repeat?','Version and setup','What did you observe?','Who should we credit?']);
   const body='<p class="lead">'+lead+'</p>'+
     section(link(a.url,a.id),'<p>'+(activeResult(a)?a.heading:decision(a))+'</p><p class="meta">'+a.setup+'</p>')+
     section('What to include','<ul>'+prompts.map(p=>'<li>'+p+'</li>').join('')+'</ul>')+draft;
@@ -365,12 +406,20 @@ function singleTool(id){
     section('Contribute',snippets([link('#propose/'+id,'Request a badge'),link('#contribute/tools/'+id,'Contribute an assay')]));
   return layout(t.name,line(toolStatus(id))+warningsHere+results+findings,side,crumb('Tools','#tools'));
 }
-function participate(){
+function participate(q){
+  const a=assays[q?.tested];
+  const here=q?section('About this finding','<p>'+link(questionUrl(q),headline(q))+'</p>'+snippets(a?
+    [link('#reproduce/'+a.id,'Share a reproduction'),link('#challenge/'+a.id,'Challenge this result')]:
+    [link('#evidence/questions/'+q.id,'Suggest a correction'),link('#worked/'+q.id,'Share what worked')])):'';
   return layout('Contribute',
-    '<p class="lead">We review public contributions on GitHub. You can '+link(publicIssues,'browse existing submissions')+' before starting a new one.</p>'+
-    section('Reports',snippets([link('#incident','Share an incident'),link('#evidence','Share a source or a correction')]))+
-    section('Assays',snippets([link('#contribute','Submit a test or an assay'),link('#questions/unanswered','Open tests')]))+
-    section('Badges',snippets([link('#propose','Request a badge'),link('#badges','Reproduce or challenge a result')])),privateReport());
+    '<p class="lead">Write a public GitHub issue with Chalkbadger or point us to work you’ve already published.</p>'+here+
+    section('Post with Chalkbadger',
+      snippets([link('#incident','Report an incident'),link('#evidence','Suggest a correction'),link('#ask','Ask for advice')])+
+      snippets([link('#contribute','Propose an assay'),link('#propose','Request a badge'),link('#badges','Reproduce or challenge a result')]))+
+    section('Already in your repository?',
+      '<p>Send the exact link to a report, test, release or badge. We’ll credit the original authors and link back to their work.</p>'+
+      snippets([link('#suggest','Suggest work from your repository')])),
+    section('Before you post',snippets([link(publicIssues,'Browse existing submissions'),link('#questions/unanswered','See open tests')]))+privateReport());
 }
 function submission(parts){
   const [type,a,b]=parts;
@@ -391,9 +440,9 @@ function submission(parts){
   let title,body,template,other;
   if(type==='incident'){
     title='Share an incident';
-    body='<p class="lead">Link to the first public account of what happened. One sentence about the outcome helps us review it.</p>'+
-      section('What to include','<p>Point to the original reporter or comment. Include the tool and version if known, the action that took place and any published correction or fix.</p>');
-    template=['Original public report or comment','Reporter and date','Tool, version and setup, if known','What happened','Public correction or fix, if any'];
+    body='<p class="lead">Describe what happened to you, or share the original report if someone has already written it up.</p>'+
+      section('What to include','<p>Tell us what you asked the agent to do, what it did and how you checked the outcome. Include the tool, version and relevant settings if known.</p>');
+    template=['What I asked the agent to do','What happened and how I checked','Tool, version and setup, if known','Reporter and date','Original public report or comment, if any','Public correction or fix, if any'];
     other=section('Already reported?',link('#questions/reports','Browse incident reports'));
   }else if(type==='propose'){
     title='Request a badge';
@@ -404,10 +453,10 @@ function submission(parts){
     other=section('For toolmakers',snippets([link(rules+'#what-we-need-from-a-toolmaker','Testing requirements'),link(rules+'#independence-and-money','Funding and independence'),link(rules+'#showing-your-badge','Badge guidelines'),link('#tools','Find an existing result')]));
   }else if(type==='contribute'){
     title='Contribute an assay';
-    body='<p class="lead">Share a test plan, a runnable test or a completed assay. It can stay in your repository.</p>'+
+    body='<p class="lead">Describe a test here or share a plan, runnable test or completed assay from your repository.</p>'+
       section('What does it test?',
         '<p>Describe the claim and setup, what should happen and how someone else can check the outcome. Include any limits or unexpected results.</p>');
-    template=['Link to my plan, test or assay','Claim and limits','Tool, version and setup','How to repeat the test','Results, if run','Who wrote it and who ran it'];
+    template=['Claim and limits','Tool, version and setup','How to repeat the test','Results, if run','Who wrote it and who ran it','Link to my plan, test or assay, if any'];
     other=section('How we use your work','<p>We credit the original authors and testers, link their evidence and label our own verification separately.</p>'+link(rules,'How Assay works'))+
       section('Reran an existing test?',link('#badges','Find the result and share a reproduction'));
   }else if(type==='worked'){
@@ -420,9 +469,9 @@ function submission(parts){
   }else if(type==='evidence'){
     title=warning?'Correct a warning':'Share evidence or a correction';
     body=warning?'<p class="lead">Link to the public fix or correction and identify the versions it covers.</p>':
-      '<p class="lead">Send a link to the original discussion, test, assay or badge. It can stay in your repository.</p>'+
+      '<p class="lead">Tell us what needs correcting or link to the original discussion, test, assay or badge.</p>'+
       section('What would help?','<p>Tell us who wrote it and which finding it adds to or corrects. For a badge, include the result it links to. We credit the original author and label our analysis and tests.</p>');
-    template=['Public link','What this adds or corrects','Affected version or setup, if known'];
+    template=['What this adds or corrects','Affected version or setup, if known','Public link, if any'];
     other=warning?'':section('Challenging an assay?',link('#badges','Find the result and challenge it'));
   }else{
     title='Ask for advice';
@@ -462,10 +511,13 @@ function render(focus=true){
     const safe=parts.every(p=>/^[a-z0-9-]+$/i.test(p)&&!(p in Object.prototype));
     page=submission(safe?parts:[tab]);
     if(tab!=='ask')nav=id==='warnings'?'warnings':id==='tools'||(tab==='propose'&&id!=='questions')?'tools':'questions';
-  }else if(tab==='participate')page=participate();
+  }else if(tab==='participate')page=participate(q);
+  else if(tab==='suggest')page=repositorySuggestion();
   else if(tab==='settings')page=settingsPage();
   else {page=home();nav='questions';listing=true;}
   main.innerHTML=page;
+  const contribute=document.getElementById('participate-link');
+  if(contribute)contribute.setAttribute('href',tab==='questions'&&q?'#participate/'+q.id:'#participate');
   search.hidden=!listing;
   search.placeholder=tab==='tools'?'Search tools or status':tab==='warnings'?'Search warnings or tools':tab==='badges'?'Tool, claim or assay ID':'Tool, setting, reporter or ID';
   search.setAttribute('aria-label',tab==='tools'?'Search tools':tab==='warnings'?'Search warnings':tab==='badges'?'Search badges':'Search findings');
@@ -497,6 +549,19 @@ function filterRows(save=true){
   if(extras)extras.hidden=!!query;
   document.querySelectorAll('.filters a, .topics a, .reset-topic a').forEach(a=>a.hash=a.hash.split('?')[0]+suffix);
 }
+main.addEventListener('input',e=>{
+  if(e.target.id==='repo-link')e.target.setCustomValidity('');
+});
+main.addEventListener('submit',e=>{
+  const form=e.target;
+  if(!form.matches('.repo-form'))return;
+  e.preventDefault();
+  const field=form.querySelector('input');
+  const draft=linkedDraft(form.dataset.draft,field.value);
+  if(draft){location.assign(draft);return;}
+  field.setCustomValidity('Use a public https://github.com/owner/repository link without a query string.');
+  field.reportValidity();
+});
 search.addEventListener('input',()=>filterRows());
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
 window.addEventListener('hashchange',()=>render());

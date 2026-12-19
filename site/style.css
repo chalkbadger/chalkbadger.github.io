@@ -78,6 +78,12 @@ aside .section a+p{display:block;margin-top:10px}
 .action:hover{color:white;background:#113d31}
 .send-response,.content>.section ul+p{margin-top:18px}
 .content>.submission-note{margin-top:22px;max-width:62ch}
+.repo-option{margin:19px 0}
+.repo-option summary{font-size:1rem;font-weight:550}
+.repo-form{margin-top:20px;max-width:36rem}
+.repo-form label{display:block;font-weight:600}
+.repo-form input{display:block;width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:white;padding:10px 12px;border:1px solid #70847f;border-radius:4px;margin:7px 0}
+.repo-form button{font-family:inherit;cursor:pointer;border:0;margin-top:17px}
 .refs+.refs{margin-top:8px}
 
 .finding,.content .section .entry{margin-top:18px;border-top:1px solid var(--rule);padding-top:18px;border-bottom:0;padding-bottom:0}

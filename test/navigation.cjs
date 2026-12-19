@@ -17,7 +17,7 @@ if (bundle && bundle!=='-'){
   assert(content.includes(index.match(/<nav aria-label="Main">[\s\S]*?<\/nav>/)[0]),'embedded navigation matches dist files');
 }
 const element=()=>({attrs:{},handlers:{},addEventListener(name,fn){this.handlers[name]=fn;},setAttribute(name,value){this.attrs[name]=value;},removeAttribute(name){delete this.attrs[name];},focus(){},scrollIntoView(){}});
-const input=element(),skip=element(),main={...element(),innerHTML:'',querySelector(tag){
+const input=element(),skip=element(),participate=element(),main={...element(),innerHTML:'',querySelector(tag){
  const found=this.innerHTML.match(new RegExp('<'+tag+'(?: [^>]*)?>([\\s\\S]*?)</'+tag+'>'));return found?{textContent:found[1].replace(/<[^>]*>/g,'')}:null;
 }};
 const tabs=Array.from(index.matchAll(/<a[^>]*href="#([^"]+)"[^>]*data-tab="([^"]+)"[^>]*>([^<]*)<\/a>/g),m=>({...element(),url:'#'+m[1],dataset:{tab:m[2]},label:m[3]}));
@@ -26,6 +26,7 @@ const location=offline?{protocol:'file:',hostname:'',hash:''}:{protocol:'https:'
 const history={replaceState(_s,_t,url){assert(!offline,'local files cannot replace browser history');location.hash=url;}};
 const document={querySelector(q){return q==='#search'?input:q==='.skip'?skip:null;},querySelectorAll(q){return q==='[data-tab]'?tabs:[];},getElementById(id){
  if(id==='main')return main;
+ if(id==='participate-link')return participate;
  if(id==='security-report')return {getAttribute:name=>name==='href'?privateReportUrl:null};
  if(!main.innerHTML.includes('id="'+id+'"'))return null;
  if(id!=='results')return element();
@@ -238,11 +239,47 @@ function issueDraft(html, destination='https://github.com/chalkbadger/chalkbadge
  return params;
 }
 const contributePage=page('#participate');
+assert(index.includes('id="participate-link" href="#participate"'));
+assert(contributePage.includes('href="#suggest"')&&contributePage.includes('Post with Chalkbadger'));
+const repoForm=html=>html.match(/data-draft="([^"]+)"/)[1].replaceAll('&amp;','&');
+const suggestion=page('#suggest');
+assert(suggestion.includes('GitHub issues are public.')&&suggestion.includes(privateReportUrl));
+const publicLink='https://github.com/example/demo/issues/4#issuecomment-127';
+function submitRepo(html,value){
+ let prevented=false, result=null, error='';
+ const field={value,setCustomValidity:s=>{error=s;},reportValidity(){}};
+ const target={matches:sel=>sel==='.repo-form',querySelector:()=>field,dataset:{draft:repoForm(html)}};
+ location.assign=url=>{result=new URL(url);};
+ main.handlers.submit({target,preventDefault:()=>{prevented=true;}});
+ delete location.assign;
+ assert(prevented);
+ if(!result)assert(error);
+ return result;
+}
+for(const link of [publicLink,'https://github.com/example/demo','https://github.com/example/demo/blob/abc/test.py#L2-L6',
+ 'https://github.com/example/demo/pull/5','https://github.com/example/demo/releases/tag/v1.0']){
+ const draft=submitRepo(suggestion,link);
+ assert.equal(draft.origin+draft.pathname,'https://github.com/chalkbadger/chalkbadger.github.io/issues/new');
+ assert.equal(draft.searchParams.get('title'),'Suggest work — example/demo');
+ assert(draft.searchParams.get('body').includes(link)&&draft.searchParams.get('body').includes('Who should we credit?'));
+}
+for(const bad of ['','file:///private/report','https://github.com/user','https://other.example/repo/path',
+ 'https://github.com.example.com/team/project','https://token@github.com/team/project','https://github.com/team/project?token=private',
+ 'https://github.com/team/../repo','https://github.com/team/%2e%2e/repo','https://github.com/team/repo/%0Aextra']){
+ assert.equal(submitRepo(suggestion,bad),null);
+}
+page('#questions/turns');
+assert.equal(participate.attrs.href,'#participate/turns');
+assert(page(participate.attrs.href).includes('#evidence/questions/turns'));
+const correction=submitRepo(page('#evidence/questions/turns?q=private'),publicLink);
+assert(correction.searchParams.get('body').includes(publicLink)&&!correction.searchParams.get('body').includes('q=private'));
+assert.equal(participate.attrs.href,'#participate');
+console.log('PASS original submissions, contextual links, repository attribution and invalid links');
 for(const route of ['#incident','#evidence','#contribute','#propose']){
  assert(contributePage.includes('href="'+route+'"'));
  issueDraft(page(route));
 }
-assert(issueDraft(page('#incident')).get('body').includes('Original public report or comment'));
+assert(issueDraft(page('#incident')).get('body').includes('Original public report or comment, if any'));
 assert(issueDraft(page('#worked')).get('body').includes('How I checked the result'));
 assert(page('#evidence/warnings/unknown').includes('Warning not found'));
 for(const a of badges){
@@ -255,6 +292,13 @@ for(const a of badges){
    const issue=issueDraft(challenge,a.challenge);
    assert(issue.get('title').includes(a.id));
    assert(issue.get('body').includes(a.id));
+   const linked=submitRepo(challenge,publicLink);
+   assert.equal(linked.origin+linked.pathname,a.challenge.split('?')[0]);
+   for(const value of [a.id,publicLink,a.setup,'Which claim'])assert(linked.searchParams.get('body').includes(value));
+   const finding=records.find(q=>q.tested&&run('assays['+q.tested+'].id')===a.id);
+   page('#questions/'+finding.id);
+   const hub=page(participate.attrs.href);
+   assert(hub.includes('#challenge/'+a.id)&&hub.includes('#reproduce/'+a.id));
  }
 }
 for(const q of run('cases')){
