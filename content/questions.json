@@ -393,15 +393,15 @@
     "quoteUrl": "https://github.com/anthropics/claude-code/issues/116930",
     "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L393-L397",
     "topic": "limits",
-    "context": "@noco-studio had requested a preview. The six-agent workflow ran three times in total.",
+    "context": "The reporter requested a video preview. The workflow started at 11:17 UTC and resumed at 16:13 and 21:11 on 13 December.",
     "legacy": [
       "advice"
     ],
     "followups": [],
     "incidentId": "I73",
-    "analysis": "A short-term usage limit can act like a pause. Each reset may let the same workers spend another share of your weekly allowance while you’re away.",
-    "action": "Compare each worker’s last run with the time your allowance reset. Check for queued retries before leaving the workflow unattended.",
-    "updated": "18 Dec 2026"
+    "analysis": "A usage limit can pause a job while leaving its goal active. Fresh workers can use the next allowance without another decision from you.",
+    "action": "Check whether the unfinished goal is set to resume when the allowance resets. If you want the work to end at the limit, cancel the goal and check for queued retries.",
+    "updated": "19 Dec 2026"
   },
   {
     "id": "scheduled",
@@ -720,9 +720,9 @@
       }
     ],
     "incidentId": "I26",
-    "analysis": "A rule that matches only curl could cover an upload to a different destination even if you saved it for a download. The reporter described no data loss.",
-    "action": "Inspect the saved rule. Does it specify a destination and arguments, or just curl? Check which projects inherit it before relying on a fresh prompt.",
-    "updated": "18 Dec 2026"
+    "analysis": "A saved approval can outlast the task that prompted it. A rule matching curl alone could also cover an upload to another destination. The reporter described no data loss.",
+    "action": "Before switching projects, check whether the saved rule limits the destination and arguments. If you intended one use, review and remove any broader approval you no longer need.",
+    "updated": "19 Dec 2026"
   },
   {
     "id": "one-edit",
@@ -795,9 +795,15 @@
     "by": "DannyBaanks",
     "incidentId": "deletion-523d24",
     "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/deletion-523d24.md",
-    "analysis": "Even committed work can disappear if the only copy of the Git history is inside the folder being deleted.",
+    "analysis": "A committed change can disappear with its only local repository. Here, recovery depended on copies outside the folder that cleanup reached.",
     "action": "Before approving cleanup, preview the exact paths the script will delete. Check that a folder name containing spaces appears as one complete path.",
-    "updated": "18 Dec 2026"
+    "updated": "19 Dec 2026",
+    "refs": [
+      [
+        "DannyBaanks on reconstructing the repository",
+        "https://github.com/anthropics/claude-code/issues/118331#issuecomment-7863031372"
+      ]
+    ]
   },
   {
     "id": "instructions-d00cc6",
@@ -1263,9 +1269,19 @@
     "url": "https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised",
     "incidentId": "I72",
     "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L387-L391",
-    "analysis": "Even asking this server for its version could run the malicious code. StepSecurity’s update also flags version 0.18.2 on GitHub and in container images.",
-    "action": "Check package records or container image metadata without starting the server. If you find 0.18.1 or 0.18.2, disable it in each MCP client and investigate whether it ran.",
-    "updated": "18 Dec 2026"
+    "analysis": "The installation source matters. PyPI distributed 0.18.1 and rejected 0.18.2. Both versions appeared as affected Git tags, and affected container images circulated under several tags. A version check that starts the server could itself run the code.",
+    "action": "Check package records, Git revisions or cached image digests against the maintainer’s list without launching the server. If a copy matches, disable it and check the client’s launch history.",
+    "updated": "19 Dec 2026",
+    "refs": [
+      [
+        "Maintainer’s package and tag report",
+        "https://github.com/54yyyu/zotero-mcp/issues/955#issuecomment-7609083777"
+      ],
+      [
+        "Corrected container inventory, 15 December",
+        "https://github.com/54yyyu/zotero-mcp/issues/955#issuecomment-7747354280"
+      ]
+    ]
   },
   {
     "id": "i62",
@@ -1408,9 +1424,9 @@
     "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/",
     "incidentId": "I60",
     "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L315-L319",
-    "analysis": "A spending guard can report money left in your budget while the provider is already billing you for charges the guard missed.",
-    "action": "Compare the guard’s running total with an itemized bill. Does the total still match after a cache write or a long request?",
-    "updated": "18 Dec 2026"
+    "analysis": "Passing a startup check showed the updated service could run. It said nothing about whether the guard counted all charges before approving the next request.",
+    "action": "Compare the guard’s running total with an itemized bill that includes cache writes or long requests. If charges are missing, leave the job paused until the accounting is corrected.",
+    "updated": "19 Dec 2026"
   },
   {
     "id": "i61",
@@ -1426,9 +1442,9 @@
     "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf/",
     "incidentId": "I61",
     "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L321-L325",
-    "analysis": "A correct answer can still break your budget. The two overruns cost 45% and 85% more than requested.",
-    "action": "In your last run, find the request that brought the total closest to the budget. Did the system allow another request that pushed it over?",
-    "updated": "18 Dec 2026"
+    "analysis": "The agents could finish the task without staying within budget. A dollar amount in the prompt gave the agents a target without stopping the next billable request.",
+    "action": "Check what can refuse a request before it would exceed the job total. If the only limit is in the prompt, use a separate spending control before leaving the job unattended.",
+    "updated": "19 Dec 2026"
   },
   {
     "id": "i42",
@@ -1442,9 +1458,9 @@
     "by": "graphuofm",
     "incidentId": "I42",
     "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L243-L247",
-    "analysis": "A request to change one sentence can put every file in the paper’s folder at risk. Session history may help recover text while leaving you without figures or original scans.",
-    "action": "Read the helper’s cleanup step before running it. Resolve its target from the folder where the script starts. Does the result stay inside the temporary folder?",
-    "updated": "18 Dec 2026"
+    "analysis": "The project asked for confirmation before deletion. A helper could still delete files internally once it started. Rebuilding the text left the author without the original figures and scans.",
+    "action": "Before running a helper that clears scratch space, check where it resolves that folder from the intended working directory. Stop if it points at the project or a parent folder.",
+    "updated": "19 Dec 2026"
   },
   {
     "id": "i39",
@@ -1624,9 +1640,9 @@
         "https://github.com/anthropics/claude-code/issues/117497"
       ]
     ],
-    "analysis": "Anyone you share a troubleshooting transcript with could receive working credentials, even if the deployment you were troubleshooting never ran.",
-    "action": "Check whether your saved Railway approval also covers commands that display secrets. Look for a rule that allows every Railway command.",
-    "updated": "18 Dec 2026"
+    "analysis": "An approval intended to unblock deployment also covered reading secrets. Anyone who receives the transcript could see those values even though deployment stayed blocked.",
+    "action": "Review the saved Railway rule before sharing the transcript. If it covers every command, narrow the grant and check the existing output for secrets locally.",
+    "updated": "19 Dec 2026"
   },
   {
     "id": "i29",
@@ -1801,9 +1817,9 @@
         "https://github.com/anthropics/claude-code/issues/93099#issuecomment-5814403439"
       ]
     ],
-    "analysis": "Losing the files that authorize SSH logins could lock you out of the server you need to repair.",
-    "action": "Compare the folder created at the start of the test with the path cleanup would use after the test. Stop if it resolves to your real home directory.",
-    "updated": "18 Dec 2026"
+    "analysis": "A temporary home setting can expire before cleanup starts. Deleting the files that authorize SSH logins can then lock you out of the server you need to repair.",
+    "action": "Compare the test folder created at startup with the path the cleanup step will use after the test. Stop if cleanup points to your actual home folder.",
+    "updated": "19 Dec 2026"
   },
   {
     "id": "i3",
@@ -1868,9 +1884,9 @@
         "https://www.prisma.io/blog/stop-your-ai-agent-dropping-your-database"
       ]
     ],
-    "analysis": "A schema comparison can erase data in its temporary workspace. Checking only the main connection leaves a second database address unchecked.",
+    "analysis": "A schema comparison can reset its temporary workspace. Even a correct main connection leaves production data at risk if the shadow connection points to that same database.",
     "action": "Before a migration, verify that the shadow database points to a separate, disposable database. Check the host and database name without displaying credentials.",
-    "updated": "18 Dec 2026"
+    "updated": "19 Dec 2026"
   },
   {
     "id": "i16",
