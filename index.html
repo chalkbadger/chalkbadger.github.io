@@ -779,8 +779,8 @@ function toolmakers(){
       '<p>Being tested isn’t an accusation. Payment never changes a result. Each assay page names who paid, if anyone. '+link(rules+'#independence-and-money','Funding and independence')+'</p>')+
     section('When a test gets around your control','<p>We tell you privately first. We follow your disclosure policy, or give you 14 days’ notice when you have none, before it appears on any page. '+link(rules+'#publishing','Publishing rules')+'</p>')+
     section('What you can do','<ul><li><strong>Review our results.</strong> Tell us what we got wrong, what we missed and what your users want tested next. '+link(gh+'chalkbadger/assay/issues/new','Open an issue')+' that names the assay ID. '+link('#tools','Find your tool')+' to see its assays.</li>'+
-      '<li><strong>Claim your badge.</strong> Each assay page has the markdown. Put it next to the feature it covers.</li>'+
-      '<li><strong>Keep it current.</strong> A badge names one release. When you ship a newer one, the badge turns yellow until we test it. Send us a release candidate, and we’ll rerun the assay before you ship.</li></ul>'+
+      '<li><strong>Claim your badge.</strong> '+link('#tools','Find your tool')+' here to copy the badge markdown. Put it next to the feature it covers.</li>'+
+      '<li><strong>Keep it current.</strong> A badge names one release. When you ship a newer one, the badge turns yellow. It turns green again when we assay the new release. Send us a release candidate, and we’ll rerun the assay before you ship.</li></ul>'+
       '<p>Assay is in alpha. '+link(rules,'The rules')+' say how testing, publishing and challenges work.</p>');
   const side=section('For toolmakers',snippets([link('#tools','Find your tool'),link('#propose','Request a badge'),link(rules+'#showing-your-badge','Badge guidelines'),link(board,'Chalkboard')]));
   return layout('Why we test your tool',body,side,crumb('Tools','#tools'));
