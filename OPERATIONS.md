@@ -13,6 +13,17 @@ Run `npm run review -- --all` for a human-readable comparison. To capture exact 
 3. Copy only the reviewed entries from `incidentHashes` and `assayHashes` into their matching files. Update the incident `revision` to `revisions.staySafe` when the archive has been reconciled. The assay report hash covers its full folder, including history and evidence. The other two fields track the badge file and the Chalkboard row, including challenges.
 4. Run `npm run snapshot` and repeat the comparison. Investigate remaining differences before claiming the site is current. Commit the content and root snapshot together. A maintainer reviews the changes before merging. GitHub Pages serves the merged snapshot.
 
+## Bringing a batch to the homepage
+
+Collect new incident IDs from the merged Stay Safe batches in one review. Recheck the source replies, settings, reporting dates and any fixes. Draft the actual headline, byline, consequence and check a reader can perform. Keep the full source report in Stay Safe. A draft belongs in the agreed review channel until it is cleared for a public GitHub branch.
+
+The batch is JSON with `revision` set to the full Stay Safe commit and an ordered `entries` array. Each entry pairs a `finding` shaped like a questions.json report with its `record` from incidents.json. Use the incident filename stem for `finding.id`. Omit `curated` and `incidentId` since the importer assigns both. The first entry leads the homepage. For an example, see [the batch test](test/incident-batch.test.mjs).
+
+- Run `npm run incidents -- /path/to/batch.json` in a clean checkout followed by `npm run snapshot`. This checks the pinned revision against the current public catalog, validates each original citation and checks the proposed records before changing the three content files. The snapshot runs the test suite and builds index.html.
+- Alternatively, on a branch from current main named `editorial/incidents-YYYY-MM-DD`, the designated editor can commit just `incident-batch.json` at the root. The [preparation workflow](.github/workflows/incident-batch.yml) runs the same commands using main's code and replaces the staging file with the four tested files on that branch. Its history is public. Open a website PR only after the preparation succeeds. To revise, resubmit the full intended batch to that branch on the latest base. A newer Stay Safe revision requires a new source check.
+- A held report stays outstanding. The archive revision advances only when all new incidents have been reconciled. Corrections, removals, legacy sections and new tools require separate review. Assay changes remain separate.
+- Review the four-file diff and successful site checks before merging. Never merge the staging file. Only a merge to main publishes the homepage. Confirm Pages succeeded and check the live finding links.
+
 ## Public submissions
 
 Triage [site issues](https://github.com/chalkbadger/chalkbadger.github.io/issues) by the decision the contributor needs. Check for an existing finding or issue. Verify the original report and link corrections to that record. Send reproducible challenges to the issuer and retain the decision in the test history. A submission alone cannot establish an incident, warning or badge. Follow [the security policy](SECURITY.md) for confidential disclosures. Never paste a private report into an issue or review summary.

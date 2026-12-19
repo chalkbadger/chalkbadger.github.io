@@ -8,6 +8,7 @@
     "test": "npm run build && node test/navigation.cjs && node test/navigation.cjs --offline && node --test test/*.test.mjs",
     "snapshot": "npm test && node -e \"require('node:fs').copyFileSync('preview.html','index.html')\"",
     "start": "npm run build && node scripts/serve.mjs",
+    "incidents": "node scripts/incident-batch.mjs",
     "review": "node scripts/review.mjs",
     "domain": "node scripts/domain.mjs"
   }

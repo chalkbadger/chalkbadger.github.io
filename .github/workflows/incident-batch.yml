@@ -1,0 +1,47 @@
+name: Prepare incident batch
+on:
+  push:
+    branches: ['editorial/incidents-*']
+    paths: ['incident-batch.json']
+
+permissions: {}
+
+jobs:
+  prepare:
+    if: github.repository == 'chalkbadger/chalkbadger.github.io' && github.actor_id == '1138526'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Read only the proposal as data and check it against Stay Safe
+        run: |
+          set -eu
+          [[ "$GITHUB_REF" =~ ^refs/heads/editorial/incidents-[a-z0-9-]+$ ]]
+          git merge-base --is-ancestor HEAD "$GITHUB_SHA"
+          git diff --quiet HEAD "$GITHUB_SHA" -- . ':!incident-batch.json' ':!content/questions.json' ':!content/incidents.json' ':!content/incident-hashes.json' ':!index.html'
+          git show "$GITHUB_SHA:incident-batch.json" > "$RUNNER_TEMP/incident-batch.json"
+          npm run incidents -- "$RUNNER_TEMP/incident-batch.json"
+          npm run snapshot
+      - name: Put the tested copy on the review branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          [[ "$GITHUB_REF" =~ ^refs/heads/editorial/incidents-[a-z0-9-]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$(git rev-parse HEAD)"
+          git add -- content/questions.json content/incidents.json content/incident-hashes.json index.html
+          tree=$(git write-tree)
+          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" -p "$GITHUB_SHA" -m "Prepare checked homepage copy from the incident batch")
+          gh auth setup-git
+          git push origin "$commit:$GITHUB_REF"
+          echo "Review commit \`$commit\`" >> "$GITHUB_STEP_SUMMARY"

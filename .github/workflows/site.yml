@@ -2,7 +2,7 @@ name: Check and build the site
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'editorial/check-*']
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Keep staging data out of publication
+        run: test ! -e incident-batch.json
       - run: npm test
       - name: Confirm the published copy matches this build
         if: hashFiles('index.html') != ''
