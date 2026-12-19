@@ -87,7 +87,7 @@
       "group": 1,
       "status": "Current",
       "message": "masks registered secrets · prismor v1.91.5 · Claude Code",
-      "caption": "Tested by Assay: Prismor v1.91.5 masking registered secrets in Claude Code’s Bash and Monitor output. A secret printed in parts isn’t covered."
+      "caption": "Tested by Assay: Prismor v1.91.5 masking registered secrets in Claude Code’s Bash and Monitor output. A secret printed in parts by separate commands gets through."
     },
     "heading": "Prismor hid a whole secret but showed both halves when printed separately",
     "result": "In three Bash sessions and three Monitor sessions, the model saw a placeholder for a registered test secret. In a separate offline replay, two commands each printed half the value. Both halves were visible."

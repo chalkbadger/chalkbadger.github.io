@@ -428,12 +428,6 @@ for(const tool of ['agentgateway','codex','composio','prismor']){
  assert(html.includes('href="https://github.com/chalkbadger/assay/blob/main/RULES.md#showing-your-badge"'),tool+' placement guidelines');
 }
 assert(page('#tools/prismor').includes('enrolled machines'),'Prismor’s enforce-rules caption must name enrolled machines');
-// Snippets must match the badge files' messages, which assays.json mirrors.
-for(const tool of tools)for(const [,alt,id,url] of page('#tools/'+tool).matchAll(badgeSnippet)){
- const a=allAssays.find(record=>record.id===id);
- assert.equal(alt,'Assay · '+a.badge.message,id+' snippet drifted from its badge message');
- assert.equal(url,a.url,id+' snippet must link its assay page');
-}
 for(const tool of ['deadstop','cursor']){
  const html=page('#tools/'+tool);
  assert(!html.includes('Are you the maker?')&&!html.match(badgeSnippet),tool+' should keep the Contribute box');

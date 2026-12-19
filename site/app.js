@@ -392,12 +392,11 @@ function toolDirectory(){
     warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',link('#propose','Request a badge')));
 }
 // A maker whose tool holds a current badge, not yet in its README, gets the badge instead of a request form.
-const badgeMarkdown=a=>'[![Assay · '+a.badge.message+'](https://img.shields.io/endpoint?url='+ass+'badges/'+a.id+'.json)]('+a.url+')';
 function makerBox(id){
   const current=testIds(id).map(n=>assays[n]).filter(a=>a.badge?.status==='Current');
   if(!current.length||current.some(a=>a.placement))return '';
   const badges=current.map(a=>'<div class="claim"><p>'+link(a.url,a.id)+' · '+link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')+'</p>'+
-    '<pre><code>'+badgeMarkdown(a)+'</code></pre><p class="meta">Caption: '+a.badge.caption+'</p></div>').join('');
+    '<pre><code>'+badgeMarkdown(a)+'</code></pre><p class="meta">'+a.badge.caption+'</p></div>').join('');
   return section('Are you the maker?','<p>Please review our '+(current.length===1?'result':'results')+'. Tell us what we got wrong, what we missed and what your users want tested next.</p>'+badges+
     '<p>Shipping a new release? Send us a release candidate, and we’ll rerun the assay before you ship.</p>'+
     link(rules+'#showing-your-badge','Put each badge next to the feature it covers'),'maker');

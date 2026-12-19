@@ -11,6 +11,10 @@ const catalog = gh + 'chalkbadger/stay-safe/blob/main/';
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const reserved = ['tested', 'unanswered', 'most-reported', 'reports', 'topic'];
 const states = ['Current', 'Out of date', 'Under review', 'Withdrawn'];
+// The README markdown for a badge. The homepage shows it, and the editorial review checks
+// that the assay page publishes the same text.
+export const badgeMarkdown = a =>
+  '[![Assay · ' + a.badge.message + '](https://img.shields.io/endpoint?url=' + ass + 'badges/' + a.id + '.json)](' + a.url + ')';
 
 function read(dir, collection) {
   const path = join(dir, collection + '.json');
@@ -302,5 +306,6 @@ export function compileContent(dir = 'content') {
   const records = { ass, gh, rules, catalog, archiveRevision, toolsIndex, assays, warnings, cases, topics, spotlight,
     badgeDate, badgeGroups };
   return Object.entries(records).map(([name, value]) => 'const ' + name + ' = ' + JSON.stringify(value) + ';\n').join('') +
-    "const issue = (repo, number) => gh + repo + '/issues/' + number;\n";
+    "const issue = (repo, number) => gh + repo + '/issues/' + number;\n" +
+    'const badgeMarkdown = ' + badgeMarkdown + ';\n';
 }
