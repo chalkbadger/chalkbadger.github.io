@@ -435,3 +435,12 @@ for(const tool of ['deadstop','cursor']){
 }
 assert(currentFor('deadstop').some(a=>a.placement)&&!currentFor('cursor').length);
 console.log('PASS maker box for current results without a README badge');
+
+// Makers can read why their tool was tested without leaving the site (#6).
+for(const from of ['#propose','#tools','#badges','#tools/agentgateway','#tools/prismor'])assert(page(from).includes('href="#toolmakers"'),from+' should link the toolmakers page');
+const why=page('#toolmakers');
+assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').map(t=>t.url).join(),'#tools','toolmakers page belongs to Tools');
+for(const href of ['#tools','#propose','https://assay.chalkbadger.com/CHALKBOARD.html','https://github.com/chalkbadger/assay/blob/main/RULES.md#publishing','https://github.com/chalkbadger/assay/blob/main/RULES.md#independence-and-money'])
+ assert(why.includes('href="'+href+'"'),'toolmakers page missing '+href);
+for(const promise of ['privately first','14 days','never changes a result','release candidate'])assert(plain(why).includes(promise),'toolmakers page missing '+promise);
+console.log('PASS toolmakers page and its links');

@@ -304,7 +304,7 @@ function badgeRows(query){
 }
 function badgeDirectory(){
   const side=section('Scope','<p>A badge covers one claim in the tested version and setup. A warning may still apply.</p>'+link(rules+'#states','Badge status definitions'))+
-    section('For toolmakers',snippets([link('#propose','Request a badge'),link(rules+'#showing-your-badge','How to display a badge')]));
+    section('For toolmakers',snippets([link('#toolmakers','Why we test your tool'),link('#propose','Request a badge'),link(rules+'#showing-your-badge','How to display a badge')]));
   return layout('Badges','<div id="results" aria-live="polite">'+badgeRows('')+'</div>',side);
 }
 function followups(q){
@@ -389,7 +389,7 @@ function toolRows(query){
 function toolDirectory(){
   return layout('Tools','<div id="results" aria-live="polite">'+toolRows('')+'</div>',
     section('Reading the list','<p>A badge covers one tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means neither appears here.</p>')+
-    warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',link('#propose','Request a badge')));
+    warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',snippets([link('#toolmakers','Why we test your tool'),link('#propose','Request a badge')])));
 }
 // A maker whose tool holds a current badge, not yet in its README, gets the badge instead of a request form.
 function makerBox(id){
@@ -399,7 +399,7 @@ function makerBox(id){
     '<pre><code>'+badgeMarkdown(a)+'</code></pre><p class="meta">'+a.badge.caption+'</p></div>').join('');
   return section('Are you the maker?','<p>Please review our '+(current.length===1?'result':'results')+'. Tell us what we got wrong, what we missed and what your users want tested next.</p>'+badges+
     '<p>Shipping a new release? Send us a release candidate, and we’ll rerun the assay before you ship.</p>'+
-    link(rules+'#showing-your-badge','Put each badge next to the feature it covers'),'maker');
+    snippets([link(rules+'#showing-your-badge','Put each badge next to the feature it covers'),link('#toolmakers','Why we tested your tool')]),'maker');
 }
 function singleTool(id){
   const t=toolsIndex[id], reports=actualReports(id), tests=testIds(id), active=openWarnings(id);
@@ -415,6 +415,24 @@ function singleTool(id){
   const side=section('Project',link(projectUrl(t),t.repo||t.name))+
     (makerBox(id)||section('Contribute',snippets([link('#propose/'+id,'Request a badge'),link('#contribute/tools/'+id,'Contribute an assay')])));
   return layout(t.name,line(toolStatus(id))+warningsHere+results+findings,side,crumb('Tools','#tools'));
+}
+function toolmakers(){
+  const body='<p class="lead">If we tested a tool you build, thank you for building it. Here’s why we tested it and what you can do next.</p>'+
+    section('The problem','<p>People hand AI agents their code, their accounts and their secrets. Talk about agent risk is often scary and abstract. The practical answer is controls that work, such as an off switch, so you know what an agent can and can’t do. Tools like yours provide those controls.</p>'+
+      '<p>Users can’t check a control for themselves. “Blocked” in a log doesn’t show that the call never arrived. Testing a control well is hard, and a maker’s own tests aren’t independent. So most users take the README’s word for it.</p>')+
+    section('What we do','<p>We take one claim a tool makes about itself, in its own words. We test it independently on one release in one setup. We fix the plan before testing, show that the test catches a planted failure and have someone else rerun it. Then we publish what held on the '+link(board,'Chalkboard')+', with everything needed to rerun it.</p>'+
+      '<p>Anyone can challenge a result, including you. When we get something wrong, we say so in the assay’s log.</p>')+
+    section('Why your tool','<ul><li><strong>You made a claim users rely on</strong> about what an agent can do without asking, about secrets or about prompt injection. That’s our whole scope for now.</li>'+
+      '<li><strong>Many people use it, or it’s a direct way to get a control people need.</strong> We start where a tested claim helps the most users.</li>'+
+      '<li><strong>The same claim appears across tools.</strong> A badge such as “stops denied calls” means the same thing on every tool that carries it, so users can compare.</li></ul>'+
+      '<p>Being tested isn’t an accusation. Payment never changes a result. Each assay page names who paid, if anyone. '+link(rules+'#independence-and-money','Funding and independence')+'</p>')+
+    section('When a test gets around your control','<p>We tell you privately first. We follow your disclosure policy, or give you 14 days’ notice when you have none, before it appears on any page. '+link(rules+'#publishing','Publishing rules')+'</p>')+
+    section('What you can do','<ul><li><strong>Review our results.</strong> Tell us what we got wrong, what we missed and what your users want tested next. '+link(gh+'chalkbadger/assay/issues/new','Open an issue')+' that names the assay ID. '+link('#tools','Find your tool')+' to see its assays.</li>'+
+      '<li><strong>Claim your badge.</strong> Each assay page has the markdown. Put it next to the feature it covers.</li>'+
+      '<li><strong>Keep it current.</strong> A badge names one release. When you ship a newer one, the badge turns yellow until we test it. Send us a release candidate, and we’ll rerun the assay before you ship.</li></ul>'+
+      '<p>Assay is in alpha. '+link(rules,'The rules')+' say how testing, publishing and challenges work.</p>');
+  const side=section('For toolmakers',snippets([link('#tools','Find your tool'),link('#propose','Request a badge'),link(rules+'#showing-your-badge','Badge guidelines'),link(board,'Chalkboard')]));
+  return layout('Why we test your tool',body,side,crumb('Tools','#tools'));
 }
 function participate(q){
   const a=assays[q?.tested];
@@ -460,7 +478,7 @@ function submission(parts){
       section('What we need','<ul><li>The published claim, including its limits.</li><li>A tagged release with a license that lets us publish our findings.</li><li>The exact setup and a test we can repeat.</li></ul>')+
       section('How it works','<p>We agree on what the claim covers, record the plan and check the outcome. We publish unfavorable results too. A badge covers only the tested claim and setup.</p><p>If we select a maker’s claim and tests for a badge, the first replication is free. Subscriptions can fund further testing. Each report identifies any funding.</p>');
     template=['Tool and release','Link to the published claim and its limits','Setup','Link to a test or instructions to repeat it'];
-    other=section('For toolmakers',snippets([link(rules+'#what-we-need-from-a-toolmaker','Testing requirements'),link(rules+'#independence-and-money','Funding and independence'),link(rules+'#showing-your-badge','Badge guidelines'),link('#tools','Find an existing result')]));
+    other=section('For toolmakers',snippets([link('#toolmakers','Why we test your tool'),link(rules+'#what-we-need-from-a-toolmaker','Testing requirements'),link(rules+'#independence-and-money','Funding and independence'),link(rules+'#showing-your-badge','Badge guidelines'),link('#tools','Find an existing result')]));
   }else if(type==='contribute'){
     title='Contribute an assay';
     body='<p class="lead">Describe a test here or share a plan, runnable test or completed assay from your repository.</p>'+
@@ -524,6 +542,7 @@ function render(focus=true){
   }else if(tab==='participate')page=participate(q);
   else if(tab==='suggest')page=repositorySuggestion();
   else if(tab==='settings')page=settingsPage();
+  else if(tab==='toolmakers'){page=toolmakers();nav='tools';}
   else {page=home();nav='questions';listing=true;}
   main.innerHTML=page;
   const contribute=document.getElementById('participate-link');
