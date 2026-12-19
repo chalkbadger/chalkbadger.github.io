@@ -15,6 +15,15 @@ Run `npm run review -- --all` for a human-readable comparison. To capture exact 
 
 ## Bringing a batch to the homepage
 
+Answer two questions in the existing fields. Keep the reporter and original source in view.
+
+1. **What did the person expect, and what happened?** Put the observed outcome in `record.what`. Use `finding.analysis` for the consequence or an important limit. Identify a written preference, a permitted action, a possible control failure or an outside attempt only where the evidence supports it. If intent is unclear, describe the observation without guessing.
+2. **What should a reader check or change?** In `finding.action`, give one observable check and the decision it informs. Choose a check that remains useful if the cause is uncertain. Leave accurate existing coverage alone.
+
+Check that titles, evidence, dates, counts and corrections agree. Keep `followups: []` unless one specific comparison or missing observation could change the advice. Check the original discussion before requesting information. Reuse earlier analysis and investigate further only for a material correction or a decision-changing uncertainty.
+
+Before approval, run `npm run incidents -- --check /path/to/batch.json` on an isolated copy of current main. It compares pinned sources and compiles the proposed content without updating site files. The importer rejects repeated observation, analysis or action text and more than one optional follow-up. An editor still checks meaning and attribution. Record first-draft passes, revisions and held IDs in the private review. Give the maintainer one versioned batch to approve or revise. Recheck the revision after approval.
+
 Collect new incident IDs from the merged Stay Safe batches in one review. Recheck the source replies, settings, reporting dates and any fixes. Draft the actual headline, byline, consequence and check a reader can perform. Keep the full source report in Stay Safe. A draft belongs in the agreed review channel until it is cleared for a public GitHub branch.
 
 The batch is JSON with `revision` set to the full Stay Safe commit and an ordered `entries` array. Each entry pairs a `finding` shaped like a questions.json report with its `record` from incidents.json. Use the incident filename stem for `finding.id`. Omit `curated` and `incidentId` since the importer assigns both. The first entry leads the homepage. For an example, see [the batch test](test/incident-batch.test.mjs).
@@ -55,7 +64,7 @@ When the cause is uncertain, choose a check that is useful across plausible expl
 
 ## Choosing follow-ups
 
-Start each finding with `followups: []`. Add at most three entries, each with a `kind` and a specific `label`. Each must change a reader’s decision, offer a comparison that isolates a meaningful difference, or seek a specific observation that could settle an uncertainty. Remove a prompt once it is answered. Sources, corrections and safety notices belong with the finding.
+Start each finding with `followups: []`. New incident batches allow one optional entry. Assays can have up to three. Give each a `kind` and a specific `label`. Each must change a reader’s decision, offer a comparison that isolates a meaningful difference, or seek a specific observation that could settle an uncertainty. Remove a prompt once it is answered. Sources, corrections and safety notices belong with the finding.
 
 - Use `compare` with a different finding’s ID in `target`. One-time approval and standing editor access make a useful comparison. Sharing a tool name is insufficient.
 - Use `test` for an open experiment. For example, keep the Windows checkout and command fixed and vary the timeout. Record which directory the command reports. Prioritize potential harm and whether the result would change the advice.

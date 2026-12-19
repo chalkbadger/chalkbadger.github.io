@@ -19,6 +19,16 @@ const batch = { revision, entries: [{ finding, record }] };
 const delta = { revisions: { staySafe: revision }, incidentChanges: [],
   incidentHashes: { [id]: '1'.repeat(64) }, leads: [{ id, sources: [url] }] };
 
+test('new reports keep the observation, consequence and reader check distinct', () => {
+  const edit = props => prepareBatch({ revision, entries: [{ finding: { ...finding, ...props }, record }] }, delta);
+  assert.throws(() => edit({ analysis: ' A   save succeeded! ' }), /analysis repeats what/);
+  assert.throws(() => edit({ action: finding.analysis.toUpperCase() }), /action repeats analysis/);
+  const question = { kind: 'evidence', label: 'Which role was active when the draft changed?' };
+  assert.equal(edit({ followups: [question] }).data.questions[0].followups.length, 1);
+  assert.throws(() => edit({ followups: [question, { kind: 'test', label: 'Would a viewer see the same button?' }] }),
+    /zero or one follow-up/);
+});
+
 test('prepare a finding, attribution, archive and source fingerprint together', () => {
   const { data, pending } = prepareBatch(batch, delta);
   assert.deepEqual(pending, []);
