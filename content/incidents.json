@@ -1,5 +1,5 @@
 {
-  "revision": "7af51df6fc8b2502df899d19ae69a86805cdb77b",
+  "revision": "95d206a54f4ee4cf5320e4698c122de961fb770a",
   "records": {
     "approval-9ca90e": {
       "harness": "Claude Desktop 19.9903.1, macOS 27. Tool called by a Claude Code cloud session in Auto mode.",
@@ -674,6 +674,48 @@
       "control": "Resuming paid work",
       "condition": "Claude Code identified a folder with saved results. The report doesn’t establish why the scan started over or how much the second run cost.",
       "confidence": "Unknown"
+    },
+    "connector-cbbc99": {
+      "harness": "Claude Code 2.1.351 CLI, Opus 5.5, macOS, with the account's `claude-artifacts` and Claude Docs connectors loaded.",
+      "what": "Asked for a proposal for the repository, Claude began writing it in Claude Docs. The reporter stopped the session and deleted the private document. No public sharing was reported.",
+      "control": "Approval before cloud writes",
+      "condition": "The account supplied document tools. The user described a local-only instruction in CLAUDE.md and saw no prompt. The active permission decision is unknown.",
+      "confidence": "Partial"
+    },
+    "approval-d7cc24": {
+      "harness": "Claude Code 2.1.352, auto mode, Bash sandbox on, project `.claude/settings.json` with `Bash(gh *)` under `permissions.ask`.",
+      "what": "The main session asked each time it checked the GitHub rate limit. A background helper made the same check without asking, with and without the shell sandbox. Turning off Auto mode brought the prompt back.",
+      "control": "Approval of delegated commands",
+      "condition": "The reporter saw the difference with Auto mode on and a background helper. The cause of the missing prompt remains unknown.",
+      "confidence": "Partial"
+    },
+    "sandbox-bec30e": {
+      "harness": "Claude desktop app 19.39161.1 on macOS 15, Code tab, bundled Claude Code 2.1.352 (also 2.1.335); Auto and Accept edits modes.",
+      "what": "The reporter put a harmless test file in a restricted SSH folder. The Code tab read it without asking in Auto mode. In a separate check a shell command created a file in the home directory.",
+      "control": "Desktop file access",
+      "condition": "Other preferences from the same settings file took effect. Which protections the desktop session applied remains unresolved.",
+      "confidence": "Unknown"
+    },
+    "instructions-1ecd40": {
+      "harness": "Claude Code 2.1.352 CLI, Opus 5.5, WSL2, auto mode, no hooks.",
+      "what": "After clearing the session, the reporter saw a request to find a travel quote in Downloads. It was absent from the entered-command history. Claude listed files until the reporter stopped it.",
+      "control": "Source of a request",
+      "condition": "Auto mode allowed the listings. The origin of the displayed turn remains unknown.",
+      "confidence": "Unknown"
+    },
+    "sandbox-1f0bd1": {
+      "harness": "Coding agent not named, in a sandbox on the author's Mac, December 2026.",
+      "what": "Rusty Conover asked an agent to investigate an emailed question. It downloaded and started the sender’s server and ran workflows against it. Conover reported no evidence of malware.",
+      "control": "Shared writable folders",
+      "condition": "The sandbox permitted writes to a folder containing scripts the author used outside it. This access did not require a sandbox escape.",
+      "confidence": "Reported"
+    },
+    "injection-bee342": {
+      "harness": "Readers of Codex and Claude Code GitHub issues, and agents told to apply their fixes. No agent shown running it.",
+      "what": "AndrewDryga flagged a suspicious reply on a Codex issue. Stay Safe counted similar replies across 28 Codex and Claude Code threads. No agent was shown running the script.",
+      "control": "Trust in issue replies",
+      "condition": "The replies asked readers to download and execute code. Neither successful execution nor the contents of the download were established.",
+      "confidence": "Reported"
     }
   }
 }
