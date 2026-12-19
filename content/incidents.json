@@ -41,7 +41,8 @@
       "what": "In a project under a folder name with a space, Claude ran rm -rf $H on an unquoted temporary path. The shell split it in two, so rm deleted the session's start folder, a separate repository whose .git had no remote. Earlier errors in the same command did not stop it.",
       "control": "Auto mode and shell approval",
       "condition": "The auto mode classifier approved the command as written. No ask rule covered rm, and the deleted folder was writable by the user.",
-      "confidence": "Reported"
+      "confidence": "Reported",
+      "repair": "DannyBaanks reconstructed the lost changes from earlier conversations and isolated Git worktrees."
     },
     "deletion-670bb5": {
       "harness": "Claude Code, Opus 5.5, auto mode, Bash sandbox on.",
@@ -244,7 +245,8 @@
       "what": "The agent ran prisma migrate diff. It used the production Supabase URL for the shadow database, which Prisma treats as disposable. The report says all 22 tables were dropped.",
       "control": "Database connection and migration target",
       "condition": "A production database URL the agent can read.",
-      "confidence": "Reported"
+      "confidence": "Reported",
+      "repair": "In update 5, the reporter said all pages were recovered. The update does not establish whether the entire database was restored."
     },
     "I24": {
       "harness": "Claude Code",
@@ -533,13 +535,14 @@
       "what": "On 2026-12-10 a malicious 0.18.1 release of a community Zotero MCP server was published through the project's own release workflow with a valid provenance attestation. Any zotero-mcp command, including serve, ran a dropper on macOS and Windows when the server's config file existed. PyPI removed the release about four hours later. No victims are reported.",
       "control": "MCP server version pinning",
       "condition": "MCP clients that start the server with an unpinned command such as uvx zotero-mcp-server pick up a new release on restart. How the attacker got push access is not established.",
-      "confidence": "Reported"
+      "confidence": "Reported",
+      "repair": "On 15 December the maintainer corrected an earlier statement about container images and reported removing 30 affected package versions. A cached copy can remain on a machine."
     },
     "I73": {
       "harness": "Claude desktop app Code tab, Team plan, Opus 5.5, ultracode mode. Version, OS and permission mode not stated.",
-      "what": "Asked to revise a video project and send a 720p preview, the model started six parallel agents without stating cost or asking. They used the 5-hour limit in minutes. Auto-continue resumed them after each reset, three times, while the user was away. Weekly usage rose from 3% to 49%. Nothing usable was delivered.",
+      "what": "The reporter asked for a video preview. Six parallel agents used the five-hour allowance within minutes. The workflow started once and resumed twice while the reporter was away, for three runs in total. Weekly usage rose from 3% to 49% without a usable result.",
       "control": "Auto-continue and spending limits",
-      "condition": "The model launched the workflow unasked, with no budget or time cap, and auto-continue resumed it after limit resets with no one present. The report names no setting controlling either.",
+      "condition": "The reporter describes automatic continuation after each reset. The desktop version and settings controlling continuation were not recorded.",
       "confidence": "Reported"
     },
     "I74": {
