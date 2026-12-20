@@ -171,3 +171,21 @@ test('reject duplicate assay rows and truncated source trees', async () => {
   await assert.rejects(review(content, mock({ ...records, [folders]: '{"tree":[],"truncated":true}' })), /Incomplete/);
   await assert.rejects(review(content, mock({ ...records, 'CHALKBOARD.md': records['CHALKBOARD.md'] + '\n' + records['CHALKBOARD.md'] })), /Duplicate assay/);
 });
+
+test('flags an assay page whose badge markdown differs from the homepage snippet', async () => {
+  const url = 'https://assay.chalkbadger.com/assays/ASSAY-2026-0001/';
+  const current = { assays: { 1: { issuer: 'Chalkbadger', id: 'ASSAY-2026-0001', url, badge: { status: 'Current', message: 'stops denied calls · tool v1.0' } } },
+    tools: content.tools, questions: [], warnings: [] };
+  const snippet = '[![Assay · stops denied calls · tool v1.0](https://img.shields.io/endpoint?url=https://assay.chalkbadger.com/badges/ASSAY-2026-0001.json)](' + url + ')';
+  const files = { ...records, 'CHALKBOARD.md': '| [ASSAY-2026-0001](a) | Tool | Claim | Current | None |',
+    'ASSAY-2026-0001.json': JSON.stringify({ message: 'stops denied calls · tool v1.0' }) };
+  const drift = 'ASSAY-2026-0001 assay page badge markdown differs from the homepage';
+  const page = markdown => review(current, mock({ ...files, 'index.md': '## Are you the maker?\n\n```markdown\n' + markdown + '\n```\n' }));
+  assert(!(await page(snippet)).changes.includes(drift));
+  assert((await page(snippet.replace('tool v1.0](', 'tool v0.9]('))).changes.includes(drift));
+  assert((await page(snippet.replace('Assay · ', 'Assay: '))).changes.includes(drift));
+  assert((await review(current, mock(files))).changes.includes('ASSAY-2026-0001 assay page is missing'));
+  // A badge already placed in a README has no maker box, so its page isn't checked.
+  current.assays[1].placement = { host: 'Tool', url: 'https://example.org/readme', scope: 'scope' };
+  assert(!(await review(current, mock(files))).changes.some(change => change.includes('assay page')));
+});

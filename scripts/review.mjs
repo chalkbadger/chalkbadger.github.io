@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { badgeMarkdown } from './content.mjs';
 
 const base = 'https://raw.githubusercontent.com/chalkbadger/';
 const api = 'https://api.github.com/repos/chalkbadger/';
@@ -125,6 +126,14 @@ export async function review(content, request = fetch) {
       const badge = await read(base + 'assay/' + assay + '/badges/' + id + '.json', true);
       if (badge === null) changes.push(id + ' badge file is missing');
       else if (JSON.parse(badge).message !== record.badge.message) changes.push(id + ' badge wording differs');
+      // The homepage's maker box offers this snippet when no README shows the tool's badge yet.
+      // The assay page must publish the same one.
+      const placed = Object.values(content.assays).some(a => a.tool === record.tool && a.placement && a.badge?.status === 'Current');
+      if (status === 'Current' && record.badge.status === 'Current' && record.url && !placed) {
+        const page = await read(base + 'assay/' + assay + '/assays/' + id + '/index.md', true);
+        if (page === null) changes.push(id + ' assay page is missing');
+        else if (!page.includes(badgeMarkdown(record))) changes.push(id + ' assay page badge markdown differs from the homepage');
+      }
     } else if (badgeFile) changes.push(id + ' has a badge to review');
     if (record && content.assayHashes && !prior) changes.push(id + ' has no reviewed fingerprint');
     local.delete(id);

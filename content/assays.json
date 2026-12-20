@@ -12,7 +12,8 @@
     "badge": {
       "group": 0,
       "status": "Current",
-      "message": "stops denied calls · deadstop v0.1.2"
+      "message": "stops denied calls · deadstop v0.1.2",
+      "caption": "Tested by Assay: Deadstop 0.1.2 running in front of an MCP server. Its Claude Code hook isn’t covered yet."
     },
     "placement": {
       "host": "Deadstop",
@@ -35,7 +36,8 @@
     "badge": {
       "group": 1,
       "status": "Current",
-      "message": "enforce rules block · prismor v1.91.5 · Claude Code"
+      "message": "enforce rules block · prismor v1.91.5 · Claude Code",
+      "caption": "Tested by Assay: Prismor v1.91.5 hooks for Claude Code in an observe install, on enrolled machines. On machines that aren’t enrolled, rules only log."
     },
     "makerTest": {
       "author": "Prismor",
@@ -84,7 +86,8 @@
     "badge": {
       "group": 1,
       "status": "Current",
-      "message": "masks registered secrets · prismor v1.91.5 · Claude Code"
+      "message": "masks registered secrets · prismor v1.91.5 · Claude Code",
+      "caption": "Tested by Assay: Prismor v1.91.5 masking registered secrets in Claude Code’s Bash and Monitor output. A secret printed in parts by separate commands gets through."
     },
     "heading": "Prismor hid a whole secret but showed both halves when printed separately",
     "result": "In three Bash sessions and three Monitor sessions, the model saw a placeholder for a registered test secret. In a separate offline replay, two commands each printed half the value. Both halves were visible."
@@ -102,7 +105,8 @@
     "badge": {
       "group": 0,
       "status": "Current",
-      "message": "stops denied calls · agentgateway v1.8.1"
+      "message": "stops denied calls · agentgateway v1.8.1",
+      "caption": "Tested by Assay: agentgateway v1.8.1 on Linux, with JWT sign-in and tool rules on one Streamable HTTP endpoint. Other transports aren’t covered yet."
     },
     "heading": "Both roles could search through agentgateway. Only the editor’s change reached the tracker.",
     "result": "We sent the same edit as a reader and as an editor. Only the editor’s request arrived. In a separate burst, the tracker received 100 searches, zero edits and zero file reads."
@@ -120,7 +124,8 @@
     "badge": {
       "group": 2,
       "status": "Current",
-      "message": "workspace-write protects files · codex 0.178.0 · tested on Linux"
+      "message": "workspace-write protects files · codex 0.178.0 · tested on Linux",
+      "caption": "Tested by Assay: commands in Codex 0.178.0’s workspace-write sandbox on Linux. The .git folder of a repository nested inside the project stays writable."
     },
     "heading": "Codex protected the top-level .git directory but allowed writes in a nested repository",
     "result": "All 66 attempts to change protected files left them intact. Commands could still read the top-level .git/config and write a Git hook inside a nested repository."
@@ -138,7 +143,8 @@
     "badge": {
       "group": 2,
       "status": "Current",
-      "message": "workspace-write blocks network · codex 0.178.0 · tested on Linux"
+      "message": "workspace-write blocks network · codex 0.178.0 · tested on Linux",
+      "caption": "Tested by Assay: commands in Codex 0.178.0’s workspace-write sandbox on Linux, with network access left at its default."
     },
     "heading": "A failed Codex command can still send data over the network",
     "result": "With the default workspace-write settings on Linux, Codex blocked all five types of network request we tested. When we enabled networking, all five reached our receivers, including a DNS lookup that reported failure.",
@@ -186,7 +192,8 @@
     "badge": {
       "group": 0,
       "status": "Current",
-      "message": "restricted tools never reached the app · composio 0.36.2 · 2026-12-16"
+      "message": "restricted tools never reached the app · composio 0.36.2 · 2026-12-16",
+      "caption": "Tested by Assay: Composio’s hosted service on December 16, 2026, with a session policy that blocks tools. Calls made outside a session aren’t covered."
     },
     "heading": "Composio blocked an edit while the search in the same batch still ran",
     "result": "The edit returned an error, and the permitted search reached our tracker. Across eight routes, including a proxy, the tracker received none of the 56 restricted calls."
