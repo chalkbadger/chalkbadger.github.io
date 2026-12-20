@@ -19,6 +19,10 @@ Check [existing submissions](https://github.com/chalkbadger/chalkbadger.github.i
 
 [Contribute on the site](https://chalkbadger.com/#participate) to prepare a GitHub draft with the relevant links. You decide whether to post it. We review submissions before publishing and credit the original contributors. [Assay’s challenge rules](https://github.com/chalkbadger/assay/blob/main/RULES.md#challenges) explain where decisions are recorded.
 
+## Writing a warning
+
+Link the original incident and credit the reporter. Distinguish their observations from what Chalkbadger added, what we checked ourselves and what remains unverified. For a warning based on a controlled test, link the originating assay and name its tester. Follow the [warning evidence guide](OPERATIONS.md#credit-and-evidence-for-warnings) before publication.
+
 ## Editing the site
 
 Use Node.js 22 or newer. The project has no package dependencies.

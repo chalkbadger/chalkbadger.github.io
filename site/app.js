@@ -217,7 +217,7 @@ function warningRow(w,tag='h2'){
 function warningRows(query){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const matching=warnings.filter(w=>{
-    const fields=[w.id,w.status,warningName(w),toolsIndex[w.tool]?.name,w.title,w.affected,w.impact,w.action,w.resolution,w.evidence,w.by].join(' ').toLowerCase().replaceAll('-','');
+    const fields=[w.id,w.status,warningName(w),toolsIndex[w.tool]?.name,w.title,w.affected,w.impact,w.action,w.resolution,w.reported,w.added,w.verified,w.limit,w.origin,w.by].join(' ').toLowerCase().replaceAll('-','');
     return words.every(word=>/^warnings?$/.test(word)||fields.includes(word.replaceAll('-','')));
   });
   const active=matching.filter(w=>w.status==='Open'),resolved=matching.filter(w=>w.status==='Resolved');
@@ -237,11 +237,16 @@ function singleWarning(id){
   const w=warnings.find(item=>item.id===id);
   if(!w)return layout('Warning not found',link('#warnings','Browse all warnings'),privateReport());
   const closed=w.status==='Resolved';
-  const header=line([w.status,w.id,w.by,'Reviewed '+w.checked]);
+  const origin=findQuestion(w.origin);
+  const originLabel=origin.tested?'Assay '+assays[origin.tested].id:'Incident '+origin.incidentId;
+  const header=line([w.status,w.id,'Warning by '+w.by,'Reviewed '+w.checked]);
   const body=header+'<p class="short">'+w.impact+'</p>'+
     section('Who is affected?','<p>'+w.affected+'</p>')+
     section(closed?'Resolution':'What to do','<p>'+(closed?(w.resolution||'See the source for the resolution.'):w.action)+'</p>'+(!closed&&w.advice?'<p>'+w.advice+'</p>':''),closed?'':'safety-action')+
-    section('Evidence and limits',(w.evidence?'<p>'+w.evidence+'</p>':'')+(w.limit?'<p>'+w.limit+'</p>':'')+
+    section(origin.tested?'Where this warning came from':'Who reported it',credit(origin)+
+      '<p>'+w.reported+'</p>'+link(questionUrl(origin),originLabel+' · '+headline(origin)))+
+    section('What we added','<p>'+w.added+'</p>')+
+    section('What we independently verified','<p>'+w.verified+'</p><p>'+w.limit+'</p>'+
       snippets([link(w.source,w.sourceLabel||'Original source'),...(w.refs||[]).map(([name,url])=>link(url,name))]));
   const side=(w.tool?section('Tool',toolLink(w.tool)):'')+
     section('Updates',link('#evidence/warnings/'+w.id,'Share a correction or public fix'))+privateReport();

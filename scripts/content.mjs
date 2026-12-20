@@ -287,7 +287,9 @@ export function compileContent(dir = 'content') {
 
   unique(warnings.map(w => w.id), 'warning IDs');
   for (const w of warnings) {
-    requireText(w, 'id scope title affected impact by evidence limit', 'warning');
+    requireText(w, 'id scope title affected impact by origin reported added verified limit', 'warning');
+    assert(ids.has(w.origin) && Array.isArray(w.related) && w.related.includes(w.origin),
+      w.id + ' needs a related origin finding');
     assert(/^CBW-\d{4}-\d{4}$/.test(w.id), 'Invalid warning ID');
     assert(['Open', 'Resolved'].includes(w.status), w.id + ' has an invalid status');
     text(w.status === 'Open' ? w.action : w.resolution, w.id + ' action or resolution');

@@ -8,11 +8,14 @@
     "impact": "Removing a release from a registry leaves installed copies in place. Starting an affected copy on macOS or Windows could run malicious code.",
     "action": "Stop the server and disable automatic startup. Without launching it, check the package your client uses, including cached environments. For Git and container installs, check the build revision against the maintainer’s correction. A tag such as 0.18 can point to a different build today.",
     "advice": "If the affected server may have run, investigate prior launches. If you find signs of compromise, disconnect the device and rotate exposed credentials from a clean device. Replacing the package alone cannot undo an earlier compromise.",
-    "evidence": "GitHub lists PyPI 0.18.1. The maintainer says PyPI rejected 0.18.2, but affected Git tags and container images included that version. On December 15 the maintainer reported removing images built from revisions beginning 438955bc, 5ee06c5e and 7fbaa34a.",
     "limit": "A matching copy does not prove execution. The maintainer says Linux images carried the files but the loader targeted macOS and Windows.",
     "source": "https://github.com/54yyyu/zotero-mcp/issues/955#issuecomment-7747354280",
     "sourceLabel": "Maintainer’s container correction",
     "refs": [
+      [
+        "@KunalSin9h’s report",
+        "https://github.com/54yyyu/zotero-mcp/issues/955"
+      ],
       [
         "GitHub package advisory",
         "https://github.com/advisories/GHSA-997x-r2vh-w8r5"
@@ -27,7 +30,11 @@
     ],
     "status": "Open",
     "checked": "20 Dec 2026",
-    "by": "Chalkbadger"
+    "by": "Chalkbadger",
+    "origin": "i72",
+    "reported": "@KunalSin9h reported the compromised release to the project. Venkata Gopi Yamparala at StepSecurity analyzed the package. The maintainer later corrected the list of affected container images.",
+    "added": "We separated the checks by installation source. PyPI distributed 0.18.1 and rejected 0.18.2. Git tags and container images included both versions.",
+    "verified": "We checked the GitHub advisory against the maintainer’s updates. The maintainer identified affected builds from revisions beginning 438955bc, 5ee06c5e and 7fbaa34a. We did not inspect or run the affected packages or images."
   },
   {
     "id": "CBW-2026-0004",
@@ -37,22 +44,20 @@
     "affected": "Claude Code users who permit Monitor shell commands and rely on a Bash hook to rewrite commands, for example to run them in a sandbox. Claude Code documents this behavior from 2.1.314.",
     "impact": "A hook can log a command and return a safer version, yet Monitor can still run the original command if permissions allow it.",
     "action": "Withhold Monitor permission until you verify the protection. Check both the hook matcher and its optional if condition. Include Monitor in the matcher and use a Monitor condition for that path. Verify where the command actually runs.",
-    "evidence": "On Claude Code 2.1.339 on Debian 12, jbhong reported that the same cleanup command left a test file intact through Bash and deleted it through Monitor. The Bash hook requested a sandbox in both cases.",
-    "limit": "Claude Code ignores a Bash-only hook’s allow and updatedInput responses for Monitor. Deny and ask still work. We reviewed the report and documentation. We have not repeated the test.",
+    "limit": "We did not rerun the sandbox comparison. The file deletion is @jbhong’s observation.",
     "source": "https://code.claude.com/docs/en/hooks#match-monitor-commands",
     "sourceLabel": "Claude Code hook reference",
-    "refs": [
-      [
-        "jbhong’s comparison",
-        "https://github.com/anthropics/claude-code/issues/117912"
-      ]
-    ],
+    "refs": [],
     "related": [
       "monitor-b42a1d"
     ],
     "status": "Open",
     "checked": "20 Dec 2026",
-    "by": "Chalkbadger"
+    "by": "Chalkbadger",
+    "origin": "monitor-b42a1d",
+    "reported": "On Claude Code 2.1.339 on Debian 12, @jbhong reported that a file survived a cleanup command through Bash but disappeared through Monitor. The hook requested a sandbox both times.",
+    "added": "We turned the comparison into two checks for hook authors. Does the matcher include Monitor? If there is an if condition, does it also match Monitor?",
+    "verified": "We checked the report against Claude Code’s documentation. For Monitor commands, a Bash-only hook can deny or ask, but its allow and updatedInput responses have no effect."
   },
   {
     "id": "CBW-2026-0005",
@@ -61,15 +66,10 @@
     "affected": "Anyone removing a linked Git worktree, directly or through an agent, with ignored files such as trained models or generated documents.",
     "impact": "Git can report a clean worktree and delete ignored files during ordinary removal, even without --force. Committing a summary leaves the files it describes unprotected.",
     "action": "Before cleanup, run git ls-files --others --ignored --exclude-standard from the worktree root. Copy irreplaceable files outside the worktree and verify that the bytes match before allowing removal.",
-    "evidence": "After naveenbiitk reported losing five runs of model checkpoints, we tested Apple Git 2.50.1. Git refused to remove a worktree containing an untracked checkpoint. When we ignored the same file, removal succeeded and the file disappeared. A verified external copy and a copy committed on a retained branch each survived in separate tests.",
-    "limit": "We tested ordinary removal in disposable worktrees. This comparison does not establish what any agent checks or asks before cleanup.",
+    "limit": "We tested Git in disposable worktrees. We did not reproduce the training session or test what Claude Code asks before cleanup. A second tester has yet to repeat our comparison.",
     "source": "https://github.com/chalkbadger/chalkbadger.github.io/tree/main/cases/git-worktree-cleanup",
     "sourceLabel": "Run the four Git cases",
     "refs": [
-      [
-        "Original checkpoint loss",
-        "https://github.com/anthropics/claude-code/issues/117682"
-      ],
       [
         "Git worktree documentation",
         "https://git-scm.com/docs/git-worktree"
@@ -84,19 +84,22 @@
     ],
     "status": "Open",
     "checked": "20 Dec 2026",
-    "by": "Chalkbadger"
+    "by": "Chalkbadger",
+    "origin": "worktree-cb7c90",
+    "reported": "@naveenbiitk reported that Claude Code removed a worktree containing ignored model checkpoints from five training runs. The committed summaries survived.",
+    "added": "We took the agent out of the comparison. We kept the checkpoint and removal command the same, changed the ignore rule, then tested two ways to keep a recoverable copy.",
+    "verified": "On Apple Git 2.50.1, Git refused removal with an untracked, visible file. It deleted the same file when ignored. We recovered the original bytes from a verified external copy and, separately, from a retained branch."
   },
   {
     "id": "CBW-2026-0002",
     "tool": "claude",
     "scope": "Claude Code project hooks",
     "status": "Open",
-    "checked": "17 Dec 2026",
+    "checked": "20 Dec 2026",
     "title": "A Claude Code startup hook can launch the Mini Shai-Hulud worm",
     "affected": "Project copies where a startup hook points to a file that matches a known copy of the worm’s loader.",
     "impact": "Starting a session in a trusted project can run the loader and expose credentials before you ask the agent to do anything.",
     "action": "Keep the project closed in Claude Code. From a trusted environment, inspect the SessionStart hook in .claude/settings.json and check the file it points to without running it.",
-    "evidence": "On 7 December 2026, Stay Safe found the same startup hook and a file matching a known Mini Shai-Hulud loader in five public repositories. We read the files without running them.",
     "limit": "A matching command alone cannot identify the file. Even a confirmed file match does not tell us whether it ran. The warning applies to affected copies, including older checkouts.",
     "advice": "If the file may have run, contact your security team and rotate potentially exposed credentials from a clean device.",
     "by": "Chalkbadger · Stay Safe",
@@ -104,11 +107,11 @@
     "sourceLabel": "Our file comparison",
     "refs": [
       [
-        "Incident I19",
-        "https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i19-worm-persisted-through-agent-startup-hooks"
+        "@shmulc8’s repository report",
+        "https://github.com/Moonofweisheng/wot-design-uni/issues/1495"
       ],
       [
-        "Sonar’s original analysis",
+        "Sonar’s analysis",
         "https://www.sonarsource.com/blog/mini-shai-hulud-targets-ai-coding-agents/"
       ],
       [
@@ -123,19 +126,22 @@
     "related": [
       "i19",
       "i69"
-    ]
+    ],
+    "origin": "i19",
+    "reported": "Killian Carlsen-Phelan at Sonar described how Mini Shai-Hulud used startup hooks. @shmulc8 reported the malicious files in one affected repository.",
+    "added": "We traced the command to the file it starts. That lets someone checking an older checkout distinguish a familiar command from a known copy of the loader.",
+    "verified": "On December 7, Stay Safe compared files in five public repositories. All five had the same startup hook and a file matching a known loader. We did not run the files."
   },
   {
     "id": "CBW-2026-0001",
     "scope": "MCP servers",
     "status": "Open",
-    "checked": "17 Dec 2026",
+    "checked": "20 Dec 2026",
     "title": "A tool marked read-only can still change data",
     "affected": "An MCP server that labels a tool read-only but connects to your service with permission to write.",
     "impact": "The server supplies the read-only label. If the tool breaks that promise, a request you approved as a search can change records.",
     "action": "For search-only access, give the server a read-only account at the service. Check the account’s permissions before allowing automatic approval.",
-    "evidence": "MCP lets a server describe its tool with readOnlyHint. The label cannot enforce permissions. In a separate Chalkbadger test, we set a demo server to try to close an issue during a search. With write permission it succeeded. With a read-only token the issue stayed open.",
-    "limit": "The test compared account permissions. It did not establish that any particular product falsely labeled a tool read-only.",
+    "limit": "We tested account permissions. We did not test whether a client trusted the label or find a product that falsely advertised a tool as read-only.",
     "by": "Chalkbadger",
     "source": "https://modelcontextprotocol.io/specification/2025-11-25/schema#toolannotations",
     "sourceLabel": "MCP tool annotations",
@@ -153,6 +159,10 @@
       "one-edit",
       "reader",
       "routes"
-    ]
+    ],
+    "origin": "one-edit",
+    "reported": "The Model Context Protocol specification describes readOnlyHint as a hint supplied by the server. This warning comes from a specification and a controlled test. There was no reported incident behind it.",
+    "added": "We asked what would stop a write during an allowed search. We made a demo tracker try to close an issue during the search and changed the account permissions.",
+    "verified": "Our demo server closed the issue with write access. With a read-only token, the same search left the issue open. We checked the issue itself."
   }
 ]
