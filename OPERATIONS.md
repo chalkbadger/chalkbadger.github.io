@@ -81,7 +81,7 @@ Start each finding with `followups: []`. New incident batches allow one optional
 | [tools.json](content/tools.json) | Add a stable lowercase key, display name, GitHub repository or project URL and focus. Status comes from linked records. |
 | [assays.json](content/assays.json) | Add a numeric key and permanent public ID. Record the issuer, tester, setup, observed result, evidence, history and challenge route. For a table of measured outcomes, add optional `measurements` with a caption, columns and rows. Include a link to the observations. Keep external badge placements separate. Check the badge message and state against the issuer. |
 | [editorial.json](content/editorial.json) | Maintain `topics` and `badgeGroups`. Set `badgeDate` when checking the issuer. Ground the `spotlight` comparison in the assay finding IDs listed in `findings`. |
-| [warnings.json](content/warnings.json) | Use a permanent ID, affected scope, impact, action, evidence, limits, public source and review date. Set `tool` for a specific product. For a general risk, leave it out and link affected findings through `related`. |
+| [warnings.json](content/warnings.json) | Use a permanent ID, affected scope, impact, action, [source credit and verification](#credit-and-evidence-for-warnings), limits, public source and review date. Set `tool` for a specific product. For a general risk, leave it out and link affected findings through `related`. |
 
 ### When a report arrives
 
@@ -96,6 +96,18 @@ For the review digest, take the Markdown section from the start of its `## ` hea
 Create an `Assay` finding with the numeric assay key in `tested`. It inherits the tool, title and original source. Keep the triggering incident separate. A tracker result can illuminate a Razorpay report without establishing what happened at Razorpay. Record reusable tests with Assay and bring practical local checks back to Stay Safe.
 
 The issuer owns the result. Record qualifying reproductions and decisions in the issuer’s dated history. For a credible dispute, pause promotion during review. Mirror cleared public states using `Current`, `Under review`, `Out of date` or `Withdrawn`. Leave the ID and links in place. The site suppresses noncurrent endorsements automatically. For a narrowed claim, review the wording, scope, analysis, follow-ups and spotlight together before restoring a current badge. Each new version needs evidence.
+
+### Credit and evidence for warnings
+
+Keep the precaution near the top. Then give readers enough information to tell who made each observation. Use the same standard for open and resolved warnings.
+
+1. **Who reported it?** Set `origin` to the original finding’s ID in `questions.json` and include it in `related` for the return link. The page uses that finding’s credit and source. In `reported`, describe what the reporter observed. If another author covered the incident, name both and link the primary report through `refs`. Credit a report on one repository as such. Avoid claiming someone discovered a campaign without evidence. Reserve `by` for the warning’s publisher.
+2. **What did we add?** In `added`, describe the specific comparison, correction or practical check the reader gains. Credit existing research even when we turn it into a new precaution. If we only summarized a report, say so.
+3. **What did we independently verify?** In `verified`, name the evidence we examined and what we observed. Reviewing documentation, comparing files and running a controlled test establish different things. Say explicitly when we have no independent verification. For a run, include the version, what changed and the outcome at the destination. Link the evidence in `source` or `refs`. In `limit`, identify what remains untested, including any pending second reproduction. Keep the review date in `checked` current.
+
+When a warning starts with a specification and test, use the relevant assay finding as `origin`. Name the specification, link the test and state that there was no originating incident. Keep related examples separate. The [MCP warning](https://chalkbadger.com/#warnings/CBW-2026-0001) illustrates this distinction.
+
+Before publishing, follow the credit and finding links in both directions, check the latest replies and confirm each independent claim against its evidence. Preserve the original credit when a fix or later reproduction changes the warning.
 
 ### When a warning changes
 
