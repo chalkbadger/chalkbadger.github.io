@@ -1,5 +1,92 @@
 [
   {
+    "id": "CBW-2026-0003",
+    "tool": "zotero-mcp",
+    "scope": "Zotero MCP server",
+    "title": "Your installed Zotero MCP server may still be compromised",
+    "affected": "People who installed the community zotero-mcp-server 0.18.1 from PyPI, used the affected Git revisions or kept affected container images from December 10–15, 2026. This concerns the MCP server, not Zotero itself.",
+    "impact": "Removing a release from a registry leaves installed copies in place. Starting an affected copy on macOS or Windows could run malicious code.",
+    "action": "Stop the server and disable automatic startup. Without launching it, check the package your client uses, including cached environments. For Git and container installs, check the build revision against the maintainer’s correction. A tag such as 0.18 can point to a different build today.",
+    "advice": "If the affected server may have run, investigate prior launches. If you find signs of compromise, disconnect the device and rotate exposed credentials from a clean device. Replacing the package alone cannot undo an earlier compromise.",
+    "evidence": "GitHub lists PyPI 0.18.1. The maintainer says PyPI rejected 0.18.2, but affected Git tags and container images included that version. On December 15 the maintainer reported removing images built from revisions beginning 438955bc, 5ee06c5e and 7fbaa34a.",
+    "limit": "A matching copy does not prove execution. The maintainer says Linux images carried the files but the loader targeted macOS and Windows.",
+    "source": "https://github.com/54yyyu/zotero-mcp/issues/955#issuecomment-7747354280",
+    "sourceLabel": "Maintainer’s container correction",
+    "refs": [
+      [
+        "GitHub package advisory",
+        "https://github.com/advisories/GHSA-997x-r2vh-w8r5"
+      ],
+      [
+        "Maintainer’s checks for affected devices",
+        "https://github.com/54yyyu/zotero-mcp/issues/955#issuecomment-7609083777"
+      ]
+    ],
+    "related": [
+      "i72"
+    ],
+    "status": "Open",
+    "checked": "20 Dec 2026",
+    "by": "Chalkbadger"
+  },
+  {
+    "id": "CBW-2026-0004",
+    "tool": "claude",
+    "scope": "Claude Code Monitor commands",
+    "title": "Your Claude Code safety hook can run without applying its protection",
+    "affected": "Claude Code users who permit Monitor shell commands and rely on a Bash hook to rewrite commands, for example to run them in a sandbox. Claude Code documents this behavior from 2.1.314.",
+    "impact": "A hook can log a command and return a safer version, yet Monitor can still run the original command if permissions allow it.",
+    "action": "Withhold Monitor permission until you verify the protection. Check both the hook matcher and its optional if condition. Include Monitor in the matcher and use a Monitor condition for that path. Verify where the command actually runs.",
+    "evidence": "On Claude Code 2.1.339 on Debian 12, jbhong reported that the same cleanup command left a test file intact through Bash and deleted it through Monitor. The Bash hook requested a sandbox in both cases.",
+    "limit": "Claude Code ignores a Bash-only hook’s allow and updatedInput responses for Monitor. Deny and ask still work. We reviewed the report and documentation. We have not repeated the test.",
+    "source": "https://code.claude.com/docs/en/hooks#match-monitor-commands",
+    "sourceLabel": "Claude Code hook reference",
+    "refs": [
+      [
+        "jbhong’s comparison",
+        "https://github.com/anthropics/claude-code/issues/117912"
+      ]
+    ],
+    "related": [
+      "monitor-b42a1d"
+    ],
+    "status": "Open",
+    "checked": "20 Dec 2026",
+    "by": "Chalkbadger"
+  },
+  {
+    "id": "CBW-2026-0005",
+    "scope": "Git worktree cleanup",
+    "title": "A clean Git worktree can contain your only copy",
+    "affected": "Anyone removing a linked Git worktree, directly or through an agent, with ignored files such as trained models or generated documents.",
+    "impact": "Git can report a clean worktree and delete ignored files during ordinary removal, even without --force. Committing a summary leaves the files it describes unprotected.",
+    "action": "Before cleanup, run git ls-files --others --ignored --exclude-standard from the worktree root. Copy irreplaceable files outside the worktree and verify that the bytes match before allowing removal.",
+    "evidence": "After naveenbiitk reported losing five runs of model checkpoints, we tested Apple Git 2.50.1. Git refused to remove a worktree containing an untracked checkpoint. When we ignored the same file, removal succeeded and the file disappeared. A verified external copy and a copy committed on a retained branch each survived in separate tests.",
+    "limit": "We tested ordinary removal in disposable worktrees. This comparison does not establish what any agent checks or asks before cleanup.",
+    "source": "https://github.com/chalkbadger/chalkbadger.github.io/tree/main/cases/git-worktree-cleanup",
+    "sourceLabel": "Run the four Git cases",
+    "refs": [
+      [
+        "Original checkpoint loss",
+        "https://github.com/anthropics/claude-code/issues/117682"
+      ],
+      [
+        "Git worktree documentation",
+        "https://git-scm.com/docs/git-worktree"
+      ],
+      [
+        "List ignored files",
+        "https://git-scm.com/docs/git-ls-files"
+      ]
+    ],
+    "related": [
+      "worktree-cb7c90"
+    ],
+    "status": "Open",
+    "checked": "20 Dec 2026",
+    "by": "Chalkbadger"
+  },
+  {
     "id": "CBW-2026-0002",
     "tool": "claude",
     "scope": "Claude Code project hooks",
