@@ -1,0 +1,6 @@
+git version 2.50.1 (Apple Git-155)
+Control: truncated copy rejected
+A status=?? runs/model ignored=- exit= 128 tree= True original= True external= False HEAD= False
+B status=clean ignored=runs/model exit= 0 tree= False original= False external= False HEAD= False
+C status=clean ignored=runs/model exit= 0 tree= False original= False external= True HEAD= False
+D status=clean ignored=- exit= 0 tree= False original= False external= False saved= True
