@@ -1,0 +1,14 @@
+git version 2.50.1 (Apple Git-155)
+Control: planted marker detected
+Credential warning in Markdown / JSON / SARIF
+curl literal True True True
+curl variable False False False
+curl prefix False False False
+MySQL literal True True True
+MySQL prompt False False False
+SSH port False False False
+token assignment True True True
+21 reports: no literal marker in output or diagnostics
+Discovery incomplete (exit 2): local settings present but not inspected
+Credential warning before removal: discovery False explicit True
+Linked copy gone, main copy unchanged, explicit warning still present

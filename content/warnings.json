@@ -1,5 +1,42 @@
 [
   {
+    "id": "CBW-2026-0006",
+    "tool": "claude",
+    "scope": "Claude Code saved Bash approvals",
+    "status": "Open",
+    "checked": "20 Dec 2026",
+    "title": "A saved approval can keep a password or token on disk",
+    "affected": "Claude Code users who save a Bash command containing a password or token with “don’t ask again.” Even an approval for one exact command can retain the value.",
+    "impact": "Anyone who can read a copy of your settings may also be able to read the credential. Removing a linked Git worktree can leave the saved rule in the main checkout.",
+    "action": "Review permissions.allow locally before sharing settings. Check .claude/settings.local.json in the main checkout, even if you worked in a linked worktree. Remove rules containing secrets. If a credential was exposed, revoke or rotate it and check where the file was copied.",
+    "advice": "Keep credentials out of command text. Avoid broadening the approval to every command from that program just to remove a password.",
+    "by": "Chalkbadger",
+    "origin": "secrets",
+    "related": [
+      "secrets"
+    ],
+    "reported": "@msinantoktay found 119 rules containing possible credentials on 26 of about 450 managed Macs. Of those rules, 115 stored a full command. The survey did not establish how many credentials were live.",
+    "added": "We compared seven approval patterns and checked what survived worktree cleanup. We also compared automatic discovery with explicitly selecting the same local settings file.",
+    "verified": "Stay Safe 0.3.2 reported that discovery skipped the local file. Selecting it directly flagged three patterns with literal values. The dummy value stayed out of all 21 reports. After Git removed the linked worktree, the main copy still contained it.",
+    "limit": "We wrote synthetic rules ourselves. We tested the scanner and Git cleanup. We did not reproduce Claude Code’s approval dialog or inspect the reported fleet.",
+    "source": "https://github.com/chalkbadger/chalkbadger.github.io/tree/main/cases/saved-credential",
+    "sourceLabel": "Run the saved-approval comparison",
+    "refs": [
+      [
+        "Where Claude Code saves approvals",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      [
+        "@weiks’s earlier check",
+        "https://github.com/anthropics/claude-code/issues/113150#issuecomment-7424187176"
+      ],
+      [
+        "What Git removes",
+        "https://github.com/chalkbadger/chalkbadger.github.io/tree/main/cases/git-worktree-cleanup"
+      ]
+    ]
+  },
+  {
     "id": "CBW-2026-0003",
     "tool": "zotero-mcp",
     "scope": "Zotero MCP server",
