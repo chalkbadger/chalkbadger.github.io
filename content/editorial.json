@@ -3,7 +3,8 @@
   "badgeGroups": [
     "Tool permissions",
     "Claude Code hooks",
-    "Sandbox boundaries"
+    "Sandbox boundaries",
+    "Read-only modes"
   ],
   "topics": {
     "actions": "Actions & permissions",

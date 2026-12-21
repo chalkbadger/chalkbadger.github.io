@@ -193,7 +193,7 @@ const warningOnly={...mock,tool:'opencode',id:'TEST-002',title:'Second example r
 push(warningOnly);
 const warnedCard=entry(page('#tools'),'opencode');
 assert(/warn/i.test(warnedCard)&&!/unchecked/i.test(warnedCard),'warned unbadged tool must not also be unchecked');
-assert(/unchecked/i.test(entry(page('#tools'),'claude')),'unconfirmed reports alone must not count as warnings');
+assert(/unchecked/i.test(entry(page('#tools'),'cursor')),'unconfirmed reports alone must not count as warnings');
 assert(!page('#warnings/TEST-001').includes(warningOnly.title),'warning detail must not present an unrelated warning');
 page('#warnings');
 if(!input.hidden){
