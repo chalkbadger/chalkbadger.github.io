@@ -457,6 +457,14 @@ for(const promise of ['privately first','14 days','never changes the result','we
 assert(!plain(why).includes('release candidate')&&!plain(why).includes('turns yellow'),'About page should follow the current rerun policy');
 assert(page('#propose').includes('Request a test')&&!page('#propose').includes('Request a badge'),'Request a test is renamed');
 console.log('PASS About page and its links');
+// Pattern badges are blue, boundary badges stay green (Assay RULES, Dec 21).
+const badgesPage=page('#badges');
+const stampKind=id=>(badgesPage.match(new RegExp('data-kind="(\\w+)" href="https://assay\\.chalkbadger\\.com/assays/'+id+'/"'))||[])[1];
+assert.equal(stampKind('ASSAY-2026-0010'),'Pattern','read-only check badge is a pattern badge');
+assert.equal(stampKind('ASSAY-2026-0003'),'Pattern','masking badge is a pattern badge');
+assert.equal(stampKind('ASSAY-2026-0001'),'Boundary','Deadstop badge stays a boundary badge');
+assert(plain(badgesPage).includes('Blue badges are patterns'),'Badges page explains the colours');
+console.log('PASS pattern badges are blue');
 
 // Readers can find Assay's proposed tests from the Tools, Badges and Request a test pages.
 {

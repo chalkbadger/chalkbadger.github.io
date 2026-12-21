@@ -298,3 +298,4 @@ aside .callout h2{font-size:1.45rem}
 aside .callout li+li{margin-top:12px}
 .join{list-style:none;padding-left:0}
 .join li+li{margin-top:10px}
+.award .stamp[data-status="Current"][data-kind="Pattern"]{background:#007ec6}

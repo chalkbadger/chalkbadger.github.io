@@ -126,6 +126,7 @@ export async function review(content, request = fetch) {
       const badge = await read(base + 'assay/' + assay + '/badges/' + id + '.json', true);
       if (badge === null) changes.push(id + ' badge file is missing');
       else if (JSON.parse(badge).message !== record.badge.message) changes.push(id + ' badge wording differs');
+      else if ((JSON.parse(badge).color === '007ec6') !== (record.badge.kind === 'Pattern')) changes.push(id + ' badge kind differs from the issuer\'s colour');
       // The homepage's maker box offers this snippet when no README shows the tool's badge yet.
       // The assay page must publish the same one.
       const placed = Object.values(content.assays).some(a => a.tool === record.tool && a.placement && a.badge?.status === 'Current');

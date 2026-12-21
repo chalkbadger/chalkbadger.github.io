@@ -112,6 +112,7 @@ function checkAssay(a, tools, groups) {
     text(a.badge.caption, a.id + '.badge.caption');
     assert(Number.isInteger(a.badge.group) && groups[a.badge.group], a.id + ' has an unknown badge group');
     assert(states.includes(a.badge.status), a.id + ' has an invalid badge status');
+    assert(a.badge.kind === undefined || a.badge.kind === 'Pattern', a.id + ' badge kind must be Pattern or absent (Boundary)');
   }
   if (a.placement) {
     requireText(a.placement, 'host scope', a.id + '.placement');
