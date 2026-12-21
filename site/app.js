@@ -3,6 +3,8 @@ const main=document.getElementById('main');
 const privateReportUrl=document.getElementById('security-report').getAttribute('href');
 const publicIssues=gh+'chalkbadger/chalkbadger.github.io/issues';
 const link=(url,text)=>'<a href="'+url+'">'+text+'</a>';
+// Assay's public list of proposed tests.
+const proposedTests='https://assay.chalkbadger.com/PROPOSED.html';
 const questionUrl=q=>'#questions/'+q.id;
 const toolUrl=id=>'#tools/'+id;
 const testIds=id=>Object.keys(assays).map(Number).filter(n=>assays[n].tool===id);
@@ -309,7 +311,7 @@ function badgeRows(query){
 }
 function badgeDirectory(){
   const side=section('Scope','<p>A badge covers one claim in the tested version and setup. A warning may still apply.</p>'+link(rules+'#states','Badge status definitions'))+
-    section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(rules+'#showing-your-badge','How to display a badge')]));
+    section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests'),link(rules+'#showing-your-badge','How to display a badge')]));
   return layout('Badges','<div id="results" aria-live="polite">'+badgeRows('')+'</div>',side);
 }
 function followups(q){
@@ -392,9 +394,9 @@ function toolRows(query){
     (list||'<p>No matching tools.</p>');
 }
 function toolDirectory(){
-  return layout('Tools','<div id="results" aria-live="polite">'+toolRows('')+'</div>',
+  return layout('Tools','<p class="proposed">MCP servers are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p><div id="results" aria-live="polite">'+toolRows('')+'</div>',
     section('Reading the list','<p>A badge covers one tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means neither appears here.</p>')+
-    warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test')])));
+    warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests')])));
 }
 // A maker whose tool holds a current badge, not yet in its README, gets the badge instead of a request form.
 function makerBox(id){
@@ -498,7 +500,8 @@ function submission(parts){
       section('What we need','<ul><li>The published claim, including its limits.</li><li>A tagged release with a license that lets us publish our findings.</li><li>The exact setup and a test we can repeat.</li></ul>')+
       section('How it works','<p>We agree on what the claim covers, record the plan and check the outcome. We publish unfavorable results too. A badge covers only the tested claim and setup.</p><p>If we select a maker’s claim and tests for a badge, the first replication is free. Anyone can fund a test, and subscriptions can fund further testing. Each assay page names who paid, and payment never changes the result.</p>');
     template=['Tool and release','Link to the published claim and its limits','Setup','Link to a test or instructions to repeat it'];
-    other=section('For toolmakers',snippets([link('#about','Why we test tools'),link(rules+'#what-we-need-from-a-toolmaker','Testing requirements'),link(rules+'#independence-and-money','Funding and independence'),link(rules+'#showing-your-badge','Badge guidelines'),link('#tools','Find an existing result')]));
+    other=section('Already proposed?',link(proposedTests,'See what’s already proposed'))+
+      section('For toolmakers',snippets([link('#about','Why we test tools'),link(rules+'#what-we-need-from-a-toolmaker','Testing requirements'),link(rules+'#independence-and-money','Funding and independence'),link(rules+'#showing-your-badge','Badge guidelines'),link('#tools','Find an existing result')]));
   }else if(type==='contribute'){
     title='Contribute an assay';
     body='<p class="lead">Describe a test here or share a plan, runnable test or completed assay from your repository.</p>'+

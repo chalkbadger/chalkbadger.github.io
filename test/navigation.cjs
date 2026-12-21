@@ -457,3 +457,13 @@ for(const promise of ['privately first','14 days','never changes the result','we
 assert(!plain(why).includes('release candidate')&&!plain(why).includes('turns yellow'),'About page should follow the current rerun policy');
 assert(page('#propose').includes('Request a test')&&!page('#propose').includes('Request a badge'),'Request a test is renamed');
 console.log('PASS About page and its links');
+
+// Readers can find Assay's proposed tests from the Tools, Badges and Request a test pages.
+{
+ const proposed='href="https://assay.chalkbadger.com/PROPOSED.html"';
+ for(const from of ['#tools','#badges','#propose'])assert(page(from).includes(proposed),from+' should link the proposed tests');
+ assert(plain(page('#tools')).includes('MCP servers are proposed for read-only testing. Request one.'),'Tools page names the proposed servers');
+ assert(plain(page('#propose')).includes('See what’s already proposed'),'Request a test page points to what is already proposed');
+ for(const from of ['#tools','#badges'])assert(page(from).match(/<h2>For toolmakers<\/h2>[\s\S]*?Proposed tests/),from+' For toolmakers box lists Proposed tests');
+}
+console.log('PASS proposed tests links');
