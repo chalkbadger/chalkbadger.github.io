@@ -97,8 +97,8 @@ function checkAssay(a, tools, groups) {
   assert(/^[A-Za-z0-9_-]+$/.test(a.id), 'Invalid assay ID');
   assert(Object.hasOwn(tools, a.tool), a.id + ' has an unknown tool');
   for (const key of ['url', 'history', 'evidence', 'challenge']) link(a[key], a.id + '.' + key);
-  if (a.issuer === 'Chalkbadger') {
-    assert(/^ASSAY-\d{4}-\d{4}$/.test(a.id), 'Invalid Chalkbadger assay ID');
+  if (a.issuer === 'chalkbadger') {
+    assert(/^ASSAY-\d{4}-\d{4}$/.test(a.id), 'Invalid chalkbadger assay ID');
     assert(a.url === ass + 'assays/' + a.id + '/', a.id + ' has the wrong canonical URL');
     assert(a.challenge.includes(a.id) && a.history.includes(a.id), a.id + ' history or challenge ID mismatch');
   }

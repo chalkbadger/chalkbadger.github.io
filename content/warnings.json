@@ -10,7 +10,7 @@
     "impact": "Anyone who can read a copy of your settings may also be able to read the credential. Removing a linked Git worktree can leave the saved rule in the main checkout.",
     "action": "Review permissions.allow locally before sharing settings. Check .claude/settings.local.json in the main checkout, even if you worked in a linked worktree. Remove rules containing secrets. If a credential was exposed, revoke or rotate it and check where the file was copied.",
     "advice": "Keep credentials out of command text. Avoid broadening the approval to every command from that program just to remove a password.",
-    "by": "Chalkbadger",
+    "by": "chalkbadger",
     "origin": "secrets",
     "related": [
       "secrets"
@@ -67,7 +67,7 @@
     ],
     "status": "Open",
     "checked": "20 Dec 2026",
-    "by": "Chalkbadger",
+    "by": "chalkbadger",
     "origin": "i72",
     "reported": "@KunalSin9h reported the compromised release to the project. Venkata Gopi Yamparala at StepSecurity analyzed the package. The maintainer later corrected the list of affected container images.",
     "added": "We separated the checks by installation source. PyPI distributed 0.18.1 and rejected 0.18.2. Git tags and container images included both versions.",
@@ -90,7 +90,7 @@
     ],
     "status": "Open",
     "checked": "20 Dec 2026",
-    "by": "Chalkbadger",
+    "by": "chalkbadger",
     "origin": "monitor-b42a1d",
     "reported": "On Claude Code 2.1.339 on Debian 12, @jbhong reported that a file survived a cleanup command through Bash but disappeared through Monitor. The hook requested a sandbox both times.",
     "added": "We turned the comparison into two checks for hook authors. Does the matcher include Monitor? If there is an if condition, does it also match Monitor?",
@@ -121,7 +121,7 @@
     ],
     "status": "Open",
     "checked": "20 Dec 2026",
-    "by": "Chalkbadger",
+    "by": "chalkbadger",
     "origin": "worktree-cb7c90",
     "reported": "@naveenbiitk reported that Claude Code removed a worktree containing ignored model checkpoints from five training runs. The committed summaries survived.",
     "added": "We took the agent out of the comparison. We kept the checkpoint and removal command the same, changed the ignore rule, then tested two ways to keep a recoverable copy.",
@@ -139,7 +139,7 @@
     "action": "Keep the project closed in Claude Code. From a trusted environment, inspect the SessionStart hook in .claude/settings.json and check the file it points to without running it.",
     "limit": "A matching command alone cannot identify the file. Even a confirmed file match does not tell us whether it ran. The warning applies to affected copies, including older checkouts.",
     "advice": "If the file may have run, contact your security team and rotate potentially exposed credentials from a clean device.",
-    "by": "Chalkbadger · Stay Safe",
+    "by": "chalkbadger · Stay Safe",
     "source": "https://github.com/chalkbadger/stay-safe/issues/497",
     "sourceLabel": "Our file comparison",
     "refs": [
@@ -179,7 +179,7 @@
     "impact": "The server supplies the read-only label. If the tool breaks that promise, a request you approved as a search can change records.",
     "action": "For search-only access, give the server a read-only account at the service. Check the account’s permissions before allowing automatic approval.",
     "limit": "We tested account permissions. We did not test whether a client trusted the label or find a product that falsely advertised a tool as read-only.",
-    "by": "Chalkbadger",
+    "by": "chalkbadger",
     "source": "https://modelcontextprotocol.io/specification/2025-11-25/schema#toolannotations",
     "sourceLabel": "MCP tool annotations",
     "refs": [

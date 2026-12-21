@@ -29,9 +29,9 @@ if (configured) {
   const response = await fetch('https://' + configured + '/', {redirect:'error', signal:AbortSignal.timeout(15000)});
   const html = await response.text();
   if (!response.ok || !html.includes('data-tab="questions"')) {
-    throw new Error('The custom hostname did not serve the Chalkbadger directory');
+    throw new Error('The custom hostname did not serve the chalkbadger directory');
   }
-  console.log(configured + ' serves Chalkbadger over HTTPS.');
+  console.log(configured + ' serves chalkbadger over HTTPS.');
   // This check can start before Pages has finished deploying the current change.
   const snapshot = new URL('../index.html', import.meta.url);
   if (existsSync(snapshot)) {

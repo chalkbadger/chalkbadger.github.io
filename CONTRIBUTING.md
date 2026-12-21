@@ -1,8 +1,8 @@
-# Contributing to Chalkbadger
+# Contributing to chalkbadger
 
-You can [write a public GitHub issue with Chalkbadger](https://github.com/chalkbadger/chalkbadger.github.io/issues/new/choose) or [suggest work from your own repository](https://chalkbadger.com/#suggest). If the work already exists, leave it where you maintain it. Link to the original issue, exact comment, tagged release or file at a specific commit. Say what it shows and who deserves credit.
+You can [write a public GitHub issue with chalkbadger](https://github.com/chalkbadger/chalkbadger.github.io/issues/new/choose) or [suggest work from your own repository](https://chalkbadger.com/#suggest). If the work already exists, leave it where you maintain it. Link to the original issue, exact comment, tagged release or file at a specific commit. Say what it shows and who deserves credit.
 
-**Report vulnerabilities privately.** Use [Stay Safe’s private GitHub form](https://github.com/chalkbadger/stay-safe/security/advisories/new) for Chalkbadger. Report vulnerabilities in other products privately to their makers. Keep unpublished vulnerabilities, credentials, customer data and private settings out of public submissions and linked files.
+**Report vulnerabilities privately.** Use [Stay Safe’s private GitHub form](https://github.com/chalkbadger/stay-safe/security/advisories/new) for chalkbadger. Report vulnerabilities in other products privately to their makers. Keep unpublished vulnerabilities, credentials, customer data and private settings out of public submissions and linked files.
 
 ## Where to post
 
@@ -21,7 +21,7 @@ Check [existing submissions](https://github.com/chalkbadger/chalkbadger.github.i
 
 ## Writing a warning
 
-Link the original incident and credit the reporter. Distinguish their observations from what Chalkbadger added, what we checked ourselves and what remains unverified. For a warning based on a controlled test, link the originating assay and name its tester. Follow the [warning evidence guide](OPERATIONS.md#credit-and-evidence-for-warnings) before publication.
+Link the original incident and credit the reporter. Distinguish their observations from what chalkbadger added, what we checked ourselves and what remains unverified. For a warning based on a controlled test, link the originating assay and name its tester. Follow the [warning evidence guide](OPERATIONS.md#credit-and-evidence-for-warnings) before publication.
 
 ## Editing the site
 

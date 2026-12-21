@@ -21,7 +21,7 @@ On 20 December 2026 we ran Apple Git 2.50.1 (Apple Git-155) on macOS. Each dispo
 
 In B and C, the inventory above listed the file that ordinary status omitted. In D, we explicitly added the ignored file and committed it to a branch we kept. The worktree disappeared in all three cases. A truncated copy failed the byte comparison as intended.
 
-[Reported loss of model checkpoints](https://github.com/anthropics/claude-code/issues/117682) · [Git removal rules](https://git-scm.com/docs/git-worktree) · [Chalkbadger warning](https://chalkbadger.com/#warnings/CBW-2026-0005)
+[Reported loss of model checkpoints](https://github.com/anthropics/claude-code/issues/117682) · [Git removal rules](https://git-scm.com/docs/git-worktree) · [chalkbadger warning](https://chalkbadger.com/#warnings/CBW-2026-0005)
 
 ## Repeat the comparison
 
@@ -29,9 +29,9 @@ With Git and Python 3.8 or later installed, download [check.py](check.py) and ru
 
 ## Evidence and review
 
-[Plan fixed on December 20](https://github.com/chalkbadger/chalkbadger.github.io/blob/207b2f5e734dea5cd248c7f526cbc83bfca8230a/cases/git-worktree-cleanup/plan.md) after exploratory tests. Chalkbadger used Codex to plan and run this companion assay. Independent reproduction is pending. No badge has been issued. This tests Git, without an agent, on one build. It does not test forced removal, a specific cleanup policy or the reported training session.
+[Plan fixed on December 20](https://github.com/chalkbadger/chalkbadger.github.io/blob/207b2f5e734dea5cd248c7f526cbc83bfca8230a/cases/git-worktree-cleanup/plan.md) after exploratory tests. chalkbadger used Codex to plan and run this companion assay. Independent reproduction is pending. No badge has been issued. This tests Git, without an agent, on one build. It does not test forced removal, a specific cleanup policy or the reported training session.
 
-[Report a reproduction or challenge](https://github.com/chalkbadger/chalkbadger.github.io/issues/new?template=03-assay.md). Include CBW-2026-0005, Git version, platform and which observation differed. Chalkbadger reviews challenges.
+[Report a reproduction or challenge](https://github.com/chalkbadger/chalkbadger.github.io/issues/new?template=03-assay.md). Include CBW-2026-0005, Git version, platform and which observation differed. chalkbadger reviews challenges.
 
 ### Log
 

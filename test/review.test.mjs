@@ -8,8 +8,8 @@ const source = 'https://github.com/owner/tool/issues/8';
 const row = (id, url) => '## ' + id + '. Example\n- Source: [Report](' + url + ')\n';
 const content = {
   assays: {
-    1: { issuer: 'Chalkbadger', id: 'ASSAY-2026-0001', badge: { status: 'Current', message: 'stops denied calls' } },
-    2: { issuer: 'Chalkbadger', id: 'ASSAY-2026-0002' },
+    1: { issuer: 'chalkbadger', id: 'ASSAY-2026-0001', badge: { status: 'Current', message: 'stops denied calls' } },
+    2: { issuer: 'chalkbadger', id: 'ASSAY-2026-0002' },
     3: { issuer: 'Partner', id: 'PARTNER-1' }
   },
   tools: { client: { repo: 'owner/tool' } },
@@ -126,7 +126,7 @@ test('stops on malformed hashes or duplicate upstream incident IDs', async () =>
 test('the review inventory covers every first-party assay and its published badge', () => {
   const read = file => JSON.parse(readFileSync(new URL('../content/' + file, import.meta.url), 'utf8'));
   const hashes = read('assay-hashes.json');
-  const local = Object.values(read('assays.json')).filter(a => a.issuer === 'Chalkbadger');
+  const local = Object.values(read('assays.json')).filter(a => a.issuer === 'chalkbadger');
   assert.deepEqual(Object.keys(hashes).sort(), local.map(a => a.id).sort());
   for (const a of local) {
     const row = hashes[a.id];
