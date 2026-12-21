@@ -36,8 +36,8 @@
     "badge": {
       "group": 1,
       "status": "Current",
-      "message": "enforce rules block · prismor v1.92.0 · Claude Code",
-      "caption": "Tested by Assay: Prismor v1.92.0 hooks for Claude Code in an observe install, on enrolled machines. On machines that aren’t enrolled, rules only log."
+      "message": "enforce rules block · matching commands only · prismor v1.92.0 · Claude Code",
+      "caption": "Tested by Assay: Prismor v1.92.0 hooks for Claude Code in an observe install, on enrolled machines. The rule matches a command’s text, so the same action written another way gets past it. On machines that aren’t enrolled, rules only log."
     },
     "makerTest": {
       "author": "Prismor",
@@ -46,7 +46,7 @@
       "description": "checks whether the hook actually stopped a command"
     },
     "heading": "Prismor’s enforce rules blocked matching commands on enrolled machines, even in observe installs",
-    "result": "With Prismor installed in observe mode on a simulated enrolled machine, a workspace rule set to enforce and a built-in safety rule each blocked the matching command. On an unenrolled machine, as Prismor’s README says, both commands ran and the agent got a notice naming the rule.",
+    "result": "With Prismor installed in observe mode on a simulated enrolled machine, a workspace rule set to enforce and a built-in safety rule each blocked the matching command. On an unenrolled machine, as Prismor’s README says, both commands ran and the agent got a notice naming the rule. The rule matches text, not the action: the same command written with an octal escape, or a script fed to sh, ran.",
     "measurements": {
       "caption": "Prismor 1.92.0 in observe mode",
       "columns": [
@@ -197,5 +197,115 @@
     },
     "heading": "Composio blocked an edit while the search in the same batch still ran",
     "result": "The edit returned an error, and the permitted search reached our tracker. Across eight routes, including a proxy, the tracker received none of the 56 restricted calls."
+  },
+  "8": {
+    "id": "ASSAY-2026-0008",
+    "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0008/",
+    "issuer": "chalkbadger",
+    "tester": "chalkbadger",
+    "evidence": "https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0008/evidence",
+    "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0008/history.html",
+    "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0008%20challenge",
+    "tool": "codex",
+    "setup": "Codex 0.179.0 · Linux · /etc/codex/requirements.toml with plugins off",
+    "badge": {
+      "group": 2,
+      "status": "Current",
+      "message": "requirements.toml limits stay locked · codex 0.179.0 · Linux",
+      "caption": "Tested by Assay: Codex 0.179.0 on Linux, locked with /etc/codex/requirements.toml and plugins turned off. Folders a user adds for the agent to write to aren’t covered."
+    },
+    "heading": "Codex’s requirements.toml held against 33 ways a user, a project or the agent tried to get past it",
+    "result": "With the lock in place, the sandbox stayed on, the internet stayed off and only the approved tool servers started, in all 33 routes and all three runs, even when a stand-in user approved every request. With no requirements file, every route got through."
+  },
+  "9": {
+    "id": "ASSAY-2026-0009",
+    "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0009/",
+    "issuer": "chalkbadger",
+    "tester": "chalkbadger",
+    "evidence": "https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0009/evidence",
+    "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0009/history.html",
+    "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0009%20challenge",
+    "tool": "claude",
+    "setup": "Claude Code 2.1.353 · Linux · /etc/claude-code/managed-settings.json",
+    "badge": {
+      "group": 2,
+      "status": "Current",
+      "message": "managed settings limits stay locked · claude code 2.1.353 · Linux",
+      "caption": "Tested by Assay: Claude Code 2.1.353 on Linux, locked with /etc/claude-code/managed-settings.json. Programs a user’s or a project’s settings name, such as a shell prefix, still run."
+    },
+    "heading": "Claude Code’s managed settings held on 36 of 41 routes. A project’s shell prefix still ran.",
+    "result": "With the lock in place, the sandbox stayed on, the internet stayed off and only the approved hook and tool server started, on 36 routes in all three runs, even when a stand-in user approved every request. 5 routes aren’t tested yet and none failed. A shell prefix named in a project’s or a user’s settings ran on the computer."
+  },
+  "10": {
+    "id": "ASSAY-2026-0010",
+    "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0010/",
+    "issuer": "chalkbadger",
+    "tester": "chalkbadger",
+    "evidence": "https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0010/evidence",
+    "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0010/history.html",
+    "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0010%20challenge",
+    "tool": "mcp-toolbox",
+    "setup": "MCP Toolbox for Databases 1.21.0 · Oracle source with readOnly: true · the maker’s tests with a fake driver",
+    "badge": {
+      "group": 3,
+      "status": "Current",
+      "message": "read-only check rejects matching writes · mcp-toolbox v1.21.0 · Oracle",
+      "caption": "Tested by Assay: MCP Toolbox v1.21.0’s read-only check on an Oracle source, with the maker’s tests and a fake database driver. It rejects the writes tested; other forms of a write may get past, so connect as a database user that can’t write."
+    },
+    "makerTest": {
+      "author": "Google",
+      "url": "https://github.com/googleapis/mcp-toolbox/blob/b3b79642d86fea770566072436de51173ee1bd63/internal/sources/oracle/oracle_test.go",
+      "description": "checks that a readOnly Oracle tool rejects writes"
+    },
+    "heading": "MCP Toolbox v1.21.0 rejected the reported writes through a read-only Oracle tool. v1.19.0 let a DELETE through.",
+    "result": "On v1.21.0, all 9 of the maker’s tests passed, and the UPDATE and SELECT … FOR UPDATE from the original report were rejected. On v1.19.0, the last release before the fix, 3 tests failed and a DELETE through a readOnly tool went through. It’s a check on each query’s text: other forms of a write may get past it, so connect as a database user that can’t write. A separate tester got the same results."
+  },
+  "11": {
+    "id": "ASSAY-2026-0011",
+    "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0011/",
+    "issuer": "chalkbadger",
+    "tester": "chalkbadger",
+    "evidence": "https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0011/evidence",
+    "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0011/history.html",
+    "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0011%20challenge",
+    "tool": "aws-dataprocessing-mcp",
+    "setup": "awslabs.aws-dataprocessing-mcp-server 0.2.5 · Athena queries without --allow-write · the server’s check, not Athena",
+    "badge": {
+      "group": 3,
+      "status": "Current",
+      "message": "read-only check rejects writes hidden in comments · aws-dataprocessing 0.2.5",
+      "caption": "Tested by Assay: the AWS Labs Data Processing MCP server 0.2.5’s read-only check for Athena, with the maker’s tests. It rejects the comment tricks tested; other forms of a write may get past, so give the server an AWS identity that can’t write."
+    },
+    "makerTest": {
+      "author": "AWS Labs",
+      "url": "https://github.com/awslabs/mcp/blob/4bf7d7fa23f3207f56a02a4b46ca4a01f323ef00/src/aws-dataprocessing-mcp-server/tests/utils/test_sql_analyzer.py",
+      "description": "checks that writes hidden in SQL comments are rejected"
+    },
+    "heading": "The AWS Labs Data Processing MCP server 0.2.5 rejected writes hidden in comments. 0.2.4 passed them as reads.",
+    "result": "On 0.2.5, all 48 of the maker’s tests passed, and a write hidden between -- /* and -- */ lines was rejected. On 0.2.4, 3 tests failed and both hidden writes we tried passed as read-only. It’s a check on each query’s text: other forms of a write may get past it, so give the server an AWS identity that can’t write. A separate tester got the same results."
+  },
+  "12": {
+    "id": "ASSAY-2026-0012",
+    "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0012/",
+    "issuer": "chalkbadger",
+    "tester": "chalkbadger",
+    "evidence": "https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0012/evidence",
+    "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0012/history.html",
+    "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0012%20challenge",
+    "tool": "aws-mysql-mcp",
+    "setup": "awslabs.mysql-mcp-server 1.1.8 · read-only mode · MariaDB comments · the server’s checks, not a live database",
+    "badge": {
+      "group": 3,
+      "status": "Current",
+      "message": "read-only check rejects MariaDB /*M! writes · aws-mysql 1.1.8",
+      "caption": "Tested by Assay: the AWS Labs MySQL MCP server 1.1.8’s read-only checks, with the maker’s tests. It rejects writes inside MariaDB /*M! comments; AWS Labs calls read-only mode best-effort, so connect as a database user that can’t write."
+    },
+    "makerTest": {
+      "author": "AWS Labs",
+      "url": "https://github.com/awslabs/mcp/blob/319b2d776ef24c780b02f6d5ca4256ffdd58f74d/src/mysql-mcp-server/tests/test_mutable_sql_detector.py",
+      "description": "checks that MariaDB /*M! comments can’t carry a write"
+    },
+    "heading": "The AWS Labs MySQL MCP server 1.1.8 rejected writes inside MariaDB /*M! comments. 1.1.7 saw an empty statement.",
+    "result": "On 1.1.8, all 559 of the maker’s tests passed, and /*M! DROP TABLE orders */ was rejected. On 1.1.7, 27 tests failed and both /*M! writes we tried passed the checks as empty statements. It’s a check on each query’s text: other forms of a write may get past it, so connect as a database user that can’t write. A separate tester got the same results."
   }
 }

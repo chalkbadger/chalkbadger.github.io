@@ -148,6 +148,112 @@
     "updated": "18 Dec 2026"
   },
   {
+    "id": "codex-lock",
+    "kind": "Assay",
+    "tested": 8,
+    "date": "21 Dec 2026",
+    "topic": "limits",
+    "keywords": "requirements.toml managed lock sandbox network mcp plugins",
+    "analysis": "In OpenAI’s EIM1 incident, a safeguard gave way because a user approved it. A lock in requirements.toml held even when a user, a project or the agent asked to get past it. Plugins had to be turned off in the same lock, since a plugin can carry its own tool server.",
+    "action": "If you manage Codex for others, lock it in /etc/codex/requirements.toml, turn plugins off there and keep that folder out of users’ reach. Folders a user adds for the agent to write to aren’t covered.",
+    "scope": "We tested Codex 0.179.0 on Linux with a stand-in model and one requirements file. macOS, Windows and folders a user adds were outside the claim.",
+    "refs": [
+      [
+        "Verdicts for all 33 routes",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0008/evidence/results/verdicts.md"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "claude-lock",
+    "kind": "Assay",
+    "tested": 9,
+    "date": "21 Dec 2026",
+    "topic": "limits",
+    "keywords": "managed settings lock sandbox network hooks mcp",
+    "analysis": "A managed settings file kept Claude Code’s sandbox on, its network off and its hooks and tool servers limited to the approved ones. A program named as a shell prefix in a project’s or a user’s settings still ran on the computer.",
+    "action": "If you manage Claude Code for others, lock it in /etc/claude-code/managed-settings.json and keep that folder out of users’ reach. Before opening an unfamiliar project, check its settings for a shell prefix.",
+    "scope": "We tested Claude Code 2.1.353 on Linux with a stand-in model. 5 routes where a user’s own settings allow escalation aren’t tested yet. macOS and Windows were outside the test.",
+    "refs": [
+      [
+        "Verdicts for all 41 routes",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0009/evidence/results/verdicts.md"
+      ],
+      [
+        "Our request to lock the shell prefix",
+        "https://github.com/anthropics/claude-code/issues/119321"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "oracle-read-only-check",
+    "kind": "Assay",
+    "tested": 10,
+    "date": "21 Dec 2026",
+    "topic": "verification",
+    "keywords": "oracle readonly read-only toolbox database",
+    "analysis": "The fix turns readOnly into a check on each query’s text. It rejects the writes from the report, but a check on text can miss a form nobody tested. Only the database user’s own permissions stop every write.",
+    "action": "Upgrade to v1.20.0 or later, then connect each Oracle source as a database user that can’t write. Keep readOnly on as a second layer.",
+    "scope": "We ran the maker’s unit tests with a fake database driver and our own spot checks. We didn’t test a live Oracle database, the release binary or other Toolbox sources.",
+    "refs": [
+      [
+        "Maker’s tests on both releases",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0010/evidence/RESULTS.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0010/evidence/reproduction-2026-12-21/comparison.md"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "athena-read-only-check",
+    "kind": "Assay",
+    "tested": 11,
+    "date": "21 Dec 2026",
+    "topic": "verification",
+    "keywords": "athena read-only comments sql allow-write",
+    "analysis": "The server decides whether a query is a read by reading its text. The fix makes it read comments the way Athena does, which closes the reported trick. Another way of writing a query could still be misread.",
+    "action": "Upgrade to 0.2.5 or later, and give the server an AWS identity that can’t write through Athena. Keep --allow-write off as a second layer.",
+    "scope": "We ran the maker’s tests and our own spot checks against the released package. We didn’t run queries on Athena.",
+    "refs": [
+      [
+        "Maker’s tests on both releases",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0011/evidence/RESULTS.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0011/evidence/reproduction-2026-12-21/comparison.md"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "mariadb-read-only-check",
+    "kind": "Assay",
+    "tested": 12,
+    "date": "21 Dec 2026",
+    "topic": "verification",
+    "keywords": "mariadb mysql read-only comments",
+    "analysis": "AWS Labs calls read-only mode a best-effort safeguard, not a security boundary. 1.1.8 rejects the MariaDB form that got past it, and the README lists forms it still doesn’t catch.",
+    "action": "Upgrade to 1.1.8 or later and connect as a database user with only SELECT, as the server’s README recommends. Keep read-only mode on as a second layer.",
+    "scope": "We ran the maker’s tests with mocks and our own spot checks. We didn’t test a live MySQL or MariaDB.",
+    "refs": [
+      [
+        "Maker’s tests on both releases",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0012/evidence/RESULTS.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0012/evidence/reproduction-2026-12-21/comparison.md"
+      ]
+    ],
+    "followups": []
+  },
+  {
     "id": "network",
     "kind": "Assay",
     "tested": 6,

@@ -13,12 +13,13 @@
     "by": "chalkbadger",
     "origin": "oracle-read-only",
     "related": [
-      "oracle-read-only"
+      "oracle-read-only",
+      "oracle-read-only-check"
     ],
     "reported": "@Luap2003 gave an Oracle tool readOnly: true and an UPDATE statement. The call returned an empty result and saved the change. INSERT and DELETE did the same on both Oracle drivers.",
     "added": "We found the first release with the fix and ran the maker’s tests on the releases before and after it. That gives you a version number to check.",
     "verified": "We ran the unit tests from pull request #4547, unchanged, three times on each release. On v1.19.0, a DELETE through a readOnly tool went through. On v1.21.0, all 9 tests passed, and the UPDATE and SELECT … FOR UPDATE from the report were rejected.",
-    "limit": "We tested the check with the maker’s fake database driver, not a live Oracle database, and didn’t run the release binary end to end. Our runs haven’t had a second, independent reproduction.",
+    "limit": "We tested the check with the maker’s fake database driver, not a live Oracle database, and didn’t run the release binary end to end. A separate tester reran our tests from the written steps and got the same results.",
     "source": "https://github.com/googleapis/mcp-toolbox/blob/b3b79642d86fea770566072436de51173ee1bd63/internal/sources/oracle/oracle_test.go",
     "sourceLabel": "The maker’s tests we ran",
     "refs": [
@@ -37,6 +38,10 @@
       [
         "Our general read-only warning",
         "https://chalkbadger.com/#warnings/CBW-2026-0001"
+      ],
+      [
+        "ASSAY-2026-0010 · the fixed release, tested",
+        "https://assay.chalkbadger.com/assays/ASSAY-2026-0010/"
       ]
     ]
   },
@@ -54,12 +59,13 @@
     "by": "chalkbadger",
     "origin": "athena-comment-read-only",
     "related": [
-      "athena-comment-read-only"
+      "athena-comment-read-only",
+      "athena-read-only-check"
     ],
     "reported": "@ckha2000 reported and fixed the gap in one pull request. The server removed /* */ and -- comments in two separate passes, so a write between comment lines could pass as read-only. They compared about 3.2 million generated queries with the Trino lexer and checked edge cases on Athena engine v3.",
     "added": "We matched the fix to its release and ran the maker’s tests on the releases before and after it. That gives you a version number to check.",
     "verified": "We ran the pull request’s tests, unchanged, three times on each release. On 0.2.4, 3 tests failed, and an INSERT between -- /* and -- */ lines passed as read-only. On 0.2.5, all 48 tests passed.",
-    "limit": "We tested the server’s check, not a live Athena, so we didn’t see whether Athena runs the hidden write. Our runs haven’t had a second, independent reproduction.",
+    "limit": "We tested the server’s check, not a live Athena, so we didn’t see whether Athena runs the hidden write. A separate tester reran our tests from the written steps and got the same results.",
     "source": "https://github.com/awslabs/mcp/blob/4bf7d7fa23f3207f56a02a4b46ca4a01f323ef00/src/aws-dataprocessing-mcp-server/tests/utils/test_sql_analyzer.py",
     "sourceLabel": "The maker’s tests we ran",
     "refs": [
@@ -74,6 +80,10 @@
       [
         "Our general read-only warning",
         "https://chalkbadger.com/#warnings/CBW-2026-0001"
+      ],
+      [
+        "ASSAY-2026-0011 · the fixed release, tested",
+        "https://assay.chalkbadger.com/assays/ASSAY-2026-0011/"
       ]
     ]
   },
@@ -91,12 +101,13 @@
     "by": "chalkbadger",
     "origin": "mariadb-comment-read-only",
     "related": [
-      "mariadb-comment-read-only"
+      "mariadb-comment-read-only",
+      "mariadb-read-only-check"
     ],
     "reported": "@happycupofjava reported and fixed the gap in one pull request. They tested the fix through the server against MariaDB 11.8, MySQL 8.4 and Aurora MySQL 8.4.",
     "added": "We matched the fix to its release and ran the maker’s tests on the releases before and after it. That gives you a version number to check.",
     "verified": "We ran the pull request’s tests, unchanged, three times on each release. On 1.1.7, the check passed /*M! DROP TABLE orders */ as an empty statement. On 1.1.8, all 559 tests passed.",
-    "limit": "We tested the server’s check, not a live MariaDB. 1.1.7 also set a read-only transaction, which may have stopped the write at the database. We didn’t test that. Our runs haven’t had a second, independent reproduction.",
+    "limit": "We tested the server’s check, not a live MariaDB. 1.1.7 also set a read-only transaction, which may have stopped the write at the database. We didn’t test that. A separate tester reran our tests from the written steps and got the same results.",
     "source": "https://github.com/awslabs/mcp/blob/319b2d776ef24c780b02f6d5ca4256ffdd58f74d/src/mysql-mcp-server/tests/test_mutable_sql_detector.py",
     "sourceLabel": "The maker’s tests we ran",
     "refs": [
@@ -111,6 +122,10 @@
       [
         "Our general read-only warning",
         "https://chalkbadger.com/#warnings/CBW-2026-0001"
+      ],
+      [
+        "ASSAY-2026-0012 · the fixed release, tested",
+        "https://assay.chalkbadger.com/assays/ASSAY-2026-0012/"
       ]
     ]
   },
