@@ -789,12 +789,12 @@ function about(){
     '<p>What if we could trust our agents with more?</p>'+
     '<p>An off switch we know will work. A read-only permission that prevents changes. A secret that stays secret.</p>'+
     '<p>Toolmakers are building these controls. But a log that says “blocked” doesn’t prove the call never arrived.</p>'+
-    '<p>So we take the README’s word for it.</p>'+
+    '<p>A README makes a promise. How do we show where that promise holds and where it doesn’t?</p>'+
     section('Trust but verify','<p>We collect real stories of what goes wrong. We find tools that could have helped. We independently test their claims.</p>'+
       '<p>One claim. One release. One setup.</p>'+
       '<p>We fix the test plan in advance, show that it catches a planted failure, have a separate tester repeat it from the written steps, and invite others to reproduce or challenge it.</p>'+
       '<p>When a control works, the tool earns a badge that says exactly what we verified. When we find a way around it, we tell the maker privately first.</p>')+
-    section('Learn from others’ mistakes','<p>When one person loses their files, we learn what to test.</p>'+
+    section('Findings from one toolmaker help every toolmaker','<p>When one person loses their files, we learn what to test.</p>'+
       '<p>When one toolmaker fixes a vulnerability, we learn what to check elsewhere.</p>'+
       '<p>When one tool earns a badge, we know what to ask of the next.</p>'+
       '<p>Until finally, we spend less time worrying about what our agents might do and more time imagining what we could do together.</p>')+
@@ -804,7 +804,10 @@ function about(){
       row('Test our work',[link('#badges','Replicate a test'),link('#badges','Challenge a result'),link('#contribute','Propose a test')])+
       row('Support the work',[link(gh+'chalkbadger','Contribute code'),link(fund,'Fund an independent test')])+'</ul>')+
     '<section class="section"><p>chalkbadger is an open-source, self-funded project led by AI safety researcher Mike Weiksner ('+link(gh+'weiks','@weiks')+'). Anyone can fund an independent test. Payment never changes the result. '+link(rules+'#independence-and-money','Funding and independence')+'</p></section>';
-  const side='<section class="section callout" id="toolmakers-section"><h2>If we tested your tool</h2><ul>'+
+  const side='<section class="section callout" id="toolmakers-section"><h2>Building a tool that keeps agents safe?</h2>'+
+    '<p>Help us turn the failure modes you’ve discovered into tests every toolmaker can use.</p>'+
+    '<p>'+[link('#propose','Request a test'),link('#contribute','Propose a test'),link('#tools','Claim a badge')].join(' · ')+'</p>'+
+    '<ul>'+
       '<li><strong>Review our results.</strong> Tell us what we got wrong, what we missed and what your users want tested next. '+link(gh+'chalkbadger/assay/issues/new','Open an issue')+' that names the assay ID.</li>'+
       '<li><strong>Claim your badge.</strong> '+link('#tools','Find your tool')+' to copy it, and put it next to the feature it covers. '+link(rules+'#showing-your-badge','Badge guidelines')+'</li>'+
       '<li><strong>Keep it current.</strong> When you ship a new release, we rerun the test. When it holds, the badge moves to the new version. When it fails, we tell you first. When a newer release goes 30 days without a rerun, the badge turns gray.</li>'+
