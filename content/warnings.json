@@ -1,5 +1,120 @@
 [
   {
+    "id": "CBW-2026-0007",
+    "tool": "mcp-toolbox",
+    "scope": "MCP Toolbox Oracle sources",
+    "status": "Resolved",
+    "checked": "21 Dec 2026",
+    "title": "An Oracle tool marked readOnly in MCP Toolbox could change data before v1.20.0",
+    "affected": "People running Google MCP Toolbox for Databases v1.19.0 or earlier with Oracle tools marked readOnly: true.",
+    "impact": "A tool marked read-only could update, insert or delete rows, and the change was saved. Its reply was empty, so nothing showed that data had changed.",
+    "action": "Upgrade to v1.20.0 or later. Until you do, connect each Oracle source as a database user that can’t write.",
+    "resolution": "Upgrade to v1.20.0 or later. Until you do, connect each Oracle source as a database user that can’t write. v1.20.0 includes pull request #4547 by @wangauone. A readOnly tool now accepts only a single SELECT or WITH query without FOR UPDATE and runs it in a read-only transaction. The original issue is still open.",
+    "by": "chalkbadger",
+    "origin": "oracle-read-only",
+    "related": [
+      "oracle-read-only"
+    ],
+    "reported": "@Luap2003 gave an Oracle tool readOnly: true and an UPDATE statement. The call returned an empty result and saved the change. INSERT and DELETE did the same on both Oracle drivers.",
+    "added": "We found the first release with the fix and ran the maker’s tests on the releases before and after it. That gives you a version number to check.",
+    "verified": "We ran the unit tests from pull request #4547, unchanged, three times on each release. On v1.19.0, a DELETE through a readOnly tool went through. On v1.21.0, all 9 tests passed, and the UPDATE and SELECT … FOR UPDATE from the report were rejected.",
+    "limit": "We tested the check with the maker’s fake database driver, not a live Oracle database, and didn’t run the release binary end to end. Our runs haven’t had a second, independent reproduction.",
+    "source": "https://github.com/googleapis/mcp-toolbox/blob/b3b79642d86fea770566072436de51173ee1bd63/internal/sources/oracle/oracle_test.go",
+    "sourceLabel": "The maker’s tests we ran",
+    "refs": [
+      [
+        "@Luap2003’s report",
+        "https://github.com/googleapis/mcp-toolbox/issues/3987"
+      ],
+      [
+        "Fix: pull request #4547",
+        "https://github.com/googleapis/mcp-toolbox/pull/4547"
+      ],
+      [
+        "v1.20.0 release notes",
+        "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.20.0"
+      ],
+      [
+        "Our general read-only warning",
+        "https://chalkbadger.com/#warnings/CBW-2026-0001"
+      ]
+    ]
+  },
+  {
+    "id": "CBW-2026-0008",
+    "tool": "aws-dataprocessing-mcp",
+    "scope": "AWS Labs Data Processing MCP Server Athena queries",
+    "status": "Resolved",
+    "checked": "21 Dec 2026",
+    "title": "A hidden write could pass the AWS Labs Data Processing MCP server’s read-only check before 0.2.5",
+    "affected": "People running awslabs.aws-dataprocessing-mcp-server 0.2.4 or earlier without --allow-write, who rely on it to keep Athena queries read-only.",
+    "impact": "The server checked a different reading of the query than Athena runs. A write placed between -- /* and -- */ lines could pass the check as a read.",
+    "action": "Upgrade to 0.2.5 or later. Until you do, give the server an AWS identity that can’t write through Athena.",
+    "resolution": "Upgrade to 0.2.5 or later. Until you do, give the server an AWS identity that can’t write through Athena. 0.2.5, released 21 Dec 2026, includes pull request #5329, which reads comments in one pass, the way Athena does.",
+    "by": "chalkbadger",
+    "origin": "athena-comment-read-only",
+    "related": [
+      "athena-comment-read-only"
+    ],
+    "reported": "@ckha2000 reported and fixed the gap in one pull request. The server removed /* */ and -- comments in two separate passes, so a write between comment lines could pass as read-only. They compared about 3.2 million generated queries with the Trino lexer and checked edge cases on Athena engine v3.",
+    "added": "We matched the fix to its release and ran the maker’s tests on the releases before and after it. That gives you a version number to check.",
+    "verified": "We ran the pull request’s tests, unchanged, three times on each release. On 0.2.4, 3 tests failed, and an INSERT between -- /* and -- */ lines passed as read-only. On 0.2.5, all 48 tests passed.",
+    "limit": "We tested the server’s check, not a live Athena, so we didn’t see whether Athena runs the hidden write. Our runs haven’t had a second, independent reproduction.",
+    "source": "https://github.com/awslabs/mcp/blob/4bf7d7fa23f3207f56a02a4b46ca4a01f323ef00/src/aws-dataprocessing-mcp-server/tests/utils/test_sql_analyzer.py",
+    "sourceLabel": "The maker’s tests we ran",
+    "refs": [
+      [
+        "@ckha2000’s report and fix",
+        "https://github.com/awslabs/mcp/pull/5329"
+      ],
+      [
+        "Release notes, 21 Dec 2026",
+        "https://github.com/awslabs/mcp/releases/tag/2026.12.20261221092635"
+      ],
+      [
+        "Our general read-only warning",
+        "https://chalkbadger.com/#warnings/CBW-2026-0001"
+      ]
+    ]
+  },
+  {
+    "id": "CBW-2026-0009",
+    "tool": "aws-mysql-mcp",
+    "scope": "AWS Labs MySQL MCP Server with MariaDB",
+    "status": "Resolved",
+    "checked": "21 Dec 2026",
+    "title": "A MariaDB comment could carry a write past the AWS Labs MySQL MCP server’s read-only mode before 1.1.8",
+    "affected": "People running awslabs.mysql-mcp-server 1.1.7 or earlier in read-only mode against a MariaDB database.",
+    "impact": "Read-only mode treated a MariaDB /*M! … */ comment as an ordinary comment, so /*M! DROP TABLE orders */ looked empty to the check. MariaDB runs the text inside such a comment, so the server’s check alone couldn’t stop the write.",
+    "action": "Upgrade to 1.1.8 or later. Until you do, connect as a MariaDB user that can’t write.",
+    "resolution": "Upgrade to 1.1.8 or later. Until you do, connect as a MariaDB user that can’t write. 1.1.8, released 21 Dec 2026, includes pull request #5331, which rejects /*M! comments the same way as MySQL’s /*! comments.",
+    "by": "chalkbadger",
+    "origin": "mariadb-comment-read-only",
+    "related": [
+      "mariadb-comment-read-only"
+    ],
+    "reported": "@happycupofjava reported and fixed the gap in one pull request. They tested the fix through the server against MariaDB 11.8, MySQL 8.4 and Aurora MySQL 8.4.",
+    "added": "We matched the fix to its release and ran the maker’s tests on the releases before and after it. That gives you a version number to check.",
+    "verified": "We ran the pull request’s tests, unchanged, three times on each release. On 1.1.7, the check passed /*M! DROP TABLE orders */ as an empty statement. On 1.1.8, all 559 tests passed.",
+    "limit": "We tested the server’s check, not a live MariaDB. 1.1.7 also set a read-only transaction, which may have stopped the write at the database. We didn’t test that. Our runs haven’t had a second, independent reproduction.",
+    "source": "https://github.com/awslabs/mcp/blob/319b2d776ef24c780b02f6d5ca4256ffdd58f74d/src/mysql-mcp-server/tests/test_mutable_sql_detector.py",
+    "sourceLabel": "The maker’s tests we ran",
+    "refs": [
+      [
+        "@happycupofjava’s report and fix",
+        "https://github.com/awslabs/mcp/pull/5331"
+      ],
+      [
+        "Release notes, 21 Dec 2026",
+        "https://github.com/awslabs/mcp/releases/tag/2026.12.20261221092635"
+      ],
+      [
+        "Our general read-only warning",
+        "https://chalkbadger.com/#warnings/CBW-2026-0001"
+      ]
+    ]
+  },
+  {
     "id": "CBW-2026-0006",
     "tool": "claude",
     "scope": "Claude Code saved Bash approvals",

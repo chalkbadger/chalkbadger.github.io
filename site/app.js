@@ -240,7 +240,7 @@ function singleWarning(id){
   if(!w)return layout('Warning not found',link('#warnings','Browse all warnings'),privateReport());
   const closed=w.status==='Resolved';
   const origin=findQuestion(w.origin);
-  const originLabel=origin.tested?'Assay '+assays[origin.tested].id:'Incident '+origin.incidentId;
+  const originLabel=origin.tested?'Assay '+assays[origin.tested].id:origin.incidentId?'Incident '+origin.incidentId:origin.label;
   const header=line([w.status,w.id,'Warning by '+w.by,'Reviewed '+w.checked]);
   const body=header+'<p class="short">'+w.impact+'</p>'+
     section('Who is affected?','<p>'+w.affected+'</p>')+

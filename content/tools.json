@@ -4,6 +4,16 @@
     "focus": "Reader and editor permissions on a shared endpoint.",
     "repo": "agentgateway/agentgateway"
   },
+  "aws-dataprocessing-mcp": {
+    "name": "AWS Labs Data Processing MCP Server",
+    "focus": "Whether Athena queries stay read-only without --allow-write.",
+    "url": "https://github.com/awslabs/mcp/tree/main/src/aws-dataprocessing-mcp-server"
+  },
+  "aws-mysql-mcp": {
+    "name": "AWS Labs MySQL MCP Server",
+    "focus": "Read-only mode against MySQL and MariaDB.",
+    "url": "https://github.com/awslabs/mcp/tree/main/src/mysql-mcp-server"
+  },
   "claude": {
     "name": "Claude Code",
     "focus": "Saved permissions, recurring work and changes that start a deployment.",
@@ -58,6 +68,11 @@
     "name": "Hermes Agent",
     "focus": "Third-party installation and gateway permissions.",
     "repo": "NousResearch/hermes-agent"
+  },
+  "mcp-toolbox": {
+    "name": "Google MCP Toolbox for Databases",
+    "focus": "Whether a tool marked readOnly can change the database.",
+    "repo": "googleapis/mcp-toolbox"
   },
   "opencode": {
     "name": "OpenCode",

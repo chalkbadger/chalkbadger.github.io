@@ -2363,5 +2363,75 @@
     "analysis": "If the approved script checks each entry, a direct write could leave invalid data in the file without triggering those checks.",
     "action": "On a disposable copy, compare the file before and after the task. Can you account for every change through the approved script?",
     "updated": "18 Dec 2026"
+  },
+  {
+    "id": "oracle-read-only",
+    "kind": "External report",
+    "title": "An Oracle tool marked readOnly in MCP Toolbox still changed the database",
+    "topic": "verification",
+    "tool": "mcp-toolbox",
+    "date": "9 Sep 2026",
+    "role": "Reported by",
+    "authors": "Luap2003",
+    "label": "GitHub issue",
+    "url": "https://github.com/googleapis/mcp-toolbox/issues/3987",
+    "context": "On Toolbox 1.10.0 built from source, with Oracle Database Free 23, a tool marked readOnly: true ran an UPDATE. The call returned an empty result. The change was still there after Toolbox restarted. INSERT and DELETE did the same on both Oracle drivers.",
+    "analysis": "The readOnly setting only chose which Go function sent the statement. Oracle ran whatever it received. A tool you allowed because it was marked read-only could change rows, and its empty reply gave no sign of it.",
+    "action": "Check your Toolbox version and the database user each Oracle source connects as. On v1.19.0 or earlier, if that user can update or delete rows, so can every readOnly tool on that source.",
+    "refs": [
+      [
+        "Fix: pull request #4547",
+        "https://github.com/googleapis/mcp-toolbox/pull/4547"
+      ],
+      [
+        "v1.20.0 release notes",
+        "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.20.0"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "athena-comment-read-only",
+    "kind": "External report",
+    "title": "A write hidden between comment lines could pass the AWS Labs Data Processing MCP server’s read-only check",
+    "topic": "verification",
+    "tool": "aws-dataprocessing-mcp",
+    "date": "16 Dec 2026",
+    "role": "Reported by",
+    "authors": "ckha2000",
+    "label": "GitHub pull request",
+    "url": "https://github.com/awslabs/mcp/pull/5329",
+    "context": "The server removed /* */ comments and -- comments in two separate passes, while Athena reads them in one. A query with a write placed between -- /* and -- */ lines could look read-only to the server. The same pull request fixed the check and added tests.",
+    "analysis": "Without --allow-write, the server’s own check is what keeps Athena queries read-only. When the check and the engine disagree about where a comment ends, a query the server calls a read can carry a write.",
+    "action": "Check the installed version of awslabs.aws-dataprocessing-mcp-server. On 0.2.4 or earlier, check whether the AWS identity the server uses can write through Athena. If it can, a query passed as read-only could change your tables.",
+    "refs": [
+      [
+        "Release notes, 21 Dec 2026",
+        "https://github.com/awslabs/mcp/releases/tag/2026.12.20261221092635"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "mariadb-comment-read-only",
+    "kind": "External report",
+    "title": "A MariaDB /*M! */ comment could carry a write past the AWS Labs MySQL MCP server’s read-only mode",
+    "topic": "verification",
+    "tool": "aws-mysql-mcp",
+    "date": "16 Dec 2026",
+    "role": "Reported by",
+    "authors": "happycupofjava",
+    "label": "GitHub pull request",
+    "url": "https://github.com/awslabs/mcp/pull/5331",
+    "context": "Read-only mode recognized MySQL’s /*! */ comments, which the database runs, but not MariaDB’s /*M! */ form. Both read-only checks saw an empty statement, while MariaDB runs the text inside the comment. The same pull request fixed the check and was tested through the server against MariaDB 11.8, MySQL 8.4 and Aurora MySQL 8.4.",
+    "analysis": "A keyword check only protects you when it sees what the database will run. Before 1.1.8 the server also set a read-only transaction, which may have stopped such a write at the database. The report doesn’t settle that.",
+    "action": "Check your awslabs.mysql-mcp-server version and whether it connects to MariaDB. On 1.1.7 or earlier, check whether its database user can write. If it can, read-only mode was the only thing standing between a query and your data.",
+    "refs": [
+      [
+        "Release notes, 21 Dec 2026",
+        "https://github.com/awslabs/mcp/releases/tag/2026.12.20261221092635"
+      ]
+    ],
+    "followups": []
   }
 ]
