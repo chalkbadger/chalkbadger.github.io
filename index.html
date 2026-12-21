@@ -301,6 +301,11 @@ thead th{background:var(--light);font-size:.92rem;font-weight:600}
 .maker .claim{margin-top:16px}
 .maker pre{font-size:.8rem;line-height:1.5;padding:12px 14px;margin:8px 0}
 .maker .claim+p{margin-top:16px}
+aside .callout{background:var(--light);border:1px solid var(--rule);border-radius:6px;padding:20px 22px}
+aside .callout h2{font-size:1.45rem}
+aside .callout li+li{margin-top:12px}
+.join{list-style:none;padding-left:0}
+.join li+li{margin-top:10px}
 </style>
 </head>
 <body>
@@ -776,7 +781,7 @@ function singleTool(id){
 }
 function about(){
   const fund=issueUrl(publicIssues+'/new','Fund a test: ',[],['Tool or claim to test','Why it matters to you','Budget, if you have one in mind']).replaceAll('&','&amp;');
-  const row=(name,links)=>'<p class="join"><strong>'+name+'</strong> '+links.join(' · ')+'</p>';
+  const row=(name,links)=>'<li><strong>'+name+':</strong> '+links.join(' · ')+'</li>';
   const body='<p class="lead">Every day, we rely more on AI agents. We hand them our code, our secrets, our accounts and our private messages.</p>'+
     '<p>Then one day, something unexpected happens. All our tokens are spent overnight. Our files are deleted. A message is sent without our review.</p>'+
     '<p>We discover that asking an agent to follow a rule and knowing it can’t break that rule are two very different things.</p>'+
@@ -793,19 +798,19 @@ function about(){
       '<p>When one toolmaker fixes a vulnerability, we learn what to check elsewhere.</p>'+
       '<p>When one tool earns a badge, we know what to ask of the next.</p>'+
       '<p>Until finally, we spend less time worrying about what our agents might do and more time imagining what we could do together.</p>')+
-    section('Join us',
+    section('Join us','<ul class="join">'+
       row('Use agents',[link('#settings','Check my settings'),link('#ask','Ask for advice'),link('#incident','Report an incident')])+
       row('Build tools',[link('#tools','Find a tool'),link('#propose','Request a test'),link('#toolmakers','Claim a badge')])+
       row('Test our work',[link('#badges','Replicate a test'),link('#badges','Challenge a result'),link('#contribute','Propose a test')])+
-      row('Support the work',[link(gh+'chalkbadger','Contribute code'),link(fund,'Fund an independent test')]))+
-    '<section class="section" id="toolmakers-section"><h2>If we tested your tool</h2><ul>'+
+      row('Support the work',[link(gh+'chalkbadger','Contribute code'),link(fund,'Fund an independent test')])+'</ul>')+
+    '<section class="section"><p>chalkbadger is an open-source, self-funded project led by AI safety researcher Mike Weiksner ('+link(gh+'weiks','@weiks')+'). Anyone can fund an independent test. Payment never changes the result. '+link(rules+'#independence-and-money','Funding and independence')+'</p></section>';
+  const side='<section class="section callout" id="toolmakers-section"><h2>If we tested your tool</h2><ul>'+
       '<li><strong>Review our results.</strong> Tell us what we got wrong, what we missed and what your users want tested next. '+link(gh+'chalkbadger/assay/issues/new','Open an issue')+' that names the assay ID.</li>'+
       '<li><strong>Claim your badge.</strong> '+link('#tools','Find your tool')+' to copy it, and put it next to the feature it covers. '+link(rules+'#showing-your-badge','Badge guidelines')+'</li>'+
       '<li><strong>Keep it current.</strong> When you ship a new release, we rerun the test. When it holds, the badge moves to the new version. When it fails, we tell you first. When a newer release goes 30 days without a rerun, the badge turns gray.</li>'+
       '<li><strong>Warnings and unfinished results stay private at first:</strong> we follow your disclosure policy, or give you 14 days’ notice when you have none. '+link(rules+'#publishing','Publishing rules')+'</li>'+
-    '</ul></section>'+
-    '<section class="section"><p class="small">chalkbadger is an open-source, self-funded project led by AI safety researcher Mike Weiksner ('+link(gh+'weiks','@weiks')+'). Anyone can fund an independent test. Payment never changes the result. '+link(rules+'#independence-and-money','Funding and independence')+'</p></section>';
-  return layout('Let’s make agents safe, together.',body,'');
+    '</ul></section>';
+  return layout('Let’s make agents safe, together.',body,side);
 }
 function participate(q){
   const a=assays[q?.tested];

@@ -293,3 +293,8 @@ thead th{background:var(--light);font-size:.92rem;font-weight:600}
 .maker .claim{margin-top:16px}
 .maker pre{font-size:.8rem;line-height:1.5;padding:12px 14px;margin:8px 0}
 .maker .claim+p{margin-top:16px}
+aside .callout{background:var(--light);border:1px solid var(--rule);border-radius:6px;padding:20px 22px}
+aside .callout h2{font-size:1.45rem}
+aside .callout li+li{margin-top:12px}
+.join{list-style:none;padding-left:0}
+.join li+li{margin-top:10px}
