@@ -226,7 +226,7 @@ function warningRows(query){
     (active.map(w=>warningRow(w)).join('')||'<p>No open warnings '+(words.length?'match this search.':'are listed.')+' Other setups may be unchecked.</p>')+
     (resolved.length?section('Resolved',resolved.map(w=>warningRow(w,'h3')).join('')):'');
 }
-const securityGuidance='For confidential reports to Chalkbadger, use '+link(privateReportUrl,'Stay Safe’s private GitHub form')+
+const securityGuidance='For confidential reports to chalkbadger, use '+link(privateReportUrl,'Stay Safe’s private GitHub form')+
   '. Report vulnerabilities in other products privately to their makers.';
 const privateReport=()=>section('Report a security issue','<p>'+securityGuidance+'</p>');
 function warningDirectory(){
@@ -342,7 +342,7 @@ function measurements(a){
 function incidentBody(q){
   const i=q.incident;
   const lead=excerpt(q)+(q.context?'<p>'+q.context+'</p>':'');
-  const guidance='<section class="section analysis"><div class="meta">Chalkbadger analysis</div>'+
+  const guidance='<section class="section analysis"><div class="meta">chalkbadger analysis</div>'+
     '<h2>Why it matters</h2><p>'+q.analysis+'</p></section>'+
     section('What to check next','<p>'+q.action+'</p>','practical');
   if(!i)return lead+guidance;
@@ -356,7 +356,7 @@ function incidentBody(q){
 function assayBody(q,a){
   const evidence='<p class="observation">'+outcome(a)+'</p>'+measurements(a);
   if(archived(q))return evidence;
-  return evidence+section('Chalkbadger analysis','<p>'+q.analysis+'</p>','analysis')+
+  return evidence+section('chalkbadger analysis','<p>'+q.analysis+'</p>','analysis')+
     section('What you can do','<p>'+q.action+'</p>','practical');
 }
 function singleQuestion(q){
@@ -417,8 +417,8 @@ function participate(q){
     [link('#reproduce/'+a.id,'Share a reproduction'),link('#challenge/'+a.id,'Challenge this result')]:
     [link('#evidence/questions/'+q.id,'Suggest a correction'),link('#worked/'+q.id,'Share what worked')])):'';
   return layout('Contribute',
-    '<p class="lead">Write a public GitHub issue with Chalkbadger or point us to work you’ve already published.</p>'+here+
-    section('Post with Chalkbadger',
+    '<p class="lead">Write a public GitHub issue with chalkbadger or point us to work you’ve already published.</p>'+here+
+    section('Post with chalkbadger',
       snippets([link('#incident','Report an incident'),link('#evidence','Suggest a correction'),link('#ask','Ask for advice')])+
       snippets([link('#contribute','Propose an assay'),link('#propose','Request a badge'),link('#badges','Reproduce or challenge a result')]))+
     section('Already in your repository?',
@@ -528,7 +528,7 @@ function render(focus=true){
   search.setAttribute('aria-label',tab==='tools'?'Search tools':tab==='warnings'?'Search warnings':tab==='badges'?'Search badges':'Search findings');
   search.value=listing?term():'';
   if(search.value)filterRows(false);
-  document.title=main.querySelector('h1').textContent+' · Chalkbadger';
+  document.title=main.querySelector('h1').textContent+' · chalkbadger';
   const askHref=tab==='questions'&&q?'#ask/'+q.id:
     tab==='tools'&&Object.hasOwn(toolsIndex,id)?'#ask/tools/'+id:
     tab==='ask'?location.hash:'#ask';

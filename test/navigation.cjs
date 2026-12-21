@@ -246,7 +246,7 @@ function issueDraft(html, destination='https://github.com/chalkbadger/chalkbadge
 }
 const contributePage=page('#participate');
 assert(index.includes('id="participate-link" href="#participate"'));
-assert(contributePage.includes('href="#suggest"')&&contributePage.includes('Post with Chalkbadger'));
+assert(contributePage.includes('href="#suggest"')&&contributePage.includes('Post with chalkbadger'));
 const repoForm=html=>html.match(/data-draft="([^"]+)"/)[1].replaceAll('&amp;','&');
 const suggestion=page('#suggest');
 assert(suggestion.includes('GitHub issues are public.')&&suggestion.includes(privateReportUrl));
@@ -337,7 +337,7 @@ for(const q of records){
    for(const [,url] of q.refs||[])assert(detail.includes(url),q.id+' missing source');
    assert(entries(search('#questions',q.incidentId)).some(row=>row.includes('#questions/'+q.id+'"')));
  }
- assert.equal(detail.includes('Chalkbadger analysis'),!!q.analysis);
+ assert.equal(detail.includes('chalkbadger analysis'),!!q.analysis);
  if(!q.tested){
    const why=detail.indexOf('<h2>Why it matters</h2><p>'+q.analysis+'</p>');
    const check=detail.indexOf('<h2>What to check next</h2><p>'+q.action+'</p>');

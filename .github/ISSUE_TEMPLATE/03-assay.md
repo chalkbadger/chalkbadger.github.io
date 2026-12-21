@@ -5,7 +5,7 @@ title: "Assay or badge — "
 ---
 
 <!-- This issue is public. Omit secrets, private settings, customer data and undisclosed vulnerabilities.
-For Chalkbadger, report vulnerabilities privately at https://github.com/chalkbadger/stay-safe/security/advisories/new
+For chalkbadger, report vulnerabilities privately at https://github.com/chalkbadger/stay-safe/security/advisories/new
 For other products, contact the maker privately. -->
 
 **Claim or assay ID**

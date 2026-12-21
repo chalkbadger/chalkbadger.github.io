@@ -5,7 +5,7 @@ title: "Advice — "
 ---
 
 <!-- This issue is public. Omit secrets, private settings, customer data and undisclosed vulnerabilities.
-For Chalkbadger, report vulnerabilities privately at https://github.com/chalkbadger/stay-safe/security/advisories/new
+For chalkbadger, report vulnerabilities privately at https://github.com/chalkbadger/stay-safe/security/advisories/new
 For other products, contact the maker privately. -->
 
 **What should the agent do and where should it stop?**

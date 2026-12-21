@@ -1,4 +1,4 @@
-# Running the Chalkbadger directory
+# Running the chalkbadger directory
 
 Lead with the person who reported the incident or ran the assay. Give each finding its own page and a concrete headline. Use the framework to assign a topic. Skip summaries that repeat the source.
 
@@ -45,7 +45,7 @@ An exit code of 2 means a badge or incident needs review. A 1 means the comparis
 
 1. **Verify attribution.** Open the original issue or comment and latest replies. Check the reporter’s handle and posting date against the first observation. An issue opener, bot or curator may be relaying someone else’s work. Link the exact comment for a quoted excerpt. Get permission before quoting private submissions. Only add cleared, redacted public text.
 2. **Separate the evidence.** Check for duplicates by URL and incident ID. Give distinct reports separate records even when the consequences look similar. Credit subsequent corrections and maker responses in linked references. Keep the original date when updating a record.
-3. **Edit for a decision.** Add context only to explain scope, uncertainty or a material update. Reserve Chalkbadger analysis for an inference the evidence supports, such as why a command’s exit code alone cannot tell you whether a request arrived. Cite the observations behind it.
+3. **Edit for a decision.** Add context only to explain scope, uncertainty or a material update. Reserve chalkbadger analysis for an inference the evidence supports, such as why a command’s exit code alone cannot tell you whether a request arrived. Cite the observations behind it.
 4. **Review and merge.** Group routine edits into one pull request. Run `npm test` and inspect the changed pages. Skip routine publication on quiet days. Review urgent findings the same day and handle withdrawals immediately.
 
 ## What a finding should tell a reader
@@ -76,7 +76,7 @@ Start each finding with `followups: []`. New incident batches allow one optional
 | --- | --- |
 | [questions.json](content/questions.json) | One entry per finding. Keep `id` and any `legacy` links stable. Set `kind`, `topic`, `date` and `followups`. Use `refs` for supporting links and `updated` for a substantive change. |
 | [incidents.json](content/incidents.json) | Capture the reviewed source revision, setup, observed outcome, relevant control, evidence for the enabling condition and any reported repair. Join one finding to each record through `incidentId`. |
-| [assay-hashes.json](content/assay-hashes.json) | Record the reviewed report tree, badge file and Chalkboard row for each Chalkbadger assay. |
+| [assay-hashes.json](content/assay-hashes.json) | Record the reviewed report tree, badge file and Chalkboard row for each chalkbadger assay. |
 | [incident-hashes.json](content/incident-hashes.json) | Update a digest only after checking the source section and revising the corresponding finding. |
 | [tools.json](content/tools.json) | Add a stable lowercase key, display name, GitHub repository or project URL and focus. Status comes from linked records. |
 | [assays.json](content/assays.json) | Add a numeric key and permanent public ID. Record the issuer, tester, setup, observed result, evidence, history and challenge route. For a table of measured outcomes, add optional `measurements` with a caption, columns and rows. Include a link to the observations. Keep external badge placements separate. Check the badge message and state against the issuer. |

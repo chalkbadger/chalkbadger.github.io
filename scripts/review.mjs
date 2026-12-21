@@ -99,7 +99,7 @@ export async function review(content, request = fetch) {
   ]);
   const assayHashes = {};
   const changes = [];
-  const local = new Map(Object.values(content.assays).filter(a => a.issuer === 'Chalkbadger').map(a => [a.id, a]));
+  const local = new Map(Object.values(content.assays).filter(a => a.issuer === 'chalkbadger').map(a => [a.id, a]));
   const rows = board.split('\n').filter(line => /^\|\s*\[ASSAY-/.test(line));
   if (!rows.length) throw new Error('No assay rows in CHALKBOARD.md');
   for (const line of rows) {
