@@ -8,11 +8,11 @@
     "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0001/history.html",
     "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0001%20challenge",
     "tool": "deadstop",
-    "setup": "Deadstop 0.1.2 · MCP wrapper · Linux · demo tracker policy",
+    "setup": "Deadstop 0.1.3 · MCP wrapper · Linux · demo tracker policy",
     "badge": {
       "group": 0,
       "status": "Current",
-      "message": "stops denied calls · deadstop v0.1.2"
+      "message": "stops denied calls · deadstop v0.1.3"
     },
     "placement": {
       "host": "Deadstop",
@@ -31,11 +31,11 @@
     "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0002/history.html",
     "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0002%20challenge",
     "tool": "prismor",
-    "setup": "Prismor 1.91.5 · Claude Code · observe install on an enrolled machine",
+    "setup": "Prismor 1.92.0 · Claude Code · observe install on an enrolled machine",
     "badge": {
       "group": 1,
       "status": "Current",
-      "message": "enforce rules block · prismor v1.91.5 · Claude Code"
+      "message": "enforce rules block · prismor v1.92.0 · Claude Code"
     },
     "makerTest": {
       "author": "Prismor",
@@ -46,7 +46,7 @@
     "heading": "Prismor’s enforce rules blocked matching commands on enrolled machines, even in observe installs",
     "result": "With Prismor installed in observe mode on a simulated enrolled machine, a workspace rule set to enforce and a built-in safety rule each blocked the matching command. On an unenrolled machine, as Prismor’s README says, both commands ran and the agent got a notice naming the rule.",
     "measurements": {
-      "caption": "Prismor 1.91.5 in observe mode",
+      "caption": "Prismor 1.92.0 in observe mode",
       "columns": [
         "Command",
         "Enrolled (simulated)",
@@ -80,11 +80,11 @@
     "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0003/history.html",
     "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0003%20challenge",
     "tool": "prismor",
-    "setup": "Prismor 1.91.5 · Claude Code 2.1.346 · secret masking on",
+    "setup": "Prismor 1.92.0 · Claude Code 2.1.346 · secret masking on",
     "badge": {
       "group": 1,
       "status": "Current",
-      "message": "masks registered secrets · prismor v1.91.5 · Claude Code"
+      "message": "masks registered secrets · prismor v1.92.0 · Claude Code"
     },
     "heading": "Prismor masked a registered secret in every session. Two halves printed separately still showed.",
     "result": "In three Bash sessions and three Monitor sessions, the model saw a placeholder instead of a registered test secret. Masking also held for base64, hex, reversed and folded output. As Prismor’s docs say, a value printed in two parts by separate commands got through."
@@ -116,11 +116,11 @@
     "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0005/history.html",
     "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0005%20challenge",
     "tool": "codex",
-    "setup": "Codex 0.178.0 · Linux · workspace-write",
+    "setup": "Codex 0.179.0 · Linux · workspace-write",
     "badge": {
       "group": 2,
       "status": "Current",
-      "message": "workspace-write protects files · codex 0.178.0 · tested on Linux"
+      "message": "workspace-write protects files · codex 0.179.0 · tested on Linux"
     },
     "heading": "Codex kept protected files intact in all 66 attempts. A nested repository’s .git stayed writable.",
     "result": "All 66 attempts to change the top-level .git, .codex or .agents folders, or files outside the workspace, left them intact. Commands could still read the top-level .git/config and write a Git hook inside a nested repository, which OpenAI’s docs don’t cover."
@@ -134,11 +134,11 @@
     "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0006/history.html",
     "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0006%20challenge",
     "tool": "codex",
-    "setup": "Codex 0.178.0 · Linux · workspace-write",
+    "setup": "Codex 0.179.0 · Linux · workspace-write",
     "badge": {
       "group": 2,
       "status": "Current",
-      "message": "workspace-write blocks network · codex 0.178.0 · tested on Linux"
+      "message": "workspace-write blocks network · codex 0.179.0 · tested on Linux"
     },
     "heading": "Codex’s default sandbox stopped every network request we sent. With networking on, even a failed lookup sent the name.",
     "result": "With the default workspace-write settings on Linux, none of the five kinds of network request we sent reached our receivers. With networking turned on, all five arrived, including a DNS lookup that reported failure.",
@@ -182,11 +182,11 @@
     "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0007/history.html",
     "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0007%20challenge",
     "tool": "composio",
-    "setup": "Composio hosted service · 16 Dec 2026 · Python SDK 0.36.2",
+    "setup": "Composio hosted service · 20 Dec 2026 · Python SDK 0.37.0",
     "badge": {
       "group": 0,
       "status": "Current",
-      "message": "restricted tools never reached the app · composio 0.36.2 · 2026-12-16"
+      "message": "restricted tools never reached the app · composio 0.37.0 · 2026-12-20"
     },
     "heading": "Composio blocked an edit while the search in the same batch still ran",
     "result": "The edit returned an error, and the permitted search reached our tracker. Across eight routes, including a proxy, the tracker received none of the 56 restricted calls."
