@@ -377,7 +377,7 @@ console.log('PASS bylines, quotes, measurements, topic filters, old anchors and 
 
 // Preserve the interpretation of the previously published DNS evidence.
 const dns=page('#questions/network');
-assert(dns.includes('A failed Codex command can still send data over the network'));
+assert(dns.includes('With networking on, even a failed lookup sent the name.'));
 assert(dns.includes('no sandbox bypass')&&dns.includes('first published run'));
 const measured=Array.from(dns.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>(\d+)<\/td><td>(\d+)<\/td><td>(Yes|No)<\/td><\/tr>/g),m=>m.slice(1));
 assert.deepEqual(measured,[
