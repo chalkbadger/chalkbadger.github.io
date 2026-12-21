@@ -84,10 +84,10 @@
     "badge": {
       "group": 1,
       "status": "Current",
-      "message": "masks registered secrets · prismor v1.92.0 · Claude Code"
+      "message": "masks registered secrets · whole secrets only · prismor v1.92.0 · Claude Code"
     },
     "heading": "Prismor masked a registered secret in every session. Two halves printed separately still showed.",
-    "result": "In three Bash sessions and three Monitor sessions, the model saw a placeholder instead of a registered test secret. Masking also held for base64, hex, reversed and folded output. As Prismor’s docs say, a value printed in two parts by separate commands got through."
+    "result": "Prismor masks a registered secret printed whole. Split output or an unrecognized encoding can get through. Keep secrets out of the agent’s reach to prevent exposure. In three Bash sessions and three Monitor sessions, the model saw a placeholder instead of the test secret. Offline replays also masked base64, hex, reversed and folded output."
   },
   "4": {
     "id": "ASSAY-2026-0004",
