@@ -217,6 +217,7 @@ for (const [name, collection, edit, reason] of [
   ...['origin','reported','added','verified','limit'].map(field =>
     ['missing warning ' + field, 'warnings', w => delete w[0][field], new RegExp(field)]),
   ['unrelated warning origin', 'warnings', w => w[0].origin = 'one-edit', /related origin/],
+  ['missing badge caption', 'assays', a => delete a[2].badge.caption, /badge.caption/],
   ['missing tool', 'warnings', w => w[0].tool = 'unknown-tool', /unknown tool/],
   ['private link', 'warnings', w => w[0].source = 'https://github.com/example/research-private/issues/42', /private content/],
   ['markup in prose', 'questions', q => incident(q).title = '<b>Example</b>', /plain text/],

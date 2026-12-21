@@ -290,3 +290,6 @@ thead th{background:var(--light);font-size:.92rem;font-weight:600}
  td,th,thead th{font-size:.855rem;padding:8px 5px}
  .byline+h1{font-size:1.98rem}
 }
+.maker .claim{margin-top:16px}
+.maker pre{font-size:.8rem;line-height:1.5;padding:12px 14px;margin:8px 0}
+.maker .claim+p{margin-top:16px}

@@ -414,3 +414,41 @@ for(const q of records.filter(q=>q.tested)){
  a.badge.status='Current';
 }
 console.log('PASS review, expiry and withdrawal across comparisons, filters, tools, badges, findings and old links');
+
+// A maker with a current result and no README badge sees how to place it (#5).
+const badgeSnippet=/\[!\[([^\]]+)\]\(https:\/\/img\.shields\.io\/endpoint\?url=https:\/\/assay\.chalkbadger\.com\/badges\/(ASSAY-\d{4}-\d{4})\.json\)\]\(([^)\s]+)\)/g;
+const allAssays=JSON.parse(run('JSON.stringify(Object.values(assays))'));
+const currentFor=tool=>allAssays.filter(a=>a.tool===tool&&a.badge?.status==='Current');
+for(const tool of ['agentgateway','codex','composio','prismor']){
+ const html=page('#tools/'+tool), current=currentFor(tool);
+ assert(current.length&&current.every(a=>!a.placement),tool+' should have a current assay and no README badge');
+ assert(html.includes('<h2>Are you the maker?</h2>'),tool+' missing maker box');
+ assert(!html.includes('href="#propose/'+tool+'"'),tool+' should not ask the maker to request a badge it holds');
+ const snippets=Array.from(html.matchAll(badgeSnippet));
+ assert.deepEqual(snippets.map(m=>m[2]),current.map(a=>a.id),tool+' needs one snippet per current assay');
+ for(const a of current){
+   assert(html.includes('href="'+a.url+'"')&&html.includes('href="https://github.com/chalkbadger/assay/issues/new?title='+a.id+'%20review"'),a.id+' review links');
+   assert(html.includes(a.badge.caption),a.id+' caption');
+ }
+ assert(plain(html).includes('When you ship a new release, we rerun the assay on it.'),tool+' should say how the badge stays current');
+ assert(!plain(html).includes('release candidate'),tool+' should not promise release-candidate testing');
+ assert(html.includes('href="https://github.com/chalkbadger/assay/blob/main/RULES.md#showing-your-badge"'),tool+' placement guidelines');
+}
+assert(page('#tools/prismor').includes('enrolled machines'),'Prismor’s enforce-rules caption must name enrolled machines');
+for(const tool of ['deadstop','cursor']){
+ const html=page('#tools/'+tool);
+ assert(!html.includes('Are you the maker?')&&!html.match(badgeSnippet),tool+' should keep the Contribute box');
+ assert(html.includes('<h2>Contribute</h2>')&&html.includes('href="#propose/'+tool+'"')&&html.includes('href="#contribute/tools/'+tool+'"'),tool+' Contribute box');
+}
+assert(currentFor('deadstop').some(a=>a.placement)&&!currentFor('cursor').length);
+console.log('PASS maker box for current results without a README badge');
+
+// Makers can read why their tool was tested without leaving the site (#6).
+for(const from of ['#propose','#tools','#badges','#tools/agentgateway','#tools/prismor'])assert(page(from).includes('href="#toolmakers"'),from+' should link the toolmakers page');
+const why=page('#toolmakers');
+assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').map(t=>t.url).join(),'#tools','toolmakers page belongs to Tools');
+for(const href of ['#tools','#propose','https://assay.chalkbadger.com/CHALKBOARD.html','https://github.com/chalkbadger/assay/blob/main/RULES.md#publishing','https://github.com/chalkbadger/assay/blob/main/RULES.md#independence-and-money'])
+ assert(why.includes('href="'+href+'"'),'toolmakers page missing '+href);
+for(const promise of ['privately first','14 days','never changes a result','we rerun the assay on it','the badge moves to the new version','30 days without a rerun, the badge turns gray','run by Mike Weiksner','names what the filter catches'])assert(plain(why).includes(promise),'toolmakers page missing '+promise);
+assert(!plain(why).includes('release candidate')&&!plain(why).includes('turns yellow'),'toolmakers page should follow the current rerun policy');
+console.log('PASS toolmakers page and its links');
