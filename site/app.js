@@ -298,7 +298,7 @@ function badgeRows(query){
   const groups=badgeGroups.map((title,index)=>{
     const rows=records.filter(a=>a.badge.group===index).map(a=>{
       const b=a.badge;
-      const stamp='<a class="stamp" data-status="'+b.status+'" href="'+a.url+'"><span>'+(activeResult(a)?'Assay':b.status)+'</span><span>'+b.message+'</span></a>';
+      const stamp='<a class="stamp" data-status="'+b.status+'" data-kind="'+(b.kind||'Boundary')+'" href="'+a.url+'"><span>'+(activeResult(a)?'Assay':b.status)+'</span><span>'+b.message+'</span></a>';
       return '<article class="finding award"><h3>'+stamp+'</h3>'+
         line([toolLink(a.tool),b.status,'Issued by '+a.issuer,a.tester!==a.issuer&&'Tested by '+a.tester])+
         '<p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a)+'</article>';
@@ -310,7 +310,7 @@ function badgeRows(query){
     (groups||'<p>Try the tool name, wording on the badge or assay ID.</p>');
 }
 function badgeDirectory(){
-  const side=section('Scope','<p>A badge covers one claim in the tested version and setup. A warning may still apply.</p>'+link(rules+'#states','Badge status definitions'))+
+  const side=section('Scope','<p>A badge covers one claim in the tested version and setup. A warning may still apply.</p><p>Green badges are boundaries: nothing crossed on the routes we tested. Blue badges are patterns: the forms we tested are caught, and other forms may get past.</p>'+link(rules+'#states','Badge status definitions'))+
     section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests'),link(rules+'#showing-your-badge','How to display a badge')]));
   return layout('Badges','<div id="results" aria-live="polite">'+badgeRows('')+'</div>',side);
 }

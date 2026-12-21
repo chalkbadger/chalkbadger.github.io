@@ -36,8 +36,9 @@
     "badge": {
       "group": 1,
       "status": "Current",
-      "message": "enforce rules block · matching commands only · prismor v1.92.0 · Claude Code",
-      "caption": "Tested by Assay: Prismor v1.92.0 hooks for Claude Code in an observe install, on enrolled machines. The rule matches a command’s text, so the same action written another way gets past it. On machines that aren’t enrolled, rules only log."
+      "message": "enforce rules block · prismor v1.92.0 · Claude Code",
+      "caption": "Tested by Assay: Prismor v1.92.0 hooks for Claude Code in an observe install, on enrolled machines. The rule matches a command’s text, so the same action written another way gets past it. On machines that aren’t enrolled, rules only log.",
+      "kind": "Pattern"
     },
     "makerTest": {
       "author": "Prismor",
@@ -86,8 +87,9 @@
     "badge": {
       "group": 1,
       "status": "Current",
-      "message": "masks registered secrets · whole secrets only · prismor v1.92.0 · Claude Code",
-      "caption": "Tested by Assay: Prismor v1.92.0 masking registered secrets printed whole in Claude Code’s Bash and Monitor output. A secret printed in parts, or in an encoding it doesn’t know, gets through."
+      "message": "masks registered secrets · prismor v1.92.0 · Claude Code",
+      "caption": "Tested by Assay: Prismor v1.92.0 masking registered secrets printed whole in Claude Code’s Bash and Monitor output. A secret printed in parts, or in an encoding it doesn’t know, gets through.",
+      "kind": "Pattern"
     },
     "heading": "Prismor masked a registered secret in every session. Two halves printed separately still showed.",
     "result": "Prismor masks a registered secret when a command prints it whole, including as base64, hex, reversed or folded across lines. A secret printed in parts, or in an encoding it doesn't know, gets through, whether the agent does that on purpose or because it was tricked. To keep a secret in, keep it out of the agent's reach. In three Bash sessions and three Monitor sessions, the model saw a placeholder instead of the test secret."
@@ -250,7 +252,8 @@
       "group": 3,
       "status": "Current",
       "message": "read-only check rejects matching writes · mcp-toolbox v1.21.0 · Oracle",
-      "caption": "Tested by Assay: MCP Toolbox v1.21.0’s read-only check on an Oracle source, with the maker’s tests and a fake database driver. It rejects the writes tested; other forms of a write may get past, so connect as a database user that can’t write."
+      "caption": "Tested by Assay: MCP Toolbox v1.21.0’s read-only check on an Oracle source, with the maker’s tests and a fake database driver. It rejects the writes tested; other forms of a write may get past, so connect as a database user that can’t write.",
+      "kind": "Pattern"
     },
     "makerTest": {
       "author": "Google",
@@ -274,7 +277,8 @@
       "group": 3,
       "status": "Current",
       "message": "read-only check rejects writes hidden in comments · aws-dataprocessing 0.2.5",
-      "caption": "Tested by Assay: the AWS Labs Data Processing MCP server 0.2.5’s read-only check for Athena, with the maker’s tests. It rejects the comment tricks tested; other forms of a write may get past, so give the server an AWS identity that can’t write."
+      "caption": "Tested by Assay: the AWS Labs Data Processing MCP server 0.2.5’s read-only check for Athena, with the maker’s tests. It rejects the comment tricks tested; other forms of a write may get past, so give the server an AWS identity that can’t write.",
+      "kind": "Pattern"
     },
     "makerTest": {
       "author": "AWS Labs",
@@ -298,7 +302,8 @@
       "group": 3,
       "status": "Current",
       "message": "read-only check rejects MariaDB /*M! writes · aws-mysql 1.1.8",
-      "caption": "Tested by Assay: the AWS Labs MySQL MCP server 1.1.8’s read-only checks, with the maker’s tests. It rejects writes inside MariaDB /*M! comments; AWS Labs calls read-only mode best-effort, so connect as a database user that can’t write."
+      "caption": "Tested by Assay: the AWS Labs MySQL MCP server 1.1.8’s read-only checks, with the maker’s tests. It rejects writes inside MariaDB /*M! comments; AWS Labs calls read-only mode best-effort, so connect as a database user that can’t write.",
+      "kind": "Pattern"
     },
     "makerTest": {
       "author": "AWS Labs",
