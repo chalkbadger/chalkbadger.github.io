@@ -462,7 +462,7 @@ console.log('PASS About page and its links');
 {
  const proposed='href="https://assay.chalkbadger.com/PROPOSED.html"';
  for(const from of ['#tools','#badges','#propose'])assert(page(from).includes(proposed),from+' should link the proposed tests');
- assert(plain(page('#tools')).includes('48 MCP servers are proposed for read-only testing. Request one.'),'Tools page names the proposed servers');
+ assert(plain(page('#tools')).includes('MCP servers are proposed for read-only testing. Request one.'),'Tools page names the proposed servers');
  assert(plain(page('#propose')).includes('See what’s already proposed'),'Request a test page points to what is already proposed');
  for(const from of ['#tools','#badges'])assert(page(from).match(/<h2>For toolmakers<\/h2>[\s\S]*?Proposed tests/),from+' For toolmakers box lists Proposed tests');
 }

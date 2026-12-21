@@ -3,8 +3,8 @@ const main=document.getElementById('main');
 const privateReportUrl=document.getElementById('security-report').getAttribute('href');
 const publicIssues=gh+'chalkbadger/chalkbadger.github.io/issues';
 const link=(url,text)=>'<a href="'+url+'">'+text+'</a>';
-// Assay's public list of proposed tests. Update proposedCount when PROPOSED.md gains or loses a server.
-const proposedTests='https://assay.chalkbadger.com/PROPOSED.html',proposedCount=48;
+// Assay's public list of proposed tests.
+const proposedTests='https://assay.chalkbadger.com/PROPOSED.html';
 const questionUrl=q=>'#questions/'+q.id;
 const toolUrl=id=>'#tools/'+id;
 const testIds=id=>Object.keys(assays).map(Number).filter(n=>assays[n].tool===id);
@@ -394,7 +394,7 @@ function toolRows(query){
     (list||'<p>No matching tools.</p>');
 }
 function toolDirectory(){
-  return layout('Tools','<p class="proposed">'+proposedCount+' MCP servers are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p><div id="results" aria-live="polite">'+toolRows('')+'</div>',
+  return layout('Tools','<p class="proposed">MCP servers are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p><div id="results" aria-live="polite">'+toolRows('')+'</div>',
     section('Reading the list','<p>A badge covers one tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means neither appears here.</p>')+
     warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests')])));
 }
