@@ -120,6 +120,12 @@ function checkAssay(a, tools, groups) {
     assert(states.includes(a.badge.status), a.id + ' has an invalid badge status');
     assert(a.badge.kind === undefined || a.badge.kind === 'Pattern', a.id + ' badge kind must be Pattern or absent (Boundary)');
   }
+  if (a.readOnly !== undefined) {
+    onlyFields(a.readOnly, 'verdict scope', a.id + '.readOnly');
+    assert(['Holds', 'Warning'].includes(a.readOnly.verdict), a.id + ' read-only verdict must be Holds or Warning');
+    text(a.readOnly.scope, a.id + '.readOnly.scope');
+    version(a.testedVersion, a.id + '.testedVersion');
+  }
   if (a.placement) {
     requireText(a.placement, 'host scope', a.id + '.placement');
     link(a.placement.url, a.id + '.placement.url');

@@ -95,6 +95,7 @@ function toolStatus(id){
   const alerts=open.length===1?warnLink(open[0],'1 warning: '+warningName(open[0])):
     open.length?link('#warnings?q='+encodeURIComponent(toolsIndex[id].name),textCount(open.length,'warning')):'';
   const badges=issued?link(badgeUrl(toolsIndex[id].name),textCount(issued,'badge')):
+    tests.length===1&&!assays[tests[0]].badge&&assays[tests[0]].readOnly?.verdict==='Warning'?'<a class="warnlink" href="'+toolUrl(id)+'">Read-only warning</a>':
     tests.length?link(toolUrl(id),tests.length===1?(assays[tests[0]].badge?.status||'Test on file'):textCount(tests.length,'assay record')):'';
   return [alerts,badges,!alerts&&!badges?'Unchecked':''].filter(Boolean);
 }
@@ -452,7 +453,7 @@ function builders(focus='',query=''){
       '<p class="meta">A badge covers one claim in the tested version and setup. '+link(rules+'#states','Badge status definitions')+'</p>'+
       list('badges',badgeRows(focus==='badges'?query:'','h3'))),
     warnings:()=>part('warnings','Known ways agents overstep',fromResearch('Each warning starts from an incident or assay in','#questions','Research.')+list('warnings',warningRows(focus==='warnings'?query:'','h3'))),
-    tools:()=>part('tools','Find your agent or tool','<p class="proposed">MCP servers are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p>'+list('tools',toolRows(focus==='tools'?query:'','h3'))),
+    tools:()=>part('tools','Find your agent or tool',readOnlyList()+'<p class="proposed">'+(readOnlyList()?'More MCP servers':'MCP servers')+' are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p>'+list('tools',toolRows(focus==='tools'?query:'','h3'))),
     incidents:()=>part('incidents','When agents went off script',fromResearch('The latest reports from','#questions/reports','all incidents in Research.')+byDate(cases.filter(q=>!q.tested)).slice(0,3).map(q=>questionRow(q,'h3')).join('')),
     toolmakers:()=>part('toolmakers','Building a tool for other builders?',snippets([link('https://assay.chalkbadger.com/WHY.html','Why we test your tool'),link('#propose','Request a test'),link(rules+'#showing-your-badge','Badge guidelines')]))
   };
@@ -590,6 +591,16 @@ function toolRows(query,tag='h2'){
   }).join('');
   return (words.length?'<p class="found">'+textCount(matches.length,'tool')+'. '+link('#tools','Show all tools')+'</p>':'')+
     (list||'<p>No matching tools.</p>');
+}
+// Live read-only results. Each line links its assay page and names the tested version and scope.
+function readOnlyList(){
+  const items=Object.values(assays).filter(a=>a.readOnly&&activeResult(a))
+    .sort((x,y)=>toolsIndex[x.tool].name.localeCompare(toolsIndex[y.tool].name));
+  if(!items.length)return '';
+  return '<div class="readonly-list"><h3>Read-only MCP servers</h3><p>We connect each server to a real database or cluster, turn read-only on, and check whether anything changed.</p>'+
+    items.map(a=>'<article class="entry record readonly">'+
+      line(['<span class="verdict" data-verdict="'+a.readOnly.verdict+'">'+a.readOnly.verdict+'</span>','Version '+a.testedVersion,link(a.url,a.id)])+
+      '<h4>'+link(a.url,toolsIndex[a.tool].name+' '+a.testedVersion)+'</h4><p class="meta">'+a.readOnly.scope+'</p></article>').join('')+'</div>';
 }
 // A maker whose tool holds a current badge, not yet in its README, gets the badge instead of a request form.
 function makerBox(id){
