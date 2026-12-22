@@ -480,3 +480,50 @@ main.wrap>.home:first-child{margin-top:0}
 .tile.chip-tile[data-kind="Safeguard"]{border-color:var(--chip-safeguard-border);background:var(--chip-safeguard-bg);color:var(--chip-safeguard-ink)}
 .tile.chip-tile[data-kind="Safeguard"]:hover{color:var(--chip-safeguard-ink)}
 .need .tiles{gap:10px}
+/* Hero, round 6: headline beside a real report panel; gold only for the chalk underline and the primary button. */
+:root{--chalk-dim:#e4e1d8}
+header .wrap{min-height:62px;padding-block:8px}
+header .brand{font-size:1.45rem}header .brand img{width:38px;height:38px}
+.ask{border:0;padding:0;min-height:44px;background:none;font-weight:550;color:var(--ink);text-decoration:underline;text-decoration-color:#9fb3ac;text-underline-offset:.2em}
+.ask:hover,.ask:focus-visible,.ask[aria-current]{background:none;box-shadow:none;color:var(--green)}
+.band-inner.hero-inner{max-width:none}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:start}
+.eyebrow{font-size:.9rem;font-weight:700;letter-spacing:.02em;color:var(--chalk-dim);margin:0 0 14px}
+.hero h1{max-width:14ch;font-size:clamp(2.3rem,4.6vw,3.7rem);margin-bottom:22px}
+.hero .lead{color:var(--chalk-dim);max-width:60ch;font-size:clamp(1.08rem,1.5vw,1.22rem)}
+.hero .lead strong{color:var(--chalk);font-weight:700}
+.hero a{color:var(--chalk);text-decoration-color:rgba(241,238,230,.5)}
+.hero a:hover{color:#fff}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.button{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border-radius:8px;font-weight:700;text-decoration:none!important;font-size:1rem}
+.hero .button.primary{background:var(--chalk-yellow);color:#22282a}
+.hero .button.primary:hover{background:#f7e3a6;color:#22282a}
+.hero .button.secondary{border:1.5px solid rgba(241,238,230,.55);color:var(--chalk)}
+.hero .button.secondary:hover{border-color:var(--chalk)}
+.hero-meta{font-size:.92rem;color:var(--chalk-dim);margin-top:16px}
+.report-panel{background:#1f2426;border:1px solid rgba(241,238,230,.16);border-radius:12px;padding:18px 20px;color:#e8e5dc;font-size:.92rem;line-height:1.45}
+.report-panel p,.report-panel li{color:#e8e5dc;font-size:.92rem;line-height:1.45}
+.report-panel code{font:.86em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(255,255,255,.07);padding:1px 4px;border-radius:4px}
+.panel-head{font-weight:700;color:var(--chalk)!important;margin:0 0 6px}.panel-head span{font-weight:400;color:var(--chalk-dim);margin-left:6px}
+.panel-count{color:var(--chalk-dim)!important;margin:0 0 10px}
+.panel-group{margin:12px 0 4px!important;font-weight:700}
+.report-panel ol{margin:0;padding-left:20px}.report-panel li+li{margin-top:4px}
+.panel-finding{margin-top:14px;padding-top:12px;border-top:1px solid rgba(241,238,230,.14)}
+.panel-finding p+p{margin-top:6px}
+.panel-more{display:inline-block;margin-top:12px;font-weight:700}
+.hero .install{margin-top:44px;padding:18px 20px}
+.hero .install>h2{font-size:1.35rem;margin-bottom:10px}
+.hero .switch{flex-wrap:wrap}
+.hero .switch button{font-size:.92rem;padding:7px 12px}
+.switch .soon{background:transparent;border:1px solid currentColor;color:inherit;opacity:.8;font-size:.72rem;padding:0 6px;margin-left:4px}
+.copy-row{display:flex;gap:10px;align-items:stretch}
+.copy-row pre{flex:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+.hero .install .copy{flex:none;align-self:flex-start;min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:var(--chalk);color:#22282a;font:700 .95rem var(--body);cursor:pointer}
+.hero .install .copy:hover{background:#fff}
+.hero .install [data-panel] p{color:var(--chalk-dim);margin:0 0 8px}
+.terminal summary{cursor:pointer;color:var(--chalk);font-weight:700}
+.terminal summary span{color:var(--chalk-dim);font-weight:400;margin-left:8px}
+.terminal[open] summary{margin-bottom:10px}
+.section-lead{font-size:1.08rem;max-width:62ch;margin:0 0 18px}
+@media(max-width:60rem){.hero-grid{grid-template-columns:1fr;gap:28px}.hero h1{max-width:none}}
+@media(max-width:34rem){.copy-row{flex-direction:column}.hero .install .copy{align-self:stretch}.hero .button{flex:1;justify-content:center}}
