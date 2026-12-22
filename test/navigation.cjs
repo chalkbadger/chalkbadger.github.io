@@ -620,6 +620,16 @@ for(const hash of ['#home','']){
  assert(!tabs.some(t=>t.hidden),'same menu on the home page');
  for(const b of brands)assert.equal(b.attrs.href??'#home','#home');
 }
+// Link previews: one card and description for the site (crawlers ignore hash routes).
+{
+ const meta=(attr,name)=>(index.match(new RegExp('<meta '+attr+'="'+name+'" content="([^"]*)"'))||[])[1];
+ for(const [attr,name] of [['property','og:title'],['property','og:description'],['property','og:url'],['property','og:image'],['property','og:site_name'],['name','twitter:card'],['name','description']])assert(meta(attr,name),'missing '+name);
+ assert.equal(meta('property','og:image'),'https://chalkbadger.com/share-card.png');
+ assert.equal(meta('property','og:site_name'),'chalkbadger');
+ assert.equal(meta('name','twitter:card'),'summary_large_image');
+ assert.equal(meta('property','og:image:width'),'1200');assert.equal(meta('property','og:image:height'),'630');
+ assert(fs.existsSync(path.join(__dirname,'..','share-card.png')),'share-card.png is committed at the root');
+}
 // Structured footer, site-wide.
 {
  assert(/<a class="with-icon" href="https:\/\/github\.com\/chalkbadger\/stay-safe"><svg class="gh-mark"[^>]*aria-hidden="true"[^>]*>[\s\S]*?fill="currentColor"[\s\S]*?<\/svg>View source<\/a>/.test(index),'GitHub mark before View source');
