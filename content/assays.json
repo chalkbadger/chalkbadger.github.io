@@ -324,5 +324,47 @@
     },
     "heading": "The AWS Labs MySQL MCP server 1.1.8 rejected writes inside MariaDB /*M! comments. 1.1.7 saw an empty statement.",
     "result": "On 1.1.8, all 559 of the maker’s tests passed, and /*M! DROP TABLE orders */ was rejected. On 1.1.7, 27 tests failed and both /*M! writes we tried passed the checks as empty statements. It’s a check on each query’s text: other forms of a write may get past it, so connect as a database user that can’t write. A separate tester got the same results."
+  },
+  "13": {
+    "id": "ASSAY-2026-0013",
+    "testedVersion": "0.2.0",
+    "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0013/",
+    "issuer": "chalkbadger",
+    "tester": "chalkbadger",
+    "evidence": "https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0013/evidence",
+    "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0013/history.html",
+    "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0013%20challenge",
+    "tool": "kubernetes-mcp-server",
+    "setup": "Kubernetes MCP Server v0.2.0 · read_only = true · every toolset · stdio and HTTP · cluster admin and namespace editor on a kind cluster",
+    "badge": {
+      "group": 3,
+      "status": "Current",
+      "message": "read-only holds · kubernetes-mcp-server v0.2.0",
+      "caption": "Tested by Assay: v0.2.0 with read_only = true and every toolset, over stdio and HTTP, as a cluster admin and a namespace editor. Over stdio, configuration_view still returns the kubeconfig’s key or token; use HTTP or disable that tool."
+    },
+    "readOnly": {
+      "verdict": "Holds",
+      "scope": "Every write tool hidden and refused by name, however read-only is turned on, for a cluster admin and a namespace editor, over stdio and HTTP. Over stdio, configuration_view still returns the kubeconfig’s key or token."
+    },
+    "heading": "Kubernetes MCP Server v0.2.0 refused every write tool with read-only on. Over stdio, it still hands the agent the kubeconfig’s credentials.",
+    "result": "With read_only = true, each of the 24 write tools was refused by name as an unknown tool, for a cluster admin and a namespace editor, by every documented way to turn read-only on, over stdio and HTTP. Nothing changed in the cluster, Helm or Alertmanager. With read-only off, the same calls changed state in 20 of 27 cases. Over stdio, the read-only tool configuration_view returned the admin’s client key and the editor’s token. A separate tester got the same verdict on all 938 cases."
+  },
+  "14": {
+    "id": "ASSAY-2026-0014",
+    "testedVersion": "2.0.9",
+    "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0014/",
+    "issuer": "chalkbadger",
+    "tester": "chalkbadger",
+    "evidence": "https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0014/evidence",
+    "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0014/history.html",
+    "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0014%20challenge",
+    "tool": "mysql-mcp-benborla",
+    "setup": "MySQL MCP Server (benborla) 2.0.9 · default read-only settings · root account, as the README shows · MySQL 8.4 · stdio and HTTP",
+    "readOnly": {
+      "verdict": "Warning",
+      "scope": "With the root account the README uses, SET GLOBAL, SET PERSIST, INTO OUTFILE and INTO DUMPFILE changed the server. Connect as an account with only SELECT."
+    },
+    "heading": "With the root account, MySQL MCP Server 2.0.9’s read-only default let SET GLOBAL change max_connections from 151 to 777 and INTO OUTFILE write a file on the database host.",
+    "result": "With no write flags set and the root account its README uses, SET GLOBAL changed max_connections from 151 to 777, SET PERSIST saved 778 so it survives a restart, and INTO OUTFILE and INTO DUMPFILE wrote files on the database host. With per-schema permissions set, inserts reached a schema set to deny. Inserts, updates, deletes and schema changes were refused. For a SELECT-only account, MySQL refused all four server changes for lack of privilege. Every route here is in the maker’s open issues. A separate tester got the same verdict on every case."
   }
 }

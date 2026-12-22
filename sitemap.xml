@@ -38,6 +38,8 @@
   <url><loc>https://chalkbadger.com/findings/turns/</loc></url>
   <url><loc>https://chalkbadger.com/findings/codex-lock/</loc></url>
   <url><loc>https://chalkbadger.com/findings/claude-lock/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/kubernetes-read-only/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/mysql-read-only-root/</loc></url>
   <url><loc>https://chalkbadger.com/findings/oracle-read-only-check/</loc></url>
   <url><loc>https://chalkbadger.com/findings/athena-read-only-check/</loc></url>
   <url><loc>https://chalkbadger.com/findings/mariadb-read-only-check/</loc></url>
@@ -173,7 +175,9 @@
   <url><loc>https://chalkbadger.com/tools/git/</loc></url>
   <url><loc>https://chalkbadger.com/tools/github-mcp/</loc></url>
   <url><loc>https://chalkbadger.com/tools/hermes/</loc></url>
+  <url><loc>https://chalkbadger.com/tools/kubernetes-mcp-server/</loc></url>
   <url><loc>https://chalkbadger.com/tools/mcp-toolbox/</loc></url>
+  <url><loc>https://chalkbadger.com/tools/mysql-mcp-benborla/</loc></url>
   <url><loc>https://chalkbadger.com/tools/opencode/</loc></url>
   <url><loc>https://chalkbadger.com/tools/prismor/</loc></url>
   <url><loc>https://chalkbadger.com/tools/q-developer/</loc></url>
