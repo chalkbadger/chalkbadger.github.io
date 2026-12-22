@@ -570,8 +570,9 @@ for(const hash of ['#home','']){
  page(hash||'#');
  // How we investigate: four steps with counts; tests, not assays.
  const how=front.slice(front.indexOf('class="how"'),front.indexOf('</ol>',front.indexOf('class="how"')));
- for(const [label,text] of [['Investigate incidents',count(reports,'reported incident')],['Reproduce failures',count(open.length,'open warning')],['Test safeguards',count(tests,'published test')],['Check your agent','Runs on your machine']])
+ for(const [label,text] of [['Investigate incidents',count(reports,'reported incident')],['Test safeguards',count(tests,'published test')],['Check your agent','Runs on your machine']])
    assert(how.includes(label)&&how.includes(text),'How we investigate: '+label);
+ assert(how.includes('<li><strong>Reproduce failures</strong></li>'),'Reproduce failures shows no stand-in count');
  assert(!/assay/i.test(plain(front.slice(front.indexOf('id="builders-overstep"')))),'home says tests, not assays');
  // Risks we've investigated: one row per open warning from the data.
  const risks=front.slice(front.indexOf('class="risks"'),front.indexOf('id="builders-tested"'));

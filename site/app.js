@@ -432,10 +432,11 @@ function builders(focus='',query=''){
       return '<li><strong>'+link(questionUrl(q),hook)+'</strong><span>'+line+' '+link(sourceUrl(q),sourceName(q))+'</span></li>';};
     const overstep='<section class="overstep" id="builders-overstep" aria-labelledby="overstep-title"><h2 id="overstep-title">When agents overstep</h2><ul class="evidence">'+problem.map(incident).join('')+'</ul>'+
       '<p class="more-link">'+link('#questions/reports','Explore all '+reports+' reported incidents →')+'</p><p class="closing-line">Instructions ask. Limits enforce.</p></section>';
-    const step=(title,count)=>'<li><strong>'+title+'</strong><span>'+count+'</span></li>';
+    const step=(title,count)=>'<li><strong>'+title+'</strong>'+(count?'<span>'+count+'</span>':'')+'</li>';
     const how='<section class="how" aria-labelledby="how-title"><h2 id="how-title">How we investigate</h2><ol class="how-steps">'+
       step('Investigate incidents',link('#questions/reports',textCount(reports,'reported incident')))+
-      step('Reproduce failures',link('#warnings',textCount(open.length,'open warning')))+
+      // No count until the data records which incidents were reproduced.
+      step('Reproduce failures','')+
       step('Test safeguards',link('#questions/tested',textCount(tests,'published test')))+
       step('Check your agent',link('#install','Runs on your machine'))+'</ol></section>';
     // Risks we've investigated: one row per open warning (risk, tool, what you can do), from the data.
