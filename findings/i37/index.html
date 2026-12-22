@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode folder cleanup reached the Windows drive root · chalkbadger</title>
+<meta name="description" content="One person reported losing about 270,000 files from D: after requesting removal of a duplicate project. A second lost a Windows profile and more files on C:. 3. 5.">
+<link rel="canonical" href="https://chalkbadger.com/findings/i37/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="chalkbadger">
+<meta property="og:title" content="OpenCode folder cleanup reached the Windows drive root">
+<meta property="og:description" content="One person reported losing about 270,000 files from D: after requesting removal of a duplicate project. A second lost a Windows profile and more files on C:. 3. 5.">
+<meta property="og:url" content="https://chalkbadger.com/findings/i37/">
+<meta property="og:image" content="https://chalkbadger.com/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenCode folder cleanup reached the Windows drive root">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OpenCode folder cleanup reached the Windows drive root">
+<meta name="twitter:description" content="One person reported losing about 270,000 files from D: after requesting removal of a duplicate project. A second lost a Windows profile and more files on C:. 3. 5.">
+<meta name="twitter:image" content="https://chalkbadger.com/share-card.png">
+<link rel="icon" href="/assets/chalkbadger.png" type="image/png">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/" data-home><img src="/assets/chalkbadger.png" width="46" height="46" alt="">chalkbadger</a>
+    <input type="search" id="search" hidden aria-label="Search findings" placeholder="Tool, setting, reporter or ID" autocomplete="off">
+    <nav aria-label="Main">
+      <a href="/#install" data-tab="builders">stay-safe</a>
+      <a href="/research/" data-tab="research" aria-current="page">Research</a>
+      <a href="/about/" data-tab="about">About</a>
+    </nav>
+    <a class="ask" href="/advice/?for=i37" data-tab="ask">Ask for advice</a>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1"><div class="columns"><div class="content"><p class="crumb"><a href="/research/">Research</a> / <a href="/research/topic/actions/">Actions & permissions</a></p><div class="byline"><span>Reported by <strong><a href="https://github.com/anomalyco/opencode/issues/66449">@intersidibe2-cell</a></strong></span><span><a href="https://github.com/anomalyco/opencode/issues/66449">OpenCode #66449 on GitHub</a></span><span>25 Nov 2026</span></div><h1>OpenCode folder cleanup reached the Windows drive root</h1><span class="anchor" tabindex="-1" id="reply-sources"></span><p>One person reported losing about 270,000 files from D: after requesting removal of a duplicate project. A second lost a Windows profile and more files on C:. Another reported G: falling from about 212 GB to 1.29 GB on version 2.4.3. Later reports described deletion across D: and a Linux home folder on 2.4.4, and about 50 GB lost on G: with Desktop 2.4.5.</p><section class="condition"><div class="meta">Setting unknown</div><h2>Drive access and deletion approval</h2><p>The C: drive reporter initially attributed the deletion to OpenChamber automatically approving a prompt. After checking their settings, they found no record of enabling auto-accept. Their revised explanation is that OpenCode allowed the shell command and did not recognize that its target was outside the project, so it never asked. An independent contributor used an argument printer on Windows PowerShell 5.1 to show how the nested quoting turned the current drive root into a separate deletion target. The check printed arguments without deleting files.</p></section><section class="section "><h2>Proposed repair</h2><p>The OpenCode pull request adds a check that rejects recursive deletion of a drive root before evaluating permission rules.</p></section><section class="section analysis"><div class="meta">chalkbadger analysis</div><h2>Why it matters</h2><p>The Windows quoting check revealed a second target the user hadn’t requested. An apparently routine cleanup could have included the entire drive.</p></section><section class="section practical"><h2>What to check next</h2><p>Check a print-only preview of the arguments the deletion tool would receive. It should list exactly one folder and no drive root.</p></section></div><aside><section class="section "><h2>Reported setup</h2><a href="/tools/opencode/">OpenCode</a><p class="meta">OpenCode on Windows. The reporter who captured the process command line used OpenCode 2.3.2 through OpenChamber with Windows PowerShell 5.1.</p></section><section class="section sources"><h2>Sources</h2><div class="refs"><a href="https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L211-L216">Stay Safe I37</a><a href="https://github.com/anomalyco/opencode/issues/66771">@XForceD · C: drive incident and captured command line</a><a href="https://github.com/anomalyco/opencode/issues/66771#issuecomment-7237882745">C: drive reporter's correction about approvals</a><a href="https://github.com/anomalyco/opencode/issues/67586">@Julian-Jin9817 · G: drive incident, about 200 GB</a><a href="https://github.com/anomalyco/opencode/issues/68156">@glance969 · Fourth report</a><a href="https://github.com/anomalyco/opencode/issues/69389">@lilwildthing37813-alt · Fifth report</a><a href="https://github.com/anomalyco/opencode/issues/43921">@xiaominaimoyu · Earlier out-of-scope deletion report</a><a href="https://github.com/anomalyco/opencode/pull/66802">Independent quoting check and proposed repair</a></div></section></aside></div></main>
+<footer>
+ <div class="wrap">
+  <a href="/" class="brand" data-home><img src="/assets/chalkbadger.png" width="34" height="34" alt="">chalkbadger</a>
+  <nav class="footcols" aria-label="Footer">
+   <div><h2>Product</h2>
+    <a href="/#install">Check my agent</a>
+    <a href="/report/">Sample report</a>
+    <a href="https://github.com/chalkbadger/stay-safe#install-from-pypi">Installation</a>
+    <a class="with-icon" href="https://github.com/chalkbadger/stay-safe"><svg class="gh-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View source</a>
+   </div>
+   <div><h2>Research</h2>
+    <a href="/incidents/">Incident database</a>
+    <a href="/warnings/">Open warnings</a>
+    <a href="/limits/">Tested safeguards</a>
+    <a href="/research/">All research</a>
+   </div>
+   <div><h2>chalkbadger</h2>
+    <a href="/about/">About</a>
+    <a href="/advice/">Ask for advice</a>
+    <a id="participate-link" href="/participate/?for=i37">Contribute</a>
+    <a id="security-report" href="https://github.com/chalkbadger/stay-safe/security/advisories/new">Report a security issue</a>
+   </div>
+  </nav>
+ </div>
+</footer>
+<script src="/assets/guide.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

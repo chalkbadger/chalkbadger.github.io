@@ -1,4 +1,4 @@
-# Branch-based Pages serves the reviewed, self-contained root index.html.
+# Branch-based Pages serves the reviewed pages npm run snapshot writes at the root (index.html, assets/ and one folder per view).
 # The source template needs generated data. Keep it and editorial inputs off Pages.
 exclude:
   - site
@@ -11,5 +11,7 @@ exclude:
   - OPERATIONS.md
   - README.md
   - preview.html
+  - offline.html
+  - public
   - dist
   - node_modules
