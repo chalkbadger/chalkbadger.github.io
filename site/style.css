@@ -527,3 +527,59 @@ header .brand{font-size:1.45rem}header .brand img{width:38px;height:38px}
 .section-lead{font-size:1.08rem;max-width:62ch;margin:0 0 18px}
 @media(max-width:60rem){.hero-grid{grid-template-columns:1fr;gap:28px}.hero h1{max-width:none}}
 @media(max-width:34rem){.copy-row{flex-direction:column}.hero .install .copy{align-self:stretch}.hero .button{flex:1;justify-content:center}}
+/* Editorial pass: shorter home page. */
+.credibility{margin:28px 0 0;font-size:.98rem;color:var(--chalk-dim)}
+.credibility a{color:var(--chalk);font-weight:700}
+.hero .install{margin-top:28px}
+.install-note{font-size:.9rem;color:var(--chalk-dim)!important;margin:10px 0 0;max-width:70ch}
+.install .refs{margin-top:10px}
+.report-panel ol{padding-left:20px}
+.report-panel li{color:var(--chalk-dim)}
+.report-panel li.lead-finding{color:var(--chalk);font-weight:700;border-left:3px solid var(--chalk-yellow);margin-left:-14px;padding-left:11px}
+.overstep .evidence li{display:flex;flex-direction:column;gap:2px;padding:12px 0}
+.overstep .evidence strong{font-family:var(--display);font-size:1.25rem}
+.overstep .evidence strong a{color:var(--ink);text-decoration:none}
+.overstep .evidence strong a:hover{color:var(--green);text-decoration:underline}
+.overstep .evidence span{color:#303d39}
+.overstep .evidence span a{font-size:.9rem;margin-left:4px}
+.more-link{margin-top:14px;font-weight:700}
+.closing-line{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,3vw,2.3rem);letter-spacing:-.025em;color:var(--ink);margin-top:40px}
+.band-how{padding:56px 0}
+.how h2{font-size:clamp(1.7rem,3vw,2.3rem);margin-bottom:22px}
+.how-steps li strong{font-size:1.2rem}
+.how-steps li span{font-size:1rem}
+.table-wrap{overflow-x:auto}
+.risk-table{width:100%;border-collapse:collapse;font-size:1rem;margin-top:6px}
+.risk-table th,.risk-table td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.risk-table thead th{font-size:.85rem;color:var(--muted);font-weight:700}
+.risk-table tbody th{font-weight:700}
+.risks h2,.latest h2,.overstep h2{font-size:clamp(1.7rem,3vw,2.3rem);margin-bottom:12px}
+.tested{margin-top:44px}
+.tested h3{font-size:1.25rem;margin-bottom:6px}
+.tested .tiles{display:flex;flex-wrap:wrap;gap:10px}
+.latest .brief h3{font-size:1.15rem}
+.latest .brief p{margin:4px 0 0}
+.band-cta{padding:56px 0}
+.cta h2{color:var(--chalk);font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:18px}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:28px;padding-block:36px 44px}
+.footcols{display:grid;grid-template-columns:repeat(3,minmax(140px,1fr));gap:24px 48px}
+.footcols div{display:flex;flex-direction:column;gap:8px}
+.footcols h2{font-size:.95rem;margin:0 0 4px}
+.footcols a{font-size:.92rem}
+@media(max-width:34rem){.footcols{grid-template-columns:1fr 1fr}.risk-table{font-size:.92rem}}
+/* Tighter rhythm on the home page. */
+.home .band{padding:44px 0}
+.home .band-slate.hero{padding:48px 0 40px}
+.home .band-how{padding:36px 0}
+.home .band-cta{padding:36px 0}
+.overstep .evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.overstep .evidence li{padding:0}
+.closing-line{margin-top:26px}
+.tested{margin-top:30px}
+.risk-table th,.risk-table td{padding:8px 12px 8px 0}
+.home .more-link{margin-top:10px}
+@media(max-width:50rem){.overstep .evidence{grid-template-columns:1fr;gap:14px}}
+@media(max-width:50rem){
+ .how-steps{grid-template-columns:1fr 1fr;gap:18px 16px}
+ .how-steps li:not(:last-child)::after{content:none}
+}

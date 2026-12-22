@@ -218,7 +218,9 @@ function checkQuestion(q, tools, assays, topics, ids) {
   if (q.kind !== 'External report' || q.date !== undefined) date(q.date, q.id + '.date');
   if (q.updated !== undefined) date(q.updated, q.id + '.updated');
   else q.updated = q.date;
-  for (const field of ['scope', 'context', 'keywords']) {
+  // homeQuestion and homeResult: a short question and its result for the home page's Latest research cards.
+  assert((q.homeQuestion === undefined) === (q.homeResult === undefined), q.id + ' needs both homeQuestion and homeResult');
+  for (const field of ['scope', 'context', 'keywords', 'homeQuestion', 'homeResult']) {
     if (q[field] !== undefined) text(q[field], q.id + '.' + field);
   }
   if (q.legacy !== undefined) {
@@ -231,7 +233,7 @@ function checkQuestion(q, tools, assays, topics, ids) {
     unique(q.refs.map(pair => pair[1]), q.id + ' references');
   }
 
-  const common = 'id kind topic date updated analysis action scope context keywords refs legacy followups';
+  const common = 'id kind topic date updated analysis action scope context keywords refs legacy followups homeQuestion homeResult';
   if (q.kind === 'Assay') {
     onlyFields(q, common + ' tested', q.id);
     requireText(q, 'scope', q.id);
@@ -250,10 +252,17 @@ export function readContent(dir = 'content') {
   const warnings = read(dir, 'warnings');
   const cases = read(dir, 'questions');
   const editorial = read(dir, 'editorial');
-  onlyFields(editorial, 'badgeDate badgeGroups topics spotlight categories problem', 'editorial');
-  const { badgeDate, badgeGroups, topics, spotlight, categories, problem } = editorial;
-  assert(Array.isArray(problem) && problem.length === 3, 'editorial.problem lists three findings');
-  unique(problem, 'problem findings');
+  onlyFields(editorial, 'badgeDate badgeGroups topics spotlight categories problem featuredTests', 'editorial');
+  const { badgeDate, badgeGroups, topics, spotlight, categories, problem, featuredTests } = editorial;
+  // The home page's three incidents: a short hook and one line each, linking to the finding and its source.
+  assert(Array.isArray(problem) && problem.length === 3, 'editorial.problem lists three incidents');
+  unique(problem.map(item => item.finding), 'problem findings');
+  for (const item of problem) {
+    onlyFields(item, 'finding hook line', 'editorial.problem');
+    requireText(item, 'finding hook line', 'editorial.problem');
+  }
+  assert(Array.isArray(featuredTests) && featuredTests.length === 3, 'editorial.featuredTests lists three assays');
+  unique(featuredTests, 'featured tests');
   // Each category groups tools on the home page's coverage list: key → [singular, plural].
   for (const [key, names] of Object.entries(categories)) {
     assert(slug.test(key) && Array.isArray(names) && names.length === 2, 'Invalid category ' + key);
@@ -314,7 +323,8 @@ export function readContent(dir = 'content') {
   }
 
   unique(warnings.map(w => w.id), 'warning IDs');
-  for (const id of problem) assert(ids.has(id), 'editorial.problem has an unknown finding ' + id);
+  for (const { finding } of problem) assert(ids.has(finding), 'editorial.problem has an unknown finding ' + finding);
+  for (const id of featuredTests) assert(Object.values(assays).some(a => a.id === id && a.badge), 'editorial.featuredTests has an unknown badge ' + id);
   for (const w of warnings) {
     requireText(w, 'id scope title affected impact by origin reported added verified limit', 'warning');
     assert(ids.has(w.origin) && Array.isArray(w.related) && w.related.includes(w.origin),
@@ -354,7 +364,7 @@ export function readContent(dir = 'content') {
   }
 
   return { ass, gh, rules, catalog, archiveRevision, toolsIndex, assays, warnings, cases, topics, spotlight,
-    badgeDate, badgeGroups, categories, problem };
+    badgeDate, badgeGroups, categories, problem, featuredTests };
 }
 
 export function compileContent(dir = 'content', records = readContent(dir)) {

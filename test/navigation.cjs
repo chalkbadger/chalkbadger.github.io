@@ -149,11 +149,11 @@ assert(!focused.includes('href="#questions/topic/influence/unanswered"'));
 assert(!pages.get('#questions/reports').includes(run('spotlight.title')));
 assert(page('#questions/cost/key').includes('@DevonGithub'));
 assert(page('#questions/folder/windows').includes('reply-windows'));
-// What stay-safe checks your setup against comes from the data: claims, open warnings and coverage, with no badge images.
+// The maps on More for builders come from the data: claims, open warnings, safeguards and coverage, with no badge images.
 {
- const block=html=>html.slice(html.indexOf('id="builders-checks"'),html.indexOf('id="builders-latest"'));
- const list=block(page('#home'));
- assert(list.includes('<h2>Instructions ask. Limits enforce.</h2>')&&list.includes('<h3>Tested limits</h3>')&&list.includes('<h3>Open warnings</h3>'));
+ const block=html=>html.slice(html.indexOf('id="builders-checks"'),html.indexOf('id="builders-warnings"'));
+ const list=block(page('#builders'));
+ assert(list.includes('<h2>Warnings, safeguards and tested limits</h2>')&&list.includes('<h3>Tested limits</h3>')&&list.includes('<h3>Open warnings</h3>'));
  assert(!list.includes('class="stamp"')&&!list.includes('class="finding award'),'no badge images on the home page');
  const current=JSON.parse(run('JSON.stringify(Object.values(assays).filter(a=>a.badge?.status==="Current"))'));
  const groups=run('badgeGroups');
@@ -206,11 +206,12 @@ assert(page('#questions/folder/windows').includes('reply-windows'));
  const covered=run('Object.keys(toolsIndex).filter(id=>toolsIndex[id].category==="mcp"&&(openWarnings(id).length||testIds(id).some(n=>assays[n].badge?.status==="Current"))).length');
  assert(plain(list).includes('Covering '+covered+' MCP servers so far.'),'coverage counts only tools with a warning or badge');
  run('toolsIndex["test-mcp"]={name:"Example MCP",focus:"Example",repo:"example/mcp",category:"mcp"}');
- run('warnings.push({id:"TEST-MCP",tool:"test-mcp",scope:"Example MCP",risk:"example risk",riskCategory:"Example risks",safeguard:"Do the example step",status:"Open",title:"Example"})');
- const grown=block(page('#home'));
+ run('warnings.push({id:"TEST-MCP",tool:"test-mcp",scope:"Example MCP",risk:"example risk",riskCategory:"Example risks",safeguard:"Do the example step",affected:"Example setup",action:"Example action",status:"Open",title:"Example"})');
+ const grown=block(page('#builders'));
  assert(grown.includes('<span class="tile-name">Example MCP</span><span class="tile-detail">example risk</span>')&&plain(grown).includes('Covering '+(covered+1)+' MCP servers so far.'),'new tools and warnings appear automatically');
  run('warnings.pop();delete toolsIndex["test-mcp"]');
- page('#badges');assert(main.innerHTML.includes('id="builders-checks"'),'#badges lands on the home checks');
+ page('#badges');assert(main.innerHTML.includes('id="builders-tested"'),'#badges lands on the home page’s tested safeguards');
+ assert(page('#risks').includes('id="builders-checks"'),'#risks lands on the maps');
 }
 const warn=pages.get('#warnings');
 assert(/warning/i.test(plain(warn)),'missing warnings heading');
@@ -521,17 +522,20 @@ assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').map(t=>t.url).join
 const builderPage=page('#toolmakers');
 assert(builderPage.includes('id="builders-toolmakers"')&&builderPage.includes('Building a tool for other builders?'),'#toolmakers lands on the Builders toolmaker section');
 for(const href of ['https://assay.chalkbadger.com/WHY.html','#propose','https://github.com/chalkbadger/assay/blob/main/RULES.md#showing-your-badge'])assert(builderPage.includes('href="'+href+'"'),'Builders toolmaker section missing '+href);
-// The home page installs stay-safe, shows an example report, limits that hold and the latest research.
+// The home page, in order: hero, Check your agent, When agents overstep, How we investigate, Risks we've investigated, Latest research, a closing Check my agent.
 for(const hash of ['#home','']){
  const front=page(hash||'#');
+ const reports=run('cases.filter(q=>!q.tested).length'), tests=run('Object.keys(assays).length'), open=run('warnings.filter(w=>w.status==="Open")');
+ const count=(n,noun)=>run('textCount('+n+','+JSON.stringify(noun)+')');
  assert(plain((front.match(/<h1>([\s\S]*?)<\/h1>/)||[])[1]||'')==='Know what your agent can do without asking.','home headline at '+hash);
  assert.equal(Array.from(front.matchAll(/class="chalk-line"/g)).length,1,'one chalk mark');
- const heroHtml=front.slice(front.indexOf('class="band band-slate hero"'),front.indexOf('class="band band-paper band-problem"'));
- for(const text of ['stay-safe by chalkbadger','stay-safe inspects your coding agent’s settings, flags risky permissions and known problems with the tools you use, and runs entirely on your machine.','Check my agent','See a sample report','Works with Claude Code and Codex'])
+ const heroHtml=front.slice(front.indexOf('class="band band-slate hero"'),front.indexOf('id="builders-overstep"'));
+ for(const text of ['stay-safe by chalkbadger','stay-safe inspects your coding agent’s settings, flags risky permissions and known problems with the tools you use, and runs entirely on your machine.','Check my agent','View full report','Works with Claude Code and Codex'])
    assert(plain(heroHtml).replace(/ ([.,])/g,'$1').includes(text),'hero: '+text);
- assert(heroHtml.includes('<a class="button primary" href="#install">Check my agent</a>')&&heroHtml.includes('href="#sample-report">See a sample report</a>'),'hero buttons');
- assert(!plain(heroHtml).includes('Instructions ask. Limits enforce.'),'tagline moved to the maps');
- // Install: what works today first, with Copy; plugin and skill are Coming soon tabs with no command.
+ assert(heroHtml.includes('<a class="button primary" href="#install">Check my agent</a>')&&heroHtml.includes('href="#sample-report">View full report</a>')&&!heroHtml.includes('See a sample report'),'hero buttons');
+ // Credibility line with live counts.
+ assert(plain(heroHtml).includes(count(reports,'reported incident')+' · '+count(tests,'published test')+' · '+count(open.length,'open warning')),'credibility line');
+ // Install: what works today first, with Copy; plugin and skill are Coming soon tabs with no command; links and what runs where.
  assert(/data-agent="ask" aria-pressed="true">Ask your agent</.test(heroHtml)&&heroHtml.includes('data-agent="terminal" aria-pressed="false">Terminal<'),'working tabs first, Ask your agent selected');
  assert(heroHtml.includes('<div data-panel="ask"><p class="meta">')&&heroHtml.includes('docs/local-scan-prompt.txt')&&heroHtml.includes('<div data-panel="terminal" hidden>')&&heroHtml.includes('uvx --python 3.11 stay-safe@0.3.4'),'prompt and terminal command');
  assert.equal(Array.from(heroHtml.matchAll(/data-copy>Copy</g)).length,2,'Copy buttons for both working options');
@@ -541,38 +545,70 @@ for(const hash of ['#home','']){
    assert(!panel.includes('<pre>')&&!panel.includes('data-copy')&&panel.includes('href="https://github.com/chalkbadger/stay-safe/issues/'+n+'">Track progress</a>'),id+' panel has a note and a link, no command');
  }
  assert(!heroHtml.includes('claude plugin install')&&!heroHtml.includes('Follow #'),'no command or issue wording for unreleased installs');
- // Report panel: verbatim lines from the real stay-safe 0.3.4 report; the full report opens from See a sample report.
+ assert(heroHtml.includes('href="https://github.com/chalkbadger/stay-safe/blob/a51dba5a66b7ac162d0d94a1ae539b21fc1b5f69/docs/local-scan-prompt.txt">Review the instructions</a>')&&heroHtml.includes('>What the scan reads</a>'),'instruction and scan links');
+ assert(plain(heroHtml).includes('The only download is the pinned stay-safe 0.3.4 release.')&&plain(heroHtml).includes('stay-safe sends nothing anywhere'),'what runs where');
+ // Report panel: three findings and one recommended action, verbatim from the real report; one finding leads.
  const report=run('sampleReport'), panel=heroHtml.slice(heroHtml.indexOf('class="report-panel"'),heroHtml.indexOf('</aside>'));
  const unmark=t=>t.replace(/<[^>]*>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').trim();
- const panelLines=Array.from(panel.matchAll(/<(?:li value="\d+"|p class="panel-group"|p class="panel-count")>([\s\S]*?)<\/(?:li|p)>/g),m=>unmark(m[1]));
- assert(panelLines.length>=5,'panel shows real lines');
+ const panelLines=Array.from(panel.matchAll(/<(?:li value="\d+"(?: class="lead-finding")?|p class="panel-count")>([\s\S]*?)<\/(?:li|p)>/g),m=>unmark(m[1]));
+ assert.equal(Array.from(panel.matchAll(/<li value=/g)).length,3,'three findings');
+ assert.equal(Array.from(panel.matchAll(/class="lead-finding"/g)).length,1,'one finding leads');
  const flat=report.replace(/\*\*|`|\[|\]\(#[^)]+\)/g,'');
- for(const line of panelLines)assert(flat.includes(line),'panel line is verbatim from the report: '+line);
+ for(const line of [...panelLines,unmark(panel.match(/Recommended<\/p><p>([\s\S]*?)<\/p>/)[1])])assert(flat.includes(line),'panel line is verbatim from the report: '+line);
+ assert(!panel.includes('Keep it if you use its tools'),'expanded What to do dropped');
  assert(report.startsWith('# Claude Code configuration diagnostic')&&report.includes('pypi:zotero-mcp-server@0.18.1')&&report.includes('if this hook fails or times out'),'sample report is real stay-safe output');
  assert(heroHtml.includes('<details class="terminal" id="sample-report">')&&heroHtml.includes('## Claude Code not checked'),'full report in a collapsible block');
- for(const band of ['band-slate hero','band band-paper','band band-chalk'])assert(front.includes(band),'home band '+band);
- const reports=run('cases.filter(q=>!q.tested).length'), assayCount=run('Object.keys(assays).length'), openCount=run('warnings.filter(w=>w.status==="Open").length'), badgeCount=run('currentBadges().length');
- const how=front.slice(front.indexOf('class="how"'),front.indexOf('</ol>',front.indexOf('class="how"')));
- for(const [label,text] of [['Collect reported incidents',run('textCount('+reports+',"reported incident")')],['Reproduce them',run('textCount('+assayCount+',"published assay")')],['Publish warnings and tests',run('textCount('+openCount+',"open warning")')],['Publish warnings and tests',run('textCount('+badgeCount+',"current badge")')],['Check your setup','stay-safe runs on your machine']])
-   assert(how.includes(label)&&how.includes(text),'How we know: '+text);
- assert(front.indexOf('class="how"')<front.indexOf('Instructions ask. Limits enforce.'),'How we know sits above the maps');
- // The problem: Mike's About wording, then three incidents with their sources, between the hero and How we know.
- const problem=front.slice(front.indexOf('class="problem"'),front.indexOf('class="how"'));
- assert(front.indexOf('class="band band-slate hero"')<front.indexOf('class="problem"')&&front.indexOf('class="problem"')<front.indexOf('class="how"'),'problem band follows the hero');
- assert(problem.includes('Then one day, something unexpected happens. All our tokens are spent overnight. Our files are deleted. A message is sent without our review.')&&problem.includes('Asking an agent to follow a rule and knowing it can’t break that rule are two very different things.'),'problem quotes the About page');
+ // When agents overstep: three incidents with hooks and sources, then the closing line.
+ const over=front.slice(front.indexOf('id="builders-overstep"'),front.indexOf('class="how"'));
+ const picked=run('problem');
+ assert.equal(Array.from(over.matchAll(/<li>/g)).length,3,'three incidents');
+ for(const item of picked){const src=run('sourceUrl(findQuestion('+JSON.stringify(item.finding)+'))');
+   assert(over.includes('<strong><a href="#questions/'+item.finding+'">'+item.hook+'</a></strong>')&&over.includes(item.line)&&over.includes('href="'+src+'"'),item.finding+' hook, line and source');}
+ assert(over.includes('href="#questions/reports">Explore all '+reports+' reported incidents →</a>')&&over.includes('<p class="closing-line">Instructions ask. Limits enforce.</p>'),'incident link and closing line');
+ assert(!front.includes('Then one day, something unexpected happens'),'essay quote band removed from home');
  assert(plain(page('#about')).includes('We discover that asking an agent to follow a rule and knowing it can’t break that rule are two very different things.'),'About wording unchanged');
  page(hash||'#');
- const picked=run('problem');
- assert.equal(Array.from(problem.matchAll(/<li>/g)).length,3,'three incidents');
- for(const id of picked){const src=run('sourceUrl(findQuestion('+JSON.stringify(id)+'))');assert(problem.includes('href="#questions/'+id+'"')&&problem.includes('href="'+src+'"'),id+' with its source');}
- assert(front.includes('<p class="database"><a href="#research">'+run('textCount('+reports+',"reported incident")')+'</a>, reproduced where we can.</p>'),'Latest research leads with the database');
- const order=['Check your agent','Full sample report','<h2>Instructions ask. Limits enforce.</h2>','<h2>Latest research</h2>','<h2>More for builders</h2>'].map(t=>front.indexOf(t));
+ // How we investigate: four steps with counts; tests, not assays.
+ const how=front.slice(front.indexOf('class="how"'),front.indexOf('</ol>',front.indexOf('class="how"')));
+ for(const [label,text] of [['Investigate incidents',count(reports,'reported incident')],['Reproduce failures',count(open.length,'open warning')],['Test safeguards',count(tests,'published test')],['Check your agent','Runs on your machine']])
+   assert(how.includes(label)&&how.includes(text),'How we investigate: '+label);
+ assert(!/assay/i.test(plain(front.slice(front.indexOf('id="builders-overstep"')))),'home says tests, not assays');
+ // Risks we've investigated: one row per open warning from the data.
+ const risks=front.slice(front.indexOf('class="risks"'),front.indexOf('id="builders-tested"'));
+ const names=run('toolsIndex');
+ assert.equal(Array.from(risks.matchAll(/<tr><th scope="row">/g)).length,open.length,'one row per open warning');
+ for(const w of open){const name=run('warningName('+JSON.stringify(w)+')');
+   assert(risks.includes('<tr><th scope="row"><a href="#warnings/'+w.id+'">'+(w.riskCategory||name)+'</a></th><td>'+(w.tool?names[w.tool].name:name)+'</td><td><a href="#warnings/'+w.id+'/do">'+(w.safeguard||w.action)+'</a></td></tr>'),w.id+' row');}
+ assert(risks.includes('href="#risks">Explore all warnings and safeguards →</a>'),'link to the maps');
+ assert(!front.includes('class="landscape'),'maps moved off the home page');
+ // Tested safeguards: three featured tests as chips linking to the test, with the evidence legend.
+ const tested=front.slice(front.indexOf('id="builders-tested"'),front.indexOf('id="builders-latest"'));
+ for(const id of run('featuredTests')){const a=run('Object.values(assays).find(a=>a.id==='+JSON.stringify(id)+')');
+   assert(tested.includes('<a class="tile chip-tile" href="'+a.url+'" data-kind="'+(a.badge.kind==='Pattern'?'Pattern':'Boundary')+'"'),id+' featured chip links to its test');}
+ assert.equal(Array.from(tested.matchAll(/class="tile chip-tile"/g)).length,3,'three featured tests');
+ assert(plain(tested).includes('Enforced blocked every tested attempt')&&plain(tested).includes('Guarded catches the forms it knows; we documented ways around it')&&tested.includes('href="#tools">See all tested tools →</a>'),'legend tied to evidence');
+ // Latest research: short question and result where the data has them.
+ const latest=front.slice(front.indexOf('id="builders-latest"'),front.indexOf('class="cta"'));
+ assert.equal(Array.from(latest.matchAll(/<article class="brief">/g)).length,3,'three latest research items');
+ for(const q of run('[...cases].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)).slice(0,3)'))
+   assert(q.homeQuestion?latest.includes('>'+q.homeQuestion+'</a></h3><p>'+q.homeResult+'</p>'):latest.includes('href="#questions/'+q.id+'"'),q.id+' card');
+ assert(latest.includes('href="#research">All research →</a>'));
+ // Closing call to action, and the order of the page.
+ assert(front.includes('<section class="cta" aria-labelledby="cta-title">')&&/class="cta"[\s\S]*<a class="button primary" href="#install">Check my agent<\/a>/.test(front),'closing Check my agent');
+ const order=['class="hero-grid"','Check your agent','id="builders-overstep"','class="how"','class="risks"','id="builders-tested"','id="builders-latest"','class="cta"'].map(t=>front.indexOf(t));
  assert(order.every((n,i)=>n>0&&(!i||n>order[i-1])),'home order');
- assert(!front.includes('id="builders-warnings"')&&!front.includes('id="builders-tools"'),'warnings and tools moved off the home page');
- assert.equal(Array.from(front.matchAll(/<article class="brief">/g)).length,3,'three latest research items');
- assert(front.includes('href="#research">All research</a>'));
+ assert(!front.includes('More for builders')&&!front.includes('id="builders-warnings"')&&!front.includes('id="builders-tools"'),'longer lists live on More for builders');
  assert.deepEqual(tabs.filter(t=>t.hidden).map(t=>t.dataset.tab),['builders'],'home menu offers Research and About');
  for(const b of brands)assert.equal(b.attrs.href,'#home');
+}
+// Structured footer, site-wide.
+{
+ const foot=index.match(/<footer>([\s\S]*?)<\/footer>/)[1];
+ for(const [col,links] of [['Product',['#install','#sample-report','https://github.com/chalkbadger/stay-safe#install-from-pypi','https://github.com/chalkbadger/stay-safe']],['Research',['#questions/reports','#warnings','#limits','#research']],['chalkbadger',['#about','#ask','#participate',privateReportUrl]]]){
+   const block=foot.slice(foot.indexOf('<h2>'+col+'</h2>'));
+   assert(block,'footer column '+col);
+   for(const href of links)assert(block.includes('href="'+href+'"'),col+' footer link '+href);
+ }
 }
 for(const [hash,id,title] of [['#warnings','warnings','Known ways agents overstep'],['#tools','tools','Find your agent or tool'],['#incidents','incidents','When agents went off script'],['#toolmakers','toolmakers','Building a tool for other builders?'],['#builders','warnings','Known ways agents overstep']]){
  const html=page(hash);
@@ -584,7 +620,7 @@ for(const hash of ['#findings','#research']){
  assert(html.includes('<h1>Research</h1>')&&html.includes('href="https://assay.chalkbadger.com/CHALKBOARD.html"')&&html.includes('href="https://github.com/chalkbadger/assay/blob/main/RULES.md"'),hash+' lands on Research');
  for(const b of brands)assert.equal(b.attrs.href,'#research',hash+' logo returns to Research');
 }
-for(const [hash,id] of [['#tools','tools'],['#badges','checks'],['#limits','badges'],['#warnings','warnings']])assert(page(hash).includes('id="builders-'+id+'"'),hash+' lands on its Builders section');
+for(const [hash,id] of [['#tools','tools'],['#badges','tested'],['#limits','badges'],['#risks','checks'],['#warnings','warnings']])assert(page(hash).includes('id="builders-'+id+'"'),hash+' lands on its Builders section');
 for(const href of ['#tools','#propose','#contribute','https://github.com/weiks','https://github.com/chalkbadger/assay/blob/main/RULES.md#publishing','https://github.com/chalkbadger/assay/blob/main/RULES.md#independence-and-money'])
  assert(why.includes('href="'+href+'"'),'About page missing '+href);
 assert(why.includes('id="toolmakers-section"'),'About page has the toolmaker section');

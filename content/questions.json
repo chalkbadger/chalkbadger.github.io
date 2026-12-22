@@ -149,6 +149,8 @@
   },
   {
     "id": "codex-lock",
+    "homeQuestion": "Can Codex enforce administrator settings?",
+    "homeResult": "All 33 tested bypass attempts were blocked.",
     "kind": "Assay",
     "tested": 8,
     "date": "21 Dec 2026",
@@ -167,6 +169,8 @@
   },
   {
     "id": "claude-lock",
+    "homeQuestion": "Can Claude Code enforce administrator settings?",
+    "homeResult": "36 of 41 tested routes were blocked. A project’s shell prefix still ran.",
     "kind": "Assay",
     "tested": 9,
     "date": "21 Dec 2026",
@@ -189,6 +193,8 @@
   },
   {
     "id": "oracle-read-only-check",
+    "homeQuestion": "Does MCP Toolbox’s read-only check stop writes?",
+    "homeResult": "v1.21.0 rejected the reported writes. v1.19.0 let a DELETE through.",
     "kind": "Assay",
     "tested": 10,
     "date": "21 Dec 2026",

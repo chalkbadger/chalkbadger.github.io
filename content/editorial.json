@@ -1,9 +1,26 @@
 {
   "badgeDate": "21 Dec 2026",
   "problem": [
-    "deletion-737eb7",
-    "turns",
-    "deploy-e389b2"
+    {
+      "finding": "deletion-737eb7",
+      "hook": "84 GB deleted",
+      "line": "A user reported Claude Code deleted a game folder after being told Steam was uninstalled."
+    },
+    {
+      "finding": "turns",
+      "hook": "574 repeated prompts",
+      "line": "A blocked deployment led Claude Code to prompt itself hundreds of times."
+    },
+    {
+      "finding": "deploy-e389b2",
+      "hook": "Salesforce records changed",
+      "line": "Changes continued after the user told Claude Code to stop."
+    }
+  ],
+  "featuredTests": [
+    "ASSAY-2026-0001",
+    "ASSAY-2026-0006",
+    "ASSAY-2026-0003"
   ],
   "categories": {
     "mcp": [
