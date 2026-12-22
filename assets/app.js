@@ -182,7 +182,8 @@ function topicList(active,view){
   const group=ordered(view);
   const rows=Object.entries(topics).map(([key,name])=>{
     const n=group.filter(q=>q.topic===key).length;
-    return n?'<li><a href="'+listingUrl(key,view)+'"'+(key===active?' aria-current="page"':'')+'>'+name+' <span>'+n+'</span></a></li>':'';
+    const range=view==='reports'&&topicRanges[key]?'<p class="topic-range">'+topicRanges[key]+'</p>':'';
+    return n?'<li><a href="'+listingUrl(key,view)+'"'+(key===active?' aria-current="page"':'')+'>'+name+' <span>'+n+'</span></a>'+range+'</li>':'';
   }).join('');
   return '<ul class="topics">'+rows+'</ul>';
 }

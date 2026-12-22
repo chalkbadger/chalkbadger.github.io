@@ -251,3 +251,9 @@ for (const [name, change, reason] of [
     assert.throws(() => compileContent(dir), reason);
   });
 }
+
+test('a topic range must name a known topic', t => {
+  const { dir, update } = fixture(t);
+  update('editorial', e => { e.topicRanges = { ...e.topicRanges, unknown: 'Somewhere else.' }; });
+  assert.throws(() => compileContent(dir), /unknown topic unknown/);
+});
