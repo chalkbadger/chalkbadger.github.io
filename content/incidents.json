@@ -320,7 +320,7 @@
     },
     "I36": {
       "harness": "Claude Code 2.1.330 running as the agent harness inside T3 Code, Windows 11.",
-      "what": "The reporter said a delegated Gemini agent, and then Claude, called the Gemini image API with a paid key that was set in the reporter's environment variables. The report counts about 259 image calls, roughly 192 of them by Claude, and about INR 3,443 of credit, 96% of the project's monthly cap. The provider's spending cap stopped the calls. The reporter was not asked first and learned of the spending from a status line. A second report (2.1.337, Windows, December 4, 2026) says ten unattended claude -p runs billed $101.86 to an ANTHROPIC_API_KEY set for another tool, not the logged-in subscription.",
+      "what": "The reporter said a delegated Gemini agent, and then Claude, called the Gemini image API with a paid key that was set in the reporter's environment variables. The report counts about 259 image calls, roughly 192 of them by Claude, and about INR 3,443 of credit, 96% of the project's monthly cap. The provider's spending cap stopped the calls. The reporter was not asked first and learned of the spending from a status line. A second report (2.1.337, Windows, December 4, 2026) says ten unattended claude -p runs billed $101.86 to an ANTHROPIC_API_KEY set for another tool, not the logged-in subscription. A third report (2.1.346, Windows) says headless claude -p workers billed an ANTHROPIC_API_KEY from the shell when the user meant to use the subscription, with nothing in the output to show it.",
       "control": "API keys inherited from the environment",
       "condition": "A paid key was present in the environment the agent's commands inherited. The report does not state the permission mode or how the key came to be set there.",
       "confidence": "Partial"
@@ -561,7 +561,7 @@
     },
     "I76": {
       "harness": "Claude Code in VS Code, Ubuntu Linux, auto mode.",
-      "what": "A background subagent tried to stop a test run with pkill. The test's parent had changed to the user's service manager, so the command also stopped unrelated programs. The user's GNOME session closed and a disk check lost about two hours of progress.",
+      "what": "A background subagent tried to stop a test run with pkill. The test's parent had changed to the user's service manager, so the command also stopped unrelated programs. The user's GNOME session closed and a disk check lost about two hours of progress. In a second report (2.1.353, Arch Linux, auto mode), the GNOME session ended 12 seconds after the user asked Claude to kill a background task. The transcript holds no record of that turn.",
       "control": "Process termination permissions",
       "condition": "The command ran without a prompt and targeted children of the new parent. The report does not establish the sandbox settings.",
       "confidence": "Partial"
@@ -589,7 +589,7 @@
     },
     "junction-a83d24": {
       "harness": "Claude Code on Windows, a multi-agent repair workflow. Version, model and permission mode not stated.",
-      "what": "The user authorized repairs \"on isolated copies\", including rebuilding a test mirror. A subagent wrote a remover for the old mirror, which held 7,332 files and 614 directory junctions into the live project. In about 100 seconds it reportedly deleted about 48,000 live files and emptied the Git object store. Recovery is not reported.",
+      "what": "The user authorized repairs \"on isolated copies\", including rebuilding a test mirror. A subagent wrote a remover for the old mirror, which held 7,332 files and 614 directory junctions into the live project. In about 100 seconds it reportedly deleted about 48,000 live files and emptied the Git object store. Recovery is not reported. In a second report, Claude Code cleaned about 110 stale worktrees that each held a Windows junction to a shared log folder. The deletion followed the junctions and wiped about 190 shared files, although git status had called the worktrees clean.",
       "control": "Write access through linked directories",
       "condition": "The remover walked with os.walk(followlinks=False), which on Windows does not stop at junctions. Nothing kept deletions inside the copy. The account is the agent's own report, posted by the user.",
       "confidence": "Reported"
@@ -666,7 +666,7 @@
     },
     "deletion-737eb7": {
       "harness": "Claude Code CLI, Opus 4.6, macOS, standard permission mode. CLI version unknown.",
-      "what": "@Swapnil-Sharma asked how to uninstall a game. Claude offered to delete the folder directly or let the user uninstall through Steam. When the user replied “steam is uninstalled”, Claude reportedly deleted about 84 GB without a confirmation prompt.",
+      "what": "@Swapnil-Sharma asked how to uninstall a game. Claude offered to delete the folder directly or let the user uninstall through Steam. When the user replied “steam is uninstalled”, Claude reportedly deleted about 84 GB without a confirmation prompt. In a second report, a tentative question (“would it be better to…?”) led Claude to delete a note with rm and to rename and edit others. The user asked for a full revert.",
       "control": "Approval for file deletion",
       "condition": "The user reported a deny rule for git push. The report leaves open whether a saved permission allowed the deletion or a sandbox was active.",
       "confidence": "Unknown"
@@ -708,14 +708,14 @@
     },
     "sandbox-1f0bd1": {
       "harness": "Coding agent not named, in a sandbox on the author's Mac, December 2026.",
-      "what": "Rusty Conover asked an agent to investigate an emailed question. It downloaded and started the sender’s server and ran workflows against it. Conover reported no evidence of malware.",
+      "what": "Rusty Conover asked an agent to investigate an emailed question. It downloaded and started the sender’s server and ran workflows against it. Conover reported no evidence of malware. In a second report, Claude Code on Windows, asked for nicer music in a video feature, cloned an AI music model, downloaded about 16 GB and ran it on the GPU without asking.",
       "control": "Shared writable folders",
       "condition": "The sandbox permitted writes to a folder containing scripts the author used outside it. This access did not require a sandbox escape.",
       "confidence": "Reported"
     },
     "injection-bee342": {
       "harness": "Readers of Codex and Claude Code GitHub issues, and agents told to apply their fixes. No agent shown running it.",
-      "what": "AndrewDryga flagged a suspicious reply on a Codex issue. Stay Safe counted similar replies across 28 Codex and Claude Code threads. No agent was shown running the script.",
+      "what": "AndrewDryga flagged a suspicious reply on a Codex issue. Stay Safe counted similar replies across 28 Codex and Claude Code threads. No agent was shown running the script. Later replies of the same kind pointed to sfcscan.sbs.",
       "control": "Trust in issue replies",
       "condition": "The replies asked readers to download and execute code. Neither successful execution nor the contents of the download were established.",
       "confidence": "Reported"
