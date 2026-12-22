@@ -642,3 +642,7 @@ header .ask{font-size:1rem;font-weight:550;color:var(--ink);text-decoration:none
 header .ask:hover,header .ask[aria-current]{color:var(--green);background:none;box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:currentColor}
 @media(max-width:760px){header .ask{font-size:.945rem}}
 a.with-icon{display:inline-flex;align-items:center;gap:6px}
+.readonly-list{margin-bottom:26px}
+.readonly .verdict{font-weight:650}
+.readonly .verdict[data-verdict="Holds"]{color:var(--green)}
+.readonly .verdict[data-verdict="Warning"]{color:#702c16}

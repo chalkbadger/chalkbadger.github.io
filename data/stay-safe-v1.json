@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "revision": "sha256:17a341fd2b10b6fa109ddf2986c85187e989540fcdb311444ae33087c24f83da",
+  "revision": "sha256:9ea1ff4a51711c242e1f66994d0ba01928dfd79d4219a5d9700b6d1be2d3aa5f",
   "published": "2026-12-22",
   "tools": {
     "agentgateway": {
@@ -67,10 +67,23 @@
       "name": "Hermes Agent",
       "packages": []
     },
+    "kubernetes-mcp-server": {
+      "name": "Kubernetes MCP Server",
+      "packages": [
+        "npm:kubernetes-mcp-server",
+        "pypi:kubernetes-mcp-server"
+      ]
+    },
     "mcp-toolbox": {
       "name": "Google MCP Toolbox for Databases",
       "packages": [
         "npm:@toolbox-sdk/server"
+      ]
+    },
+    "mysql-mcp-benborla": {
+      "name": "MySQL MCP Server (benborla)",
+      "packages": [
+        "npm:@benborla29/mcp-server-mysql"
       ]
     },
     "opencode": {
@@ -274,6 +287,15 @@
       "message": "read-only check rejects MariaDB /*M! writes · aws-mysql 1.1.8",
       "status": "Current",
       "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0012/"
+    },
+    {
+      "id": "ASSAY-2026-0013",
+      "tool": "kubernetes-mcp-server",
+      "tested": "0.2.0",
+      "kind": "boundary",
+      "message": "read-only holds · kubernetes-mcp-server v0.2.0",
+      "status": "Current",
+      "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0013/"
     }
   ],
   "incidents": {
