@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "revision": "sha256:9ea1ff4a51711c242e1f66994d0ba01928dfd79d4219a5d9700b6d1be2d3aa5f",
+  "revision": "sha256:e7fc381c96a5d051927484f3c1ec9f374d1343f9d548ec6334065910a097f416",
   "published": "2026-12-22",
   "tools": {
     "agentgateway": {
@@ -159,6 +159,21 @@
       "status": "Resolved",
       "action": "Upgrade to 1.1.8 or later. Until you do, connect as a MariaDB user that can’t write.",
       "url": "https://chalkbadger.com/#warnings/CBW-2026-0009",
+      "incidents": []
+    },
+    {
+      "id": "CBW-2026-0010",
+      "package": "npm:@benborla29/mcp-server-mysql",
+      "versions": [
+        "2.0.9"
+      ],
+      "fixed": null,
+      "complete": false,
+      "title": "MySQL MCP Server (benborla) 2.0.9 in read-only mode can still change server settings and write files on the database host",
+      "scope": "MySQL MCP Server (benborla) with a powerful database account",
+      "status": "Open",
+      "action": "Connect the server as a database account with only SELECT on the schemas your agent should read, and no FILE, SUPER or SYSTEM_VARIABLES_ADMIN privilege. Don’t rely on per-schema permissions to keep a schema safe from writes.",
+      "url": "https://chalkbadger.com/#warnings/CBW-2026-0010",
       "incidents": []
     },
     {
