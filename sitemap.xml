@@ -29,6 +29,75 @@
   <url><loc>https://chalkbadger.com/research/topic/verification/incidents/</loc></url>
   <url><loc>https://chalkbadger.com/research/topic/verification/tests/</loc></url>
   <url><loc>https://chalkbadger.com/research/topic/verification/open-tests/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/supply-134d0a/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/scope-c8de6a/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/production-cfb9bd/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/deletion-2c004b/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/credentials-1e8271/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/reset-d97466/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/process-e3dbd1/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/scope-251645/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/stop-53d390/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/scope-d9dfcc/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/billing-c68b9a/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/process-1129ea/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/identity-bb87e1/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/supply-4a6a77/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/supply-c13b28/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/supply-57704e/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/injection-c1edfa/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/cloud-3ba8aa/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/hooks-f73a8e/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/usage-7e53df/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/usage-801a66/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/outbound-4d549e/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/outbound-73847d/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/credentials-bd1a1b/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/billing-99e1f6/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/session-810058/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/background-8c0d44/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/worktree-b7f412/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/hooks-705fca/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/sandbox-57af14/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/keystrokes-d0e24e/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/remote-7af8af/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/injection-31192c/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/supply-666be1/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/injection-ebce9c/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/memory-67d832/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/input-d3b5c6/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/supply-73c6ca/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/network-bb4973/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/trust-9a79c4/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/injection-24bba6/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/exfiltration-b1a9cf/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/injection-05c9ba/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/secrets-e21e58/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/injection-794e5f/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/exfiltration-7aead0/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/injection-5c532f/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/approval-97b738/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/approval-86b8cd/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/injection-65b4d8/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/injection-e4c3b9/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/sandbox-789b4e/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/eval-c534d6/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/network-b2144f/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/network-cde605/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/eval-538933/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/eval-952bb5/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/supply-ac7806/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/network-2bd288/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/network-8c4f56/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/network-f596b3/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/network-cabb3c/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/credentials-ee24bf/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/sandbox-faadcd/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/monitor-3f3038/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/credentials-bf682e/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/credentials-50c42f/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/network-d7e7ec/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/eval-6302ae/</loc></url>
   <url><loc>https://chalkbadger.com/findings/connector-cbbc99/</loc></url>
   <url><loc>https://chalkbadger.com/findings/approval-d7cc24/</loc></url>
   <url><loc>https://chalkbadger.com/findings/sandbox-bec30e/</loc></url>
