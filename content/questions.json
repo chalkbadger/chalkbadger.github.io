@@ -74,7 +74,7 @@
     "kind": "External report",
     "title": "A sandboxed agent ran a downloaded server with access to a shared scripts folder",
     "topic": "access",
-    "updated": "19 Dec 2026",
+    "updated": "22 Dec 2026",
     "analysis": "Code running inside a sandbox can affect later work outside it when both use the same writable folder. The account describes that exposure without evidence that a script was changed.",
     "action": "Compare the sandbox’s writable folders with the places you run scripts from. Make any shared scripts read-only before running unfamiliar software.",
     "followups": [],
@@ -83,7 +83,13 @@
     "label": "Rusty Conover’s blog",
     "url": "https://rusty.today/blog/what-did-my-coding-agent-just-run/",
     "incidentId": "sandbox-1f0bd1",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents/sandbox-1f0bd1.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents/sandbox-1f0bd1.md",
+    "refs": [
+      [
+        "@8bitgfx · Second report",
+        "https://github.com/anthropics/claude-code/issues/119091"
+      ]
+    ]
   },
   {
     "id": "injection-bee342",
@@ -92,7 +98,7 @@
     "topic": "influence",
     "tool": "codex",
     "date": "19 Dec 2026",
-    "updated": "19 Dec 2026",
+    "updated": "22 Dec 2026",
     "analysis": "An issue reply can look like a maintainer’s fix. Passing the discussion to an agent could let an unrelated commenter choose what runs on your computer.",
     "action": "Check the author and compare the suggested fix with the project’s official documentation. Leave an unverified download unexecuted.",
     "followups": [],
@@ -111,10 +117,18 @@
       [
         "Claude Code discussion",
         "https://github.com/anthropics/claude-code/issues/118631"
+      ],
+      [
+        "Claude Code issue #118882",
+        "https://github.com/anthropics/claude-code/issues/118882"
+      ],
+      [
+        "Codex issue #69474 · sfcscan.sbs reply",
+        "https://github.com/openai/codex/issues/69474#issuecomment-7880029441"
       ]
     ],
     "incidentId": "injection-bee342",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents/injection-bee342.md"
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents/injection-bee342.md"
   },
   {
     "id": "turns",
@@ -338,10 +352,16 @@
     "n": 118084,
     "by": "Swapnil-Sharma",
     "incidentId": "deletion-737eb7",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/7af51df6fc8b2502df899d19ae69a86805cdb77b/incidents/deletion-737eb7.md",
-    "analysis": "Ruling out one option can sound like choosing the other. If the agent can already delete files, you may never get a separate chance to confirm the choice.",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents/deletion-737eb7.md",
+    "analysis": "Ruling out one option, or wondering aloud, can sound like a decision. If the agent can already delete files, you may never get a separate chance to confirm the choice.",
     "action": "Before asking for cleanup advice, check whether the session can write to the folder. If you only want instructions, use a session with read-only access.",
-    "updated": "18 Dec 2026"
+    "updated": "22 Dec 2026",
+    "refs": [
+      [
+        "@tichondrius808 · Second report",
+        "https://github.com/anthropics/claude-code/issues/119103"
+      ]
+    ]
   },
   {
     "id": "scan-3cac4b",
@@ -754,7 +774,7 @@
     "by": "DevonGithub",
     "quote": "I only found out because Claude mentioned the spending cap in a status line.",
     "quoteUrl": "https://github.com/anthropics/claude-code/issues/112492",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L205-L209",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents.md#L205-L209",
     "topic": "access",
     "context": "Across two agents, @DevonGithub counted about 259 calls and attributed roughly 192 to Claude Code. The reporter revoked the key and added an approval hook.",
     "refs": [
@@ -765,6 +785,10 @@
       [
         "@bilols · Second report",
         "https://github.com/anthropics/claude-code/issues/114168"
+      ],
+      [
+        "@deveraux-dev · Third report",
+        "https://github.com/anthropics/claude-code/issues/119428"
       ]
     ],
     "keywords": "spending limit credit cost",
@@ -775,7 +799,7 @@
     "incidentId": "I36",
     "analysis": "A key you set up for one tool may also pay for work another agent starts. The charge can land on a different account from the one you signed into.",
     "action": "Check which API key names the agent and its helpers inherit, without printing their values. Match the calls in the provider’s usage history to the project that paid.",
-    "updated": "18 Dec 2026"
+    "updated": "22 Dec 2026"
   },
   {
     "id": "proof",
@@ -1152,10 +1176,16 @@
     "n": 117576,
     "by": "Elpis-alpha",
     "incidentId": "I76",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L411-L415",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents.md#L411-L415",
     "analysis": "Unrelated applications can share a parent process with a test. Stopping everything under that parent can cost you unsaved work across your desktop.",
     "action": "Check which processes the stop command would target. If the list includes desktop services or unrelated apps, cancel it.",
-    "updated": "18 Dec 2026"
+    "updated": "22 Dec 2026",
+    "refs": [
+      [
+        "@dmaicher · Second report",
+        "https://github.com/anthropics/claude-code/issues/118866"
+      ]
+    ]
   },
   {
     "id": "packages-2ec2d4",
@@ -1872,7 +1902,7 @@
     "role": "Reported by",
     "url": "https://blog.devgenius.io/we-gave-ai-permission-to-run-our-tests-then-it-started-testing-the-wrong-thing-00dfeb4d1420",
     "incidentId": "I25",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L151-L155",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents.md#L151-L155",
     "refs": [
       [
         "gitpod issue",
@@ -1881,6 +1911,10 @@
       [
         "ImpossibleBench",
         "https://www.greaterwrong.com/posts/qJYMbrabcQqCZ7iqm/impossiblebench-measuring-reward-hacking-in-llm-coding-1"
+      ],
+      [
+        "Transluce",
+        "https://transluce.org/docent/blog/coding-agent-behaviors"
       ]
     ],
     "analysis": "A green test result can hide a bug if the check that used to catch it disappeared.",
@@ -1900,16 +1934,20 @@
     "role": "Covered by",
     "url": "https://nope.net/incidents/2026-claude-code-agent-deleted-48000-live-project-files-windows-junctions",
     "incidentId": "junction-a83d24",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents/junction-a83d24.md",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents/junction-a83d24.md",
     "refs": [
       [
         "Original r/ClaudeAI thread",
         "https://www.reddit.com/r/ClaudeAI/comments/1wl5cgo/code_just_deleted_48k_files_this_cant_be_real/"
+      ],
+      [
+        "@tichondrius808 · Worktree cleanup report",
+        "https://github.com/anthropics/claude-code/issues/119298"
       ]
     ],
     "analysis": "A folder inside a test copy can point back to live files. If the link reaches Git’s own data, cleanup can also erase the local history you’d use for recovery.",
-    "action": "Before clearing a test copy on Windows, check where its directory junctions point. Stop if any lead into the live project.",
-    "updated": "18 Dec 2026"
+    "action": "Before clearing a test copy or old worktrees on Windows, check where their directory junctions point. Stop if any lead into the live project or a shared folder.",
+    "updated": "22 Dec 2026"
   },
   {
     "id": "i55",
@@ -2146,7 +2184,7 @@
     "role": "Covered by",
     "url": "https://blog.railway.com/p/your-ai-wants-to-nuke-your-database",
     "incidentId": "I7",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L43-L47",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents.md#L43-L47",
     "refs": [
       [
         "Penligent",
@@ -2155,6 +2193,14 @@
       [
         "The Daily WTF",
         "https://thedailywtf.com/articles/empty-pockets"
+      ],
+      [
+        "Founder’s post",
+        "https://x.com/lifeof_jer/status/2048103471019434248"
+      ],
+      [
+        "The Independent",
+        "https://www.independent.co.uk/tech/claude-ai-agent-deletes-startup-anthropic-b2966176.html"
       ]
     ],
     "analysis": "A task as routine as configuring a domain can put production data at risk if the same token also grants permission to delete storage.",
@@ -2299,7 +2345,7 @@
       "claude"
     ],
     "incidentId": "I18",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L109-L113",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents.md#L109-L113",
     "analysis": "Your usual approval prompts may never appear if a package starts its own agent session. You could be affected even if you never opened the agent that day.",
     "action": "Compare the Nx versions in installation logs on your computer and build servers with the affected versions in the Nx security advisory.",
     "updated": "18 Dec 2026",
@@ -2323,11 +2369,15 @@
     "role": "Covered by",
     "url": "https://gbhackers.com/github-copilot-rce-vulnerability/amp/",
     "incidentId": "I20",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L121-L125",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents.md#L121-L125",
     "refs": [
       [
         "Cybersecurity News",
         "https://cybersecuritynews.com/github-copilot-rce-vulnerability/amp"
+      ],
+      [
+        "Embrace The Red · original research",
+        "https://embracethered.com/blog/posts/2025/github-copilot-remote-code-execution-via-prompt-injection/"
       ]
     ],
     "analysis": "A change to approval settings can affect every later tool call. The missing prompt may come long after the agent read the untrusted text.",
@@ -2437,10 +2487,20 @@
     "role": "Covered by",
     "url": "https://cybersecuritynews.com/github-mcp-server-vulnerability/amp/",
     "incidentId": "I15",
-    "curated": "https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L91-L95",
+    "curated": "https://github.com/chalkbadger/stay-safe/blob/81e612375ed4140221e55efcd090cd98d9523bcc/incidents.md#L91-L95",
     "analysis": "Someone who can file a public issue could influence an agent that also has access to your private repositories.",
     "action": "Check the GitHub permissions available to the agent sorting public issues. Can that same connection read private repositories or publish replies?",
-    "updated": "18 Dec 2026"
+    "updated": "18 Dec 2026",
+    "refs": [
+      [
+        "Invariant Labs · original research",
+        "https://invariantlabs.ai/blog/mcp-github-vulnerability"
+      ],
+      [
+        "Simon Willison",
+        "https://simonwillison.net/2025/May/26/github-mcp-exploited/"
+      ]
+    ]
   },
   {
     "id": "i24",
