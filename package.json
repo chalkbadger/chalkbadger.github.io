@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "npm run build && node test/navigation.cjs && node test/navigation.cjs --offline && node --test test/*.test.mjs",
-    "snapshot": "npm test && node -e \"require('node:fs').copyFileSync('preview.html','index.html')\"",
+    "snapshot": "npm test && node -e \"require('node:fs').copyFileSync('preview.html','index.html'); require('node:fs').mkdirSync('data',{recursive:true}); require('node:fs').copyFileSync('dist/data/stay-safe-v1.json','data/stay-safe-v1.json')\"",
     "start": "npm run build && node scripts/serve.mjs",
     "incidents": "node scripts/incident-batch.mjs",
     "review": "node scripts/review.mjs",

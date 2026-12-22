@@ -26,6 +26,8 @@ jobs:
       - name: Confirm the published copy matches this build
         if: hashFiles('index.html') != ''
         run: cmp preview.html index.html || { echo 'Run npm run snapshot and commit index.html'; exit 1; }
+      - name: Confirm the published matching data equals the build
+        run: cmp dist/data/stay-safe-v1.json data/stay-safe-v1.json
       - name: Check the public chalkbadger domain
         if: github.ref == 'refs/heads/main'
         continue-on-error: true

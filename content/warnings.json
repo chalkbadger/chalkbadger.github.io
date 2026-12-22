@@ -2,6 +2,7 @@
   {
     "id": "CBW-2026-0007",
     "tool": "mcp-toolbox",
+    "packageVersions": [{"package": "npm:@toolbox-sdk/server", "versions": ["1.19.0"], "fixed": "1.20.0", "complete": false}],
     "scope": "MCP Toolbox Oracle sources",
     "status": "Resolved",
     "checked": "21 Dec 2026",
@@ -48,6 +49,7 @@
   {
     "id": "CBW-2026-0008",
     "tool": "aws-dataprocessing-mcp",
+    "packageVersions": [{"package": "pypi:awslabs.aws-dataprocessing-mcp-server", "versions": ["0.2.4"], "fixed": "0.2.5", "complete": false}],
     "scope": "AWS Labs Data Processing MCP Server Athena queries",
     "status": "Resolved",
     "checked": "21 Dec 2026",
@@ -90,6 +92,7 @@
   {
     "id": "CBW-2026-0009",
     "tool": "aws-mysql-mcp",
+    "packageVersions": [{"package": "pypi:awslabs.mysql-mcp-server", "versions": ["1.1.7"], "fixed": "1.1.8", "complete": false}],
     "scope": "AWS Labs MySQL MCP Server with MariaDB",
     "status": "Resolved",
     "checked": "21 Dec 2026",
@@ -169,6 +172,7 @@
   {
     "id": "CBW-2026-0003",
     "tool": "zotero-mcp",
+    "packageVersions": [{"package": "pypi:zotero-mcp-server", "versions": ["0.18.1"], "fixed": null, "complete": true}],
     "scope": "Zotero MCP server",
     "title": "Your installed Zotero MCP server may still be compromised",
     "affected": "People who installed the community zotero-mcp-server 0.18.1 from PyPI, used the affected Git revisions or kept affected container images from December 10–15, 2026. This concerns the MCP server, not Zotero itself.",

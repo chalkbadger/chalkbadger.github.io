@@ -18,7 +18,7 @@ test('the static build publishes a versioned MCP matching file', () => {
   assert.equal(mysql.fixed, '1.1.8');
   const badge = data.assays.find(a => a.id === 'ASSAY-2026-0012');
   assert.equal(badge.tested, '1.1.8');
-  assert.equal(badge.kind, 'boundary');
+  assert.equal(badge.kind, 'pattern');
   assert.equal(badge.url, 'https://assay.chalkbadger.com/assays/ASSAY-2026-0012/');
-  assert.equal(data.assays.find(a => a.id === 'ASSAY-2026-0007').kind, 'pattern');
+  assert.equal(data.assays.find(a => a.id === 'ASSAY-2026-0007').kind, 'boundary');
 });

@@ -1,8 +1,10 @@
 // Only this explicit allowlist leaves the working tree. No network or credentials.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
-import { compileContent } from './content.mjs';
+import { compileContent, readContent } from './content.mjs';
+import { dataFile, staySafeData } from './stay-safe-data.mjs';
 
-const guide = compileContent();
+const content = readContent();
+const guide = compileContent('content', content);
 const index = readFileSync('site/index.html', 'utf8');
 const css = readFileSync('site/style.css', 'utf8');
 const app = readFileSync('site/app.js', 'utf8');
@@ -19,5 +21,7 @@ const preview = index
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
 for (const [file, data] of Object.entries(assets)) writeFileSync('dist/' + file, data);
+mkdirSync('dist/data');
+writeFileSync('dist/' + dataFile, staySafeData(content, process.argv.includes('--refresh-data')));
 writeFileSync('preview.html', preview);
 console.log('Built dist/ and preview.html');

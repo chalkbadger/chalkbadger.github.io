@@ -96,6 +96,11 @@ function checkMeasurements(table, label) {
   }
 }
 
+function version(value, label) {
+  assert(typeof value === 'string' && /^v?\d+(?:\.\d+)+(?:[-+][a-zA-Z0-9.-]+)?$/.test(value),
+    label + ' needs an exact version');
+}
+
 function checkAssay(a, tools, groups) {
   requireText(a, 'id tool issuer tester setup heading result', 'assay');
   assert(/^[A-Za-z0-9_-]+$/.test(a.id), 'Invalid assay ID');
@@ -108,6 +113,7 @@ function checkAssay(a, tools, groups) {
   }
   if (a.measurements !== undefined) checkMeasurements(a.measurements, a.id + '.measurements');
   if (a.badge) {
+    if (a.testedVersion !== undefined) version(a.testedVersion, a.id + '.testedVersion');
     text(a.badge.message, a.id + '.badge.message');
     text(a.badge.caption, a.id + '.badge.caption');
     assert(Number.isInteger(a.badge.group) && groups[a.badge.group], a.id + ' has an unknown badge group');
@@ -238,7 +244,7 @@ function checkQuestion(q, tools, assays, topics, ids) {
   checkFollowups(q, ids);
 }
 
-export function compileContent(dir = 'content') {
+export function readContent(dir = 'content') {
   const toolsIndex = read(dir, 'tools');
   const assays = read(dir, 'assays');
   const warnings = read(dir, 'warnings');
@@ -252,7 +258,14 @@ export function compileContent(dir = 'content') {
 
   for (const [id, tool] of Object.entries(toolsIndex)) {
     assert(slug.test(id) && !['tools', 'questions'].includes(id), 'Invalid tool ID ' + id);
-    onlyFields(tool, 'name repo url focus', id);
+    onlyFields(tool, 'name repo url focus packages', id);
+    if (tool.packages !== undefined) {
+      unique(tool.packages, id + '.packages');
+      for (const key of tool.packages) {
+        assert(/^(?:pypi:[a-z0-9][a-z0-9._-]*|npm:(?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*|docker:[a-z0-9][a-z0-9._/:-]*)$/.test(key),
+          id + ' has an invalid package identifier');
+      }
+    }
     requireText(tool, 'name focus', id);
     assert((tool.repo === undefined) !== (tool.url === undefined), id + ' needs exactly one of repo or url');
     if (tool.repo === undefined) {
@@ -263,6 +276,7 @@ export function compileContent(dir = 'content') {
       link(gh + tool.repo, id + '.repo');
     }
   }
+  unique(Object.values(toolsIndex).flatMap(tool => tool.packages ?? []), 'tool packages');
   unique(Object.values(assays).map(a => a.id), 'assay IDs');
   for (const [key, assay] of Object.entries(assays)) {
     assert(/^[1-9]\d*$/.test(key) && Number.isSafeInteger(Number(key)), 'Use a positive numeric assay key');
@@ -301,13 +315,31 @@ export function compileContent(dir = 'content') {
     text(w.status === 'Open' ? w.action : w.resolution, w.id + ' action or resolution');
     date(w.checked, w.id + '.checked');
     if (w.tool) assert(Object.hasOwn(toolsIndex, w.tool), w.id + ' has an unknown tool');
+    if (w.packageVersions !== undefined) {
+      assert(Array.isArray(w.packageVersions) && w.packageVersions.length, w.id + ' needs package versions');
+      unique(w.packageVersions.map(item => item.package), w.id + ' package versions');
+      for (const item of w.packageVersions) {
+        onlyFields(item, 'package versions fixed complete', w.id);
+        assert(toolsIndex[w.tool]?.packages?.includes(item.package), w.id + ' names an unlisted package');
+        unique(item.versions, w.id + ' affected versions');
+        assert(item.versions.length && typeof item.complete === 'boolean', w.id + ' needs a version list and its scope');
+        for (const affected of item.versions) version(affected, w.id);
+        if (item.fixed !== null) {
+          version(item.fixed, w.id + ' first fixed version');
+          assert(!item.versions.includes(item.fixed), w.id + ' lists its fixed version as affected');
+        }
+      }
+    }
     for (const id of w.related ?? []) assert(ids.has(id), w.id + ' has an unknown related question');
     link(w.source, w.id + '.source');
     for (const pair of w.refs ?? []) reference(pair, w.id + '.refs', true);
   }
 
-  const records = { ass, gh, rules, catalog, archiveRevision, toolsIndex, assays, warnings, cases, topics, spotlight,
+  return { ass, gh, rules, catalog, archiveRevision, toolsIndex, assays, warnings, cases, topics, spotlight,
     badgeDate, badgeGroups };
+}
+
+export function compileContent(dir = 'content', records = readContent(dir)) {
   return Object.entries(records).map(([name, value]) => 'const ' + name + ' = ' + JSON.stringify(value) + ';\n').join('') +
     "const issue = (repo, number) => gh + repo + '/issues/' + number;\n" +
     'const badgeMarkdown = ' + badgeMarkdown + ';\n';

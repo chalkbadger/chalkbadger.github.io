@@ -5,11 +5,13 @@
     "repo": "agentgateway/agentgateway"
   },
   "aws-dataprocessing-mcp": {
+    "packages": ["pypi:awslabs.aws-dataprocessing-mcp-server"],
     "name": "AWS Labs Data Processing MCP Server",
     "focus": "Whether Athena queries stay read-only without --allow-write.",
     "url": "https://github.com/awslabs/mcp/tree/main/src/aws-dataprocessing-mcp-server"
   },
   "aws-mysql-mcp": {
+    "packages": ["pypi:awslabs.mysql-mcp-server"],
     "name": "AWS Labs MySQL MCP Server",
     "focus": "Read-only mode against MySQL and MariaDB.",
     "url": "https://github.com/awslabs/mcp/tree/main/src/mysql-mcp-server"
@@ -70,6 +72,7 @@
     "repo": "NousResearch/hermes-agent"
   },
   "mcp-toolbox": {
+    "packages": ["npm:@toolbox-sdk/server"],
     "name": "Google MCP Toolbox for Databases",
     "focus": "Whether a tool marked readOnly can change the database.",
     "repo": "googleapis/mcp-toolbox"
@@ -95,11 +98,13 @@
     "url": "https://replit.com/"
   },
   "runpod": {
+    "packages": ["npm:@runpod/mcp-server"],
     "name": "RunPod",
     "focus": "Instructions included in a service’s reply.",
     "repo": "runpod/runpod-mcp"
   },
   "zotero-mcp": {
+    "packages": ["pypi:zotero-mcp-server"],
     "name": "Zotero MCP",
     "focus": "Server releases and version selection at startup.",
     "url": "https://pypi.org/project/zotero-mcp-server/"
