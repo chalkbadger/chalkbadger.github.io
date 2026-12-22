@@ -644,6 +644,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .overstep .source-link{justify-self:start}
 @media(max-width:50rem){.overstep .evidence li{grid-row:auto;display:flex}}
 .overstep .evidence strong.incident-subhead{font-size:1.15rem;line-height:1.25}
+/* Site-wide: the same type and colour rules as the home page. */
+.lead,.short{font-family:var(--body);font-weight:400;font-size:clamp(1.1rem,1.5vw,1.25rem);line-height:1.55;letter-spacing:0;color:var(--ink);max-width:62ch}
+.short{margin-top:12px}
+.content h1 .chalk-line path{stroke:#d1ad45}
+.content h1 .chalk-mark{white-space:nowrap}
+/* Ask for advice behaves like the other menu items, including the current-page underline. */
+header .ask{font-size:1rem;font-weight:550;color:var(--ink);text-decoration:none;padding:0;border:0;background:none;box-shadow:none;line-height:1.45}
+header .ask:hover,header .ask[aria-current]{color:var(--green);background:none;box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:currentColor}
+@media(max-width:760px){header .ask{font-size:.945rem}}
+a.with-icon{display:inline-flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -1170,9 +1180,7 @@ function builders(focus='',query=''){
   const body=builderParts.filter(shown).map(key=>parts[key]()).join('');
   if(onHome){
     // One hand-drawn chalk mark, used once: a rough underline under “without asking.”
-    const chalk='<svg class="chalk-line" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+
-      '<path d="M3 14 C 38 9, 71 16, 104 11 S 170 7, 203 12 S 262 15, 297 8" />'+
-      '<path class="chalk-line-2" d="M9 17 C 52 13, 96 19, 141 14 S 222 12, 289 13" /></svg>';
+    const chalk=chalkLine;
     const reports=cases.filter(q=>!q.tested).length, tests=Object.values(assays).length, open=warnings.filter(w=>w.status==='Open');
     const counts='<p class="credibility">'+[link('#questions/reports',textCount(reports,'reported incident')),link('#questions/tested',textCount(tests,'published test')),link('#warnings',textCount(open.length,'open warning'))].join(' · ')+'</p>';
     const hero='<section class="band band-slate hero"><div class="band-inner hero-inner"><div class="hero-grid"><div class="hero-copy">'+
@@ -1180,7 +1188,7 @@ function builders(focus='',query=''){
       '<h1>Know what your agent can do <span class="chalk-mark">without asking.'+chalk+'</span></h1>'+
       '<p class="lead">stay-safe inspects your coding agent’s settings, flags risky permissions and known problems with the tools you use, and <strong>runs entirely on your machine</strong>.</p>'+
       '<p class="hero-actions"><a class="button primary" href="#install">Check my agent</a><a class="button secondary" href="#report">View full report</a></p>'+
-      '<p class="hero-meta">Works with Claude Code and Codex · '+link(staySafe,'View source')+'</p></div>'+reportPanel()+'</div>'+counts+
+      '<p class="hero-meta">Works with Claude Code and Codex · <a class="with-icon" href="'+staySafe+'">'+ghMark+'View source</a></p></div>'+reportPanel()+'</div>'+counts+
       install()+'</div></section>';
     const band=(cls,html)=>'<div class="band '+cls+'"><div class="band-inner">'+html+'</div></div>';
     // When agents overstep: three incidents from editorial.problem: headline, subhead, one line and its source.
@@ -1318,7 +1326,7 @@ function singleTool(id){
   const t=toolsIndex[id], reports=actualReports(id), tests=testIds(id), active=openWarnings(id);
   const warningsHere=active.length?section('Open warnings',active.map(w=>warningRow(w,'h3')).join('')):'';
   const findings=reports.length?section('Incident reports',reports.map(q=>questionRow(q,'h3')).join('')):'';
-  const results=tests.length?section('Assays',tests.map(n=>{
+  const results=tests.length?section('Tests',tests.map(n=>{
     const a=assays[n],q=findingFor(a);
     const title=activeResult(a)?a.heading:a.id+' ('+a.badge.status+')';
     return '<article class="entry record">'+line([link(a.url,a.id),a.tester,a.badge&&link(badgeUrl(a.id),a.badge.status)])+
@@ -1332,6 +1340,12 @@ function singleTool(id){
 // Mike's About wording, also quoted on the home page.
 const oneDay='Then one day, something unexpected happens. All our tokens are spent overnight. Our files are deleted. A message is sent without our review.';
 const twoThings='Asking an agent to follow a rule and knowing it can’t break that rule are two very different things.';
+// The GitHub mark, before every View source link (the footer has the same inline copy).
+const ghMark='<svg class="gh-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+// The hand-drawn chalk underline, used under the home headline and the About title.
+const chalkLine='<svg class="chalk-line" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+
+      '<path d="M3 14 C 38 9, 71 16, 104 11 S 170 7, 203 12 S 262 15, 297 8" />'+
+      '<path class="chalk-line-2" d="M9 17 C 52 13, 96 19, 141 14 S 222 12, 289 13" /></svg>';
 function about(){
   const fund=issueUrl(publicIssues+'/new','Fund a test: ',[],['Tool or claim to test','Why it matters to you','Budget, if you have one in mind']).replaceAll('&','&amp;');
   const row=(name,links)=>'<li><strong>'+name+':</strong> '+links.join(', ')+'</li>';
@@ -1365,7 +1379,7 @@ function about(){
       '<li><strong>Keep it current.</strong> When you ship a new release, we rerun the test. When it holds, the badge moves to the new version. When it fails, we tell you first. When a newer release goes 30 days without a rerun, the badge turns gray.</li>'+
       '<li><strong>Warnings and unfinished results stay private at first:</strong> we follow your disclosure policy, or give you 14 days’ notice when you have none. '+link(rules+'#publishing','Publishing rules')+'</li>'+
     '</ul></section>';
-  return layout('Let’s make agents safe, together.',body,side);
+  return layout('Let’s make agents safe, <span class="chalk-mark">together.'+chalkLine+'</span>',body,side);
 }
 function participate(q){
   const a=assays[q?.tested];

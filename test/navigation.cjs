@@ -520,6 +520,9 @@ for(const from of ['#propose','#tools','#builders','#tools/agentgateway','#tools
 assert(index.includes('href="#about"'),'header and footer link the About page');
 const why=page('#about');
 assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').map(t=>t.url).join(),'#about','About page selects its tab');
+assert(/<h1>Let’s make agents safe, <span class="chalk-mark">together\.<svg class="chalk-line"/.test(why),'chalk underline under together');
+page('#ask');assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').map(t=>t.dataset.tab).join(),'ask','Ask for advice gets the current-page mark');
+page('#about');
 const builderPage=page('#toolmakers');
 assert(builderPage.includes('id="builders-toolmakers"')&&builderPage.includes('Building a tool for other builders?'),'#toolmakers lands on the Builders toolmaker section');
 for(const href of ['https://assay.chalkbadger.com/WHY.html','#propose','https://github.com/chalkbadger/assay/blob/main/RULES.md#showing-your-badge'])assert(builderPage.includes('href="'+href+'"'),'Builders toolmaker section missing '+href);
@@ -533,6 +536,7 @@ for(const hash of ['#home','']){
  const heroHtml=front.slice(front.indexOf('class="band band-slate hero"'),front.indexOf('id="builders-overstep"'));
  for(const text of ['stay-safe by chalkbadger','stay-safe inspects your coding agent’s settings, flags risky permissions and known problems with the tools you use, and runs entirely on your machine.','Check my agent','View full report','Works with Claude Code and Codex'])
    assert(plain(heroHtml).replace(/ ([.,])/g,'$1').includes(text),'hero: '+text);
+ assert(/<a class="with-icon" href="https:\/\/github\.com\/chalkbadger\/stay-safe"><svg class="gh-mark"[\s\S]*?<\/svg>View source<\/a>/.test(heroHtml),'GitHub mark before the hero View source');
  assert(heroHtml.includes('<a class="button primary" href="#install">Check my agent</a>')&&heroHtml.includes('href="#report">View full report</a>')&&!heroHtml.includes('See a sample report'),'hero buttons');
  // Credibility line with live counts.
  assert(plain(heroHtml).includes(count(reports,'reported incident')+' · '+count(tests,'published test')+' · '+count(open.length,'open warning')),'credibility line');
