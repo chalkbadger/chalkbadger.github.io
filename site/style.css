@@ -321,7 +321,6 @@ nav a[hidden]{display:none}
 .switch button{font:inherit;font-weight:600;font-size:.95rem;padding:7px 16px;border:0;background:white;color:var(--green);cursor:pointer;min-height:40px}
 .switch button[aria-pressed="true"]{background:var(--green);color:white}
 .install pre{margin:6px 0 8px;background:#0f1d1a;color:#e9f4ef;font-size:1.05rem}
-.soon{display:inline-block;padding:1px 8px;margin-right:6px;border-radius:10px;background:#f2c55c;color:#352804;font-weight:600;font-size:.82rem}
 .no-install{margin-top:14px;font-size:.95rem}.no-install summary{cursor:pointer;color:var(--green);font-weight:550}
 .no-install pre{font-size:.9rem;background:white;border:1px solid var(--rule);color:var(--ink)}
 .install .refs{margin-top:8px;font-size:.95rem}
@@ -515,7 +514,6 @@ header .brand{font-size:1.45rem}header .brand img{width:38px;height:38px}
 .hero .install>h2{font-size:1.35rem;margin-bottom:10px}
 .hero .switch{flex-wrap:wrap}
 .hero .switch button{font-size:.92rem;padding:7px 12px}
-.switch .soon{background:transparent;border:1px solid currentColor;color:inherit;opacity:.8;font-size:.72rem;padding:0 6px;margin-left:4px}
 .copy-row{display:flex;gap:10px;align-items:stretch}
 .copy-row pre{flex:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
 .hero .install .copy{flex:none;align-self:flex-start;min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:var(--chalk);color:#22282a;font:700 .95rem var(--body);cursor:pointer}
@@ -585,7 +583,6 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:
 }
 /* Round 7: consistency and trust. */
 .ask{text-decoration:none}
-.soon-line{font-size:.88rem;color:var(--chalk-dim);margin:12px 0 0}
 .install [data-panel] .refs{margin-top:8px}
 .home .band-inner{max-width:none}
 .big-number{display:block;font-size:clamp(2.6rem,5vw,3.6rem);line-height:1;letter-spacing:-.04em;margin-bottom:4px}
@@ -646,3 +643,9 @@ a.with-icon{display:inline-flex;align-items:center;gap:6px}
 .readonly .verdict{font-weight:650}
 .readonly .verdict[data-verdict="Holds"]{color:var(--green)}
 .readonly .verdict[data-verdict="Warning"]{color:#702c16}
+.maker .award{margin:0 0 10px}
+.maker .copy-row{flex-direction:column;gap:6px}
+.maker .copy{align-self:flex-start;min-height:36px;padding:6px 16px;border-radius:6px;border:1px solid var(--rule);background:var(--light);font:700 .9rem var(--body);cursor:pointer}
+.maker .rules{list-style:disc;padding-left:1.2em;margin:16px 0}
+.maker .rules li+li{margin-top:6px}
+.maker-jump{margin:0 0 8px}

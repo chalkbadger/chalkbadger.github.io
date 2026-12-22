@@ -487,33 +487,45 @@ for(const q of records.filter(q=>q.tested)){
 }
 console.log('PASS review, expiry and withdrawal across comparisons, filters, tools, badges, findings and old links');
 
-// A maker with a current result and no README badge sees how to place it (#5).
+// A maker with a current result sees the badge, its Markdown and the placement rules (#5, #34).
 const badgeSnippet=/\[!\[([^\]]+)\]\(https:\/\/img\.shields\.io\/endpoint\?url=https:\/\/assay\.chalkbadger\.com\/badges\/(ASSAY-\d{4}-\d{4})\.json\)\]\(([^)\s]+)\)/g;
 const allAssays=JSON.parse(run('JSON.stringify(Object.values(assays))'));
 const currentFor=tool=>allAssays.filter(a=>a.tool===tool&&a.badge?.status==='Current');
-for(const tool of ['agentgateway','codex','composio','prismor']){
+for(const tool of ['agentgateway','codex','composio','prismor','deadstop']){
  const html=page('#tools/'+tool), current=currentFor(tool);
- assert(current.length&&current.every(a=>!a.placement),tool+' should have a current assay and no README badge');
- assert(html.includes('<h2>Are you the maker?</h2>'),tool+' missing maker box');
+ assert(current.length,tool+' should have a current assay');
+ assert(html.includes('<h2>Use this badge</h2>'),tool+' missing the badge box');
  assert(!html.includes('href="#propose/'+tool+'"'),tool+' should not ask the maker to request a badge it holds');
  const snippets=Array.from(html.matchAll(badgeSnippet));
  assert.deepEqual(snippets.map(m=>m[2]),current.map(a=>a.id),tool+' needs one snippet per current assay');
  for(const a of current){
    assert(html.includes('href="'+a.url+'"')&&html.includes('href="https://github.com/chalkbadger/assay/issues/new?title='+a.id+'%20review"'),a.id+' review links');
    assert(html.includes(a.badge.caption),a.id+' caption');
+   assert(html.includes('class="stamp" data-status="Current"')&&html.includes(a.badge.message),a.id+' rendered badge');
  }
- assert(plain(html).includes('When you ship a new release, we rerun the assay on it.'),tool+' should say how the badge stays current');
- assert(!plain(html).includes('release candidate'),tool+' should not promise release-candidate testing');
+ for(const a of current)for(const form of ['https://assay.chalkbadger.com/badges/'+a.id+'.svg)','badges/'+a.id+'.json)'])assert(html.includes(form),a.id+' offers '+form);
+ assert(html.includes('data-copy aria-label="Copy '+current[0].id+' badge, served by assay">Copy</button>'),tool+' labelled copy button');
+ const rules=plain(html);
+ for(const rule of ['Put it next to the feature it covers.','Keep its link to the assay page and its text as issued.','When it turns yellow or gray, leave it in place.'])assert(rules.includes(rule),tool+' placement rule: '+rule);
+ assert(rules.includes('When you ship a new release, we rerun the assay on it.'),tool+' should say how the badge stays current');
+ assert(!rules.includes('release candidate'),tool+' should not promise release-candidate testing');
  assert(html.includes('href="https://github.com/chalkbadger/assay/blob/main/RULES.md#showing-your-badge"'),tool+' placement guidelines');
 }
 assert(page('#tools/prismor').includes('enrolled machines'),'Prismor’s enforce-rules caption must name enrolled machines');
-for(const tool of ['deadstop','cursor']){
- const html=page('#tools/'+tool);
- assert(!html.includes('Are you the maker?')&&!html.match(badgeSnippet),tool+' should keep the Contribute box');
- assert(html.includes('<h2>Contribute</h2>')&&html.includes('href="#propose/'+tool+'"')&&html.includes('href="#contribute/tools/'+tool+'"'),tool+' Contribute box');
+const deadstop=currentFor('deadstop').find(a=>a.placement);
+assert(deadstop&&page('#tools/deadstop').includes('href="'+deadstop.placement.url+'"'),'Deadstop links the README that shows its badge');
+{
+ const html=page('#tools/cursor');
+ assert(!currentFor('cursor').length&&!html.includes('Use this badge')&&!html.match(badgeSnippet),'cursor should keep the Contribute box');
+ assert(html.includes('<h2>Contribute</h2>')&&html.includes('href="#propose/cursor"')&&html.includes('href="#contribute/tools/cursor"'),'cursor Contribute box');
 }
-assert(currentFor('deadstop').some(a=>a.placement)&&!currentFor('cursor').length);
-console.log('PASS maker box for current results without a README badge');
+assert(page('#tools').includes('Maker of a listed tool?'),'/tools/ points makers to their badge');
+{
+ // A caption with * (MariaDB's /*M!) stays literal inside the copied italics.
+ const a=allAssays.find(a=>a.badge?.caption.includes('*')&&a.badge.status==='Current');
+ assert(a&&page('#tools/'+a.tool).includes(a.badge.caption.replaceAll('*','\\*')),'caption asterisks escaped');
+}
+console.log('PASS badge box on tool pages with a current badge');
 
 // Makers can read why their tool was tested without leaving the site (#6).
 for(const from of ['#propose','#tools','#builders','#tools/agentgateway','#tools/prismor'])assert(page(from).includes('href="#about"'),from+' should link the About page');
@@ -540,25 +552,30 @@ for(const hash of ['#home','']){
  assert(heroHtml.includes('<a class="button primary" href="#install">Check my agent</a>')&&heroHtml.includes('href="#report">View full report</a>')&&!heroHtml.includes('See a sample report'),'hero buttons');
  // Credibility line with live counts.
  assert(plain(heroHtml).includes(count(reports,'reported incident')+' · '+count(tests,'published test')+' · '+count(open.length,'open warning')),'credibility line');
- // Install: two tabs, each with its instructions, review link and privacy line; the plugin and skill are one line.
- assert(/data-agent="ask" aria-pressed="true">Ask your agent</.test(heroHtml)&&heroHtml.includes('data-agent="terminal" aria-pressed="false">Terminal<'),'two tabs, Ask your agent selected');
- assert.equal(Array.from(heroHtml.matchAll(/data-agent="/g)).length,2,'two tabs only');
- assert.equal(Array.from(heroHtml.matchAll(/data-copy>Copy</g)).length,2,'Copy buttons for both');
+ // Install: four tabs, each with its instructions, review link and privacy line.
+ assert(/data-agent="ask" aria-pressed="true">Ask your agent</.test(heroHtml)&&heroHtml.includes('data-agent="terminal" aria-pressed="false">Terminal<')&&heroHtml.includes('data-agent="claude" aria-pressed="false">Claude Code plugin<')&&heroHtml.includes('data-agent="codex" aria-pressed="false">Codex plugin<'),'four tabs, Ask your agent selected');
+ assert.equal(Array.from(heroHtml.matchAll(/data-agent="/g)).length,4,'four tabs');
+ assert.equal(Array.from(heroHtml.matchAll(/data-copy>Copy</g)).length,4,'Copy buttons for each');
  const askPanel=heroHtml.match(/<div data-panel="ask">([\s\S]*?)<\/p><\/div>/)[1], termPanel=heroHtml.match(/<div data-panel="terminal" hidden>([\s\S]*?)<\/p><\/div>/)[1];
  assert(askPanel.includes('github.com/chalkbadger/stay-safe/…/local-scan-prompt.txt')&&askPanel.includes('data-copy-text="'+run('escapeHtml(scanPrompt)')+'"'),'prompt shows a short URL and copies the full one');
  assert(askPanel.includes('href="https://github.com/chalkbadger/stay-safe/blob/a51dba5a66b7ac162d0d94a1ae539b21fc1b5f69/docs/local-scan-prompt.txt">Review the instructions</a>')&&plain(askPanel).includes('Your agent’s model sees the report text'),'Ask your agent: review link and privacy');
- assert(termPanel.includes('uvx --python 3.11 stay-safe@0.3.4')&&termPanel.includes('>What the scan reads</a>')&&plain(termPanel).includes('This downloads stay-safe 0.3.4 from PyPI')&&plain(termPanel).includes('runs it on your computer'),'Terminal: review link and privacy');
- assert(plain(heroHtml).includes('Claude Code plugin and Codex skill coming soon.')&&!heroHtml.includes('claude plugin install'),'one line for what is coming');
+ assert(termPanel.includes('uvx --python 3.11 stay-safe@0.3.5')&&termPanel.includes('>What the scan reads</a>')&&plain(termPanel).includes('This downloads stay-safe 0.3.5 from PyPI')&&plain(termPanel).includes('runs it on your computer'),'Terminal: review link and privacy');
+ const claudePanel=heroHtml.match(/<div data-panel="claude" hidden>([\s\S]*?)<\/p><\/div>/)[1], codexPanel=heroHtml.match(/<div data-panel="codex" hidden>([\s\S]*?)<\/p><\/div>/)[1];
+ assert(claudePanel.includes('<pre>pipx install stay-safe==0.3.5\nclaude plugin marketplace add chalkbadger/stay-safe\nclaude plugin install stay-safe@chalkbadger</pre>')&&claudePanel.includes('/blob/v0.3.5/plugins/stay-safe/README.md">What the plugin checks</a>'),'Claude Code plugin: tested install lines and review link');
+ assert(codexPanel.includes('<pre>pipx install stay-safe==0.3.5\ncodex plugin marketplace add chalkbadger/stay-safe --ref v0.3.5\ncodex plugin add stay-safe@chalkbadger</pre>')&&plain(codexPanel).includes('open /hooks, trust the Stay Safe hook')&&codexPanel.includes('/blob/v0.3.5/plugins/stay-safe-codex/README.md">What the plugin checks</a>'),'Codex plugin: tested install lines, hook trust and review link');
+ assert(!/coming soon/i.test(plain(heroHtml)),'nothing labelled coming soon');
  // Report panel: three findings and one recommended action, verbatim from the real report; one finding leads.
  const report=run('sampleReport'), panel=heroHtml.slice(heroHtml.indexOf('class="report-panel"'),heroHtml.indexOf('</aside>'));
  const unmark=t=>t.replace(/<[^>]*>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').trim();
  const panelLines=Array.from(panel.matchAll(/<(?:li value="\d+"(?: class="lead-finding")?|p class="panel-count")>([\s\S]*?)<\/(?:li|p)>/g),m=>unmark(m[1]));
  assert.equal(Array.from(panel.matchAll(/<li value=/g)).length,3,'three findings');
  assert.equal(Array.from(panel.matchAll(/class="lead-finding"/g)).length,1,'one finding leads');
- assert(/<li value="3" class="lead-finding">Hook 1 can block or change a matching tool call, or approve it without asking you\.<\/li>/.test(panel),'the hook finding leads');
+ assert(/<li value="2" class="lead-finding">The <code>zotero<\/code> MCP server in <code>\.mcp\.json<\/code> starts <code>uvx<\/code> on your computer\.<\/li>/.test(panel),'the MCP server with a published warning leads');
+ assert(panel.includes('Warning CBW-2026-0003</p><p>Your installed Zotero MCP server may still be compromised.</p>'),'panel shows the matched warning');
  const flat=report.replace(/\*\*|`|\[|\]\(#[^)]+\)/g,'');
  for(const line of [...panelLines,unmark(panel.match(/Recommended<\/p><p>([\s\S]*?)<\/p>/)[1])])assert(flat.includes(line),'panel line is verbatim from the report: '+line);
  assert(!panel.includes('Keep it if you use its tools'),'expanded What to do dropped');
+ assert(report.includes('chalkbadger warning [CBW-2026-0003]'),'sample report matches a published warning');
  assert(report.startsWith('# Claude Code configuration diagnostic')&&report.includes('pypi:zotero-mcp-server@0.18.1')&&report.includes('if this hook fails or times out'),'sample report is real stay-safe output');
  // Sample report page: readable, from the stored report, raw Markdown behind a toggle.
  for(const route of ['#report','#sample-report']){
@@ -569,6 +586,7 @@ for(const hash of ['#home','']){
    assert(!/stay-safe\/blob\/[0-9a-f]{40}/.test(readable),'no long pinned URLs in the readable view');
    assert.equal(Array.from(readable.matchAll(/<details class="report-finding-item">/g)).length,3,'three expandable findings');
    assert.equal(Array.from(readable.matchAll(/<strong>Recommended:<\/strong>/g)).length,3,'each finding has its recommended action');
+   assert(readable.includes('<h2>Published warnings that match</h2>')&&plain(readable).includes('CBW-2026-0003 Your installed Zotero MCP server may still be compromised.'),'matched warning on the report page');
    assert(plain(readable).includes('3 findings, 2 things not checked.')&&readable.includes('<h2>What wasn’t checked</h2>'),'counts and what was not checked');
    assert(rp.includes('<summary>View raw Markdown</summary>')&&rp.includes('## Claude Code not checked'),'raw Markdown toggle');
    const flatReport=report.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\*|\*|`/g,'');

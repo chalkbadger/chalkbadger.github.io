@@ -113,9 +113,15 @@ function checkAssay(a, tools, groups) {
   }
   if (a.measurements !== undefined) checkMeasurements(a.measurements, a.id + '.measurements');
   if (a.badge) {
-    if (a.testedVersion !== undefined) version(a.testedVersion, a.id + '.testedVersion');
     text(a.badge.message, a.id + '.badge.message');
     text(a.badge.caption, a.id + '.badge.caption');
+    if (a.testedVersion !== undefined) {
+      version(a.testedVersion, a.id + '.testedVersion');
+      // npm run assays updates these together; a partial edit would show two versions.
+      const named = s => new RegExp('(?<![\\d.])' + a.testedVersion.replaceAll('.', '\\.') + '(?!\\w|\\.\\d)').test(s);
+      assert(named(a.badge.message) && named(a.setup), a.id + ' badge message and setup must name version ' + a.testedVersion);
+      assert(named(a.badge.caption) || !/\d+\.\d+\.\d+/.test(a.badge.caption), a.id + ' caption names a version other than ' + a.testedVersion);
+    }
     assert(Number.isInteger(a.badge.group) && groups[a.badge.group], a.id + ' has an unknown badge group');
     assert(states.includes(a.badge.status), a.id + ' has an invalid badge status');
     assert(a.badge.kind === undefined || a.badge.kind === 'Pattern', a.id + ' badge kind must be Pattern or absent (Boundary)');

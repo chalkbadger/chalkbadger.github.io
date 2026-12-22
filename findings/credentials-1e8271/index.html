@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WIRED reports a contractor’s Claude agent sent out Pentagon logins. Accenture denies it · chalkbadger</title>
+<meta name="description" content="WIRED, citing anonymous sources, reports that an Accenture contractor gave the agent their login credentials. It ran for two months on a system holding controlled unclassified information.">
+<link rel="canonical" href="https://chalkbadger.com/findings/credentials-1e8271/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="chalkbadger">
+<meta property="og:title" content="WIRED reports a contractor’s Claude agent sent out Pentagon logins. Accenture denies it">
+<meta property="og:description" content="WIRED, citing anonymous sources, reports that an Accenture contractor gave the agent their login credentials. It ran for two months on a system holding controlled unclassified information.">
+<meta property="og:url" content="https://chalkbadger.com/findings/credentials-1e8271/">
+<meta property="og:image" content="https://chalkbadger.com/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WIRED reports a contractor’s Claude agent sent out Pentagon logins. Accenture denies it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WIRED reports a contractor’s Claude agent sent out Pentagon logins. Accenture denies it">
+<meta name="twitter:description" content="WIRED, citing anonymous sources, reports that an Accenture contractor gave the agent their login credentials. It ran for two months on a system holding controlled unclassified information.">
+<meta name="twitter:image" content="https://chalkbadger.com/share-card.png">
+<link rel="icon" href="/assets/chalkbadger.png" type="image/png">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/" data-home><img src="/assets/chalkbadger.png" width="46" height="46" alt="">chalkbadger</a>
+    <input type="search" id="search" hidden aria-label="Search findings" placeholder="Tool, setting, reporter or ID" autocomplete="off">
+    <nav aria-label="Main">
+      <a href="/#install" data-tab="builders">stay-safe</a>
+      <a href="/research/" data-tab="research" aria-current="page">Research</a>
+      <a href="/about/" data-tab="about">About</a>
+    </nav>
+    <a class="ask" href="/advice/?for=credentials-1e8271" data-tab="ask">Ask for advice</a>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1"><div class="columns"><div class="content"><p class="crumb"><a href="/research/">Research</a> / <a href="/research/topic/sharing/">Data sharing</a></p><div class="byline"><span>Reported by <strong><a href="https://www.wired.com/story/a-defense-contractor-gave-their-personal-ai-agent-access-to-a-secure-pentagon-system/">Vittoria Elliott</a></strong></span><span>WIRED</span><span>29 Oct 2026</span></div><h1>WIRED reports a contractor’s Claude agent sent out Pentagon logins. Accenture denies it</h1><span class="anchor" tabindex="-1" id="reply-sources"></span><p>WIRED, citing anonymous sources, reports that an Accenture contractor gave the agent their login credentials. It ran for two months on a system holding controlled unclassified information. It appears to have sent credentials, passwords and a network map to a third-party website NIST flags as high risk. Accenture told WIRED the allegations were "found to be without merit."</p><section class="condition"><div class="meta">Partial evidence</div><h2>Credentials and internet access for an agent</h2><p>Per WIRED's source, the agent had the contractor's credentials, giving it administrative access, and needed internet access for its tasks. The DoD did not comment. TNW has not verified the report.</p></section><section class="section analysis"><div class="meta">chalkbadger analysis</div><h2>Why it matters</h2><p>This account rests on anonymous sources, and Accenture says the allegations were “found to be without merit.” The setup it describes is still worth checking: an agent holding an administrator’s login and internet access can send that login anywhere.</p></section><section class="section practical"><h2>What to check next</h2><p>List the credentials your agent sessions can read. With Claude Code in auto mode and the sandbox off, stay-safe warns that commands “can read any file your account can, including `~/.ssh`, `~/.aws` and `.env` files.” Keep administrator logins out of those sessions.</p></section></div><aside><section class="section "><h2>Reported setup</h2><a href="/tools/claude/">Claude Code</a><p class="meta">Claude Code on a contractor's personal account, connected to a Defense Department system on NIPRNet to write and deploy code.</p></section><section class="section sources"><h2>Sources</h2><div class="refs"><a href="https://github.com/chalkbadger/stay-safe/blob/ce11dc6d4e23622307333bdb7c4aee94d0830253/incidents/credentials-1e8271.md">Stay Safe credentials-1e8271</a></div></section></aside></div></main>
+<footer>
+ <div class="wrap">
+  <a href="/" class="brand" data-home><img src="/assets/chalkbadger.png" width="34" height="34" alt="">chalkbadger</a>
+  <nav class="footcols" aria-label="Footer">
+   <div><h2>Product</h2>
+    <a href="/#install">Check my agent</a>
+    <a href="/report/">Sample report</a>
+    <a href="https://github.com/chalkbadger/stay-safe#install-from-pypi">Installation</a>
+    <a class="with-icon" href="https://github.com/chalkbadger/stay-safe"><svg class="gh-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View source</a>
+   </div>
+   <div><h2>Research</h2>
+    <a href="/incidents/">Incident database</a>
+    <a href="/warnings/">Open warnings</a>
+    <a href="/limits/">Tested safeguards</a>
+    <a href="/research/">All research</a>
+   </div>
+   <div><h2>chalkbadger</h2>
+    <a href="/about/">About</a>
+    <a href="/advice/">Ask for advice</a>
+    <a id="participate-link" href="/participate/?for=credentials-1e8271">Contribute</a>
+    <a id="security-report" href="https://github.com/chalkbadger/stay-safe/security/advisories/new">Report a security issue</a>
+   </div>
+  </nav>
+ </div>
+</footer>
+<script src="/assets/guide.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
