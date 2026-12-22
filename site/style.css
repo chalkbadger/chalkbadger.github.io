@@ -620,3 +620,5 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .overstep .more-link{margin-top:18px}
 .overstep .closing-line{font-size:clamp(1.3rem,2vw,1.6rem);margin-top:14px}
 @media(max-width:50rem){.overstep .evidence{grid-template-columns:1fr;gap:18px}}
+.footcols a.with-icon{display:inline-flex;align-items:center;gap:6px}
+.gh-mark{width:1em;height:1em;flex:none}

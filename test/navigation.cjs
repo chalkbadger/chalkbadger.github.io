@@ -620,6 +620,7 @@ for(const hash of ['#home','']){
 }
 // Structured footer, site-wide.
 {
+ assert(/<a class="with-icon" href="https:\/\/github\.com\/chalkbadger\/stay-safe"><svg class="gh-mark"[^>]*aria-hidden="true"[^>]*>[\s\S]*?fill="currentColor"[\s\S]*?<\/svg>View source<\/a>/.test(index),'GitHub mark before View source');
  const foot=index.match(/<footer>([\s\S]*?)<\/footer>/)[1];
  for(const [col,links] of [['Product',['#install','#report','https://github.com/chalkbadger/stay-safe#install-from-pypi','https://github.com/chalkbadger/stay-safe']],['Research',['#questions/reports','#warnings','#limits','#research']],['chalkbadger',['#about','#ask','#participate',privateReportUrl]]]){
    const block=foot.slice(foot.indexOf('<h2>'+col+'</h2>'));
