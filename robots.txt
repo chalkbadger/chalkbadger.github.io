@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://chalkbadger.com/sitemap.xml

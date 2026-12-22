@@ -9,7 +9,7 @@ assert.equal(privateReportUrl,'https://github.com/chalkbadger/stay-safe/security
 assert(!index.includes('mailto:'));
 const scripts = Array.from(index.matchAll(/<script src="(?:\.\/)?([^"]+)"><\/script>/g),m=>file(m[1]));
 assert(scripts.length>=2,'guide and application scripts available');
-const bundle = offline ? 'preview.html' : process.argv[3] || (process.argv[2] ? '' : 'preview.html');
+const bundle = offline ? 'offline.html' : process.argv[3] || (process.argv[2] ? '' : 'offline.html');
 if (bundle && bundle!=='-'){
   const content=fs.readFileSync(bundle,'utf8');
   assert.deepEqual(Array.from(content.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]),scripts,'embedded scripts match dist files');

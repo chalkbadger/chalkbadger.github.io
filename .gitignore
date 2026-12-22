@@ -2,5 +2,7 @@
 node_modules/
 dist/
 preview.html
+offline.html
+public/
 .env*
 *.log

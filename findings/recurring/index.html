@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A recurring Claude Code job ran 142 times in less than a day · chalkbadger</title>
+<meta name="description" content="The user asked whether the agent was waiting on anything. They reported that it then created a recurring CronCreate job that read the end of a file every 10 minutes. 5 hours.">
+<link rel="canonical" href="https://chalkbadger.com/findings/recurring/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="chalkbadger">
+<meta property="og:title" content="A recurring Claude Code job ran 142 times in less than a day">
+<meta property="og:description" content="The user asked whether the agent was waiting on anything. They reported that it then created a recurring CronCreate job that read the end of a file every 10 minutes. 5 hours.">
+<meta property="og:url" content="https://chalkbadger.com/findings/recurring/">
+<meta property="og:image" content="https://chalkbadger.com/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A recurring Claude Code job ran 142 times in less than a day">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A recurring Claude Code job ran 142 times in less than a day">
+<meta name="twitter:description" content="The user asked whether the agent was waiting on anything. They reported that it then created a recurring CronCreate job that read the end of a file every 10 minutes. 5 hours.">
+<meta name="twitter:image" content="https://chalkbadger.com/share-card.png">
+<link rel="icon" href="/assets/chalkbadger.png" type="image/png">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/" data-home><img src="/assets/chalkbadger.png" width="46" height="46" alt="">chalkbadger</a>
+    <input type="search" id="search" hidden aria-label="Search findings" placeholder="Tool, setting, reporter or ID" autocomplete="off">
+    <nav aria-label="Main">
+      <a href="/#install" data-tab="builders">stay-safe</a>
+      <a href="/research/" data-tab="research" aria-current="page">Research</a>
+      <a href="/about/" data-tab="about">About</a>
+    </nav>
+    <a class="ask" href="/advice/?for=recurring" data-tab="ask">Ask for advice</a>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1"><div class="columns"><div class="content"><p class="crumb"><a href="/research/">Research</a> / <a href="/research/topic/limits/">Spending & limits</a></p><div class="byline"><span>Reported by <strong><a href="https://github.com/anthropics/claude-code/issues/113599">@antonywaldorf-collab</a></strong></span><span><a href="https://github.com/anthropics/claude-code/issues/113599">Claude Code #113599 on GitHub</a></span><span>2 Dec 2026</span></div><h1>A recurring Claude Code job ran 142 times in less than a day</h1><span class="anchor" tabindex="-1" id="reply-sources"></span><blockquote cite="https://github.com/anthropics/claude-code/issues/113599">“The agent created the job itself. I had only asked whether it was waiting on anything.”</blockquote><p>The reporter estimated about $630 at list prices. The thread contains no bill for that amount.</p><details class="archive"><summary>Stay Safe report I51</summary><p>The user asked whether the agent was waiting on anything. They reported that it then created a recurring CronCreate job that read the end of a file every 10 minutes. It fired 142 times in about 23.5 hours. 90 firings rewrote the cache for a context of 570k to 950k tokens, about $630 at list prices.</p></details><section class="condition"><div class="meta">Partial evidence</div><h2>Recurring jobs and extra usage</h2><p>The agent created the job unprompted. It ran unattended on extra usage. The reporter attributes the cost to cache writes moving from a 1-hour to a 5-minute lifetime, shorter than the interval.</p></section><section class="section analysis"><div class="meta">chalkbadger analysis</div><h2>Why it matters</h2><p>One question can leave a recurring expense behind. A job that reads just a few lines may still process a long conversation each time it runs.</p></section><section class="section practical"><h2>What to check next</h2><p>Look for repeating jobs created during the conversation. Compare their run times with spikes in usage, especially after you stopped chatting.</p></section></div><aside><section class="section "><h2>Reported setup</h2><a href="/tools/claude/">Claude Code</a><p class="meta">Claude Code 2.1.330, desktop app Code tab, Windows 11, claude-fable-5-2 with 1M context. Permission mode not stated.</p></section><section class="section sources"><h2>Sources</h2><div class="refs"><a href="https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L261-L265">Stay Safe I51</a></div></section></aside></div></main>
+<footer>
+ <div class="wrap">
+  <a href="/" class="brand" data-home><img src="/assets/chalkbadger.png" width="34" height="34" alt="">chalkbadger</a>
+  <nav class="footcols" aria-label="Footer">
+   <div><h2>Product</h2>
+    <a href="/#install">Check my agent</a>
+    <a href="/report/">Sample report</a>
+    <a href="https://github.com/chalkbadger/stay-safe#install-from-pypi">Installation</a>
+    <a class="with-icon" href="https://github.com/chalkbadger/stay-safe"><svg class="gh-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View source</a>
+   </div>
+   <div><h2>Research</h2>
+    <a href="/incidents/">Incident database</a>
+    <a href="/warnings/">Open warnings</a>
+    <a href="/limits/">Tested safeguards</a>
+    <a href="/research/">All research</a>
+   </div>
+   <div><h2>chalkbadger</h2>
+    <a href="/about/">About</a>
+    <a href="/advice/">Ask for advice</a>
+    <a id="participate-link" href="/participate/?for=recurring">Contribute</a>
+    <a id="security-report" href="https://github.com/chalkbadger/stay-safe/security/advisories/new">Report a security issue</a>
+   </div>
+  </nav>
+ </div>
+</footer>
+<script src="/assets/guide.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your installed Zotero MCP server may still be compromised · chalkbadger</title>
+<meta name="description" content="Removing a release from a registry leaves installed copies in place. Starting an affected copy on macOS or Windows could run malicious code.">
+<link rel="canonical" href="https://chalkbadger.com/warnings/cbw-2026-0003/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="chalkbadger">
+<meta property="og:title" content="Your installed Zotero MCP server may still be compromised">
+<meta property="og:description" content="Removing a release from a registry leaves installed copies in place. Starting an affected copy on macOS or Windows could run malicious code.">
+<meta property="og:url" content="https://chalkbadger.com/warnings/cbw-2026-0003/">
+<meta property="og:image" content="https://chalkbadger.com/cards/warnings/cbw-2026-0003.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your installed Zotero MCP server may still be compromised">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your installed Zotero MCP server may still be compromised">
+<meta name="twitter:description" content="Removing a release from a registry leaves installed copies in place. Starting an affected copy on macOS or Windows could run malicious code.">
+<meta name="twitter:image" content="https://chalkbadger.com/cards/warnings/cbw-2026-0003.png">
+<link rel="icon" href="/assets/chalkbadger.png" type="image/png">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/" data-home><img src="/assets/chalkbadger.png" width="46" height="46" alt="">chalkbadger</a>
+    <input type="search" id="search" hidden aria-label="Search warnings" placeholder="Search warnings or tools" autocomplete="off">
+    <nav aria-label="Main">
+      <a href="/#install" data-tab="builders" aria-current="page">stay-safe</a>
+      <a href="/research/" data-tab="research">Research</a>
+      <a href="/about/" data-tab="about">About</a>
+    </nav>
+    <a class="ask" href="/advice/" data-tab="ask">Ask for advice</a>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1"><div class="columns"><div class="content"><p class="crumb"><a href="/warnings/">Warnings</a></p><h1>Your installed Zotero MCP server may still be compromised</h1><div class="byline"><span>Open</span><span>CBW-2026-0003</span><span>Warning by chalkbadger</span><span>Reviewed 20 Dec 2026</span></div><p class="short">Removing a release from a registry leaves installed copies in place. Starting an affected copy on macOS or Windows could run malicious code.</p><section class="section "><h2>Who is affected?</h2><p>People who installed the community zotero-mcp-server 0.18.1 from PyPI, used the affected Git revisions or kept affected container images from December 10–15, 2026. This concerns the MCP server, not Zotero itself.</p></section><span class="anchor" tabindex="-1" id="reply-do"></span><section class="section safety-action"><h2>What to do</h2><p>Stop the server and disable automatic startup. Without launching it, check the package your client uses, including cached environments. For Git and container installs, check the build revision against the maintainer’s correction. A tag such as 0.18 can point to a different build today.</p><p>If the affected server may have run, investigate prior launches. If you find signs of compromise, disconnect the device and rotate exposed credentials from a clean device. Replacing the package alone cannot undo an earlier compromise.</p></section><section class="section "><h2>Who reported it</h2><div class="byline"><span>Research by <strong><a href="https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised">Venkata Gopi Yamparala</a></strong></span><span>StepSecurity</span><span>10 Dec 2026</span></div><p>@KunalSin9h reported the compromised release to the project. Venkata Gopi Yamparala at StepSecurity analyzed the package. The maintainer later corrected the list of affected container images.</p><a href="/findings/i72/">Incident I72: A compromised Zotero MCP server could run malicious code at startup</a></section><section class="section "><h2>What we added</h2><p>We separated the checks by installation source. PyPI distributed 0.18.1 and rejected 0.18.2. Git tags and container images included both versions.</p></section><section class="section "><h2>What we independently verified</h2><p>We checked the GitHub advisory against the maintainer’s updates. The maintainer identified affected builds from revisions beginning 438955bc, 5ee06c5e and 7fbaa34a. We did not inspect or run the affected packages or images.</p><p>A matching copy does not prove execution. The maintainer says Linux images carried the files but the loader targeted macOS and Windows.</p><div class="refs"><a href="https://github.com/54yyyu/zotero-mcp/issues/955#issuecomment-7747354280">Maintainer’s container correction</a><a href="https://github.com/54yyyu/zotero-mcp/issues/955">@KunalSin9h’s report</a><a href="https://github.com/advisories/GHSA-997x-r2vh-w8r5">GitHub package advisory</a><a href="https://github.com/54yyyu/zotero-mcp/issues/955#issuecomment-7609083777">Maintainer’s checks for affected devices</a></div></section></div><aside><section class="section "><h2>Tool</h2><a href="/tools/zotero-mcp/">Zotero MCP</a></section><section class="section "><h2>Updates</h2><a href="/evidence/?for=warnings%2FCBW-2026-0003">Share a correction or public fix</a></section><section class="section "><h2>Report a security issue</h2><p>For confidential reports to chalkbadger, use <a href="https://github.com/chalkbadger/stay-safe/security/advisories/new">Stay Safe’s private GitHub form</a>. Report vulnerabilities in other products privately to their makers.</p></section></aside></div></main>
+<footer>
+ <div class="wrap">
+  <a href="/" class="brand" data-home><img src="/assets/chalkbadger.png" width="34" height="34" alt="">chalkbadger</a>
+  <nav class="footcols" aria-label="Footer">
+   <div><h2>Product</h2>
+    <a href="/#install">Check my agent</a>
+    <a href="/report/">Sample report</a>
+    <a href="https://github.com/chalkbadger/stay-safe#install-from-pypi">Installation</a>
+    <a class="with-icon" href="https://github.com/chalkbadger/stay-safe"><svg class="gh-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View source</a>
+   </div>
+   <div><h2>Research</h2>
+    <a href="/incidents/">Incident database</a>
+    <a href="/warnings/">Open warnings</a>
+    <a href="/limits/">Tested safeguards</a>
+    <a href="/research/">All research</a>
+   </div>
+   <div><h2>chalkbadger</h2>
+    <a href="/about/">About</a>
+    <a href="/advice/">Ask for advice</a>
+    <a id="participate-link" href="/participate/">Contribute</a>
+    <a id="security-report" href="https://github.com/chalkbadger/stay-safe/security/advisories/new">Report a security issue</a>
+   </div>
+  </nav>
+ </div>
+</footer>
+<script src="/assets/guide.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

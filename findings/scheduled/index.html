@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Of 88 overnight Codex runs, 81 had nothing to do · chalkbadger</title>
+<meta name="description" content="Asked to try overnight for a Colab A100 and run a benchmark, Codex created an automation that ran every five minutes but requested a GPU at most hourly.">
+<link rel="canonical" href="https://chalkbadger.com/findings/scheduled/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="chalkbadger">
+<meta property="og:title" content="Of 88 overnight Codex runs, 81 had nothing to do">
+<meta property="og:description" content="Asked to try overnight for a Colab A100 and run a benchmark, Codex created an automation that ran every five minutes but requested a GPU at most hourly.">
+<meta property="og:url" content="https://chalkbadger.com/findings/scheduled/">
+<meta property="og:image" content="https://chalkbadger.com/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Of 88 overnight Codex runs, 81 had nothing to do">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Of 88 overnight Codex runs, 81 had nothing to do">
+<meta name="twitter:description" content="Asked to try overnight for a Colab A100 and run a benchmark, Codex created an automation that ran every five minutes but requested a GPU at most hourly.">
+<meta name="twitter:image" content="https://chalkbadger.com/share-card.png">
+<link rel="icon" href="/assets/chalkbadger.png" type="image/png">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/" data-home><img src="/assets/chalkbadger.png" width="46" height="46" alt="">chalkbadger</a>
+    <input type="search" id="search" hidden aria-label="Search findings" placeholder="Tool, setting, reporter or ID" autocomplete="off">
+    <nav aria-label="Main">
+      <a href="/#install" data-tab="builders">stay-safe</a>
+      <a href="/research/" data-tab="research" aria-current="page">Research</a>
+      <a href="/about/" data-tab="about">About</a>
+    </nav>
+    <a class="ask" href="/advice/?for=scheduled" data-tab="ask">Ask for advice</a>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1"><div class="columns"><div class="content"><p class="crumb"><a href="/research/">Research</a> / <a href="/research/topic/limits/">Spending & limits</a></p><div class="byline"><span>Reported by <strong><a href="https://github.com/openai/codex/issues/67711">@scottconverse</a></strong></span><span><a href="https://github.com/openai/codex/issues/67711">Codex #67711 on GitHub</a></span><span>13 Dec 2026</span></div><h1>Of 88 overnight Codex runs, 81 had nothing to do</h1><span class="anchor" tabindex="-1" id="reply-sources"></span><blockquote cite="https://github.com/openai/codex/issues/67711">“Codex hadn't run a single benchmark.”</blockquote><p>The automation checked every five minutes for an hourly GPU benchmark.</p><details class="archive"><summary>Stay Safe report I74</summary><p>Asked to try overnight for a Colab A100 and run a benchmark, Codex created an automation that ran every five minutes but requested a GPU at most hourly. The reporter's records show 88 runs, 92% with nothing due, and 380 model responses, continuing after a usage limit. Weekly allowance fell from 71% to 46%. No benchmark ran.</p></details><section class="condition"><div class="meta">Reported condition</div><h2>Scheduled task frequency and usage limits</h2><p>The agent chose the schedule itself and it ran unattended. The request's 50 compute unit cap was for Colab. Nothing capped Codex usage.</p></section><section class="section analysis"><div class="meta">chalkbadger analysis</div><h2>Why it matters</h2><p>A five-minute schedule gives an hourly task twelve chances to run. Even idle checks can use your agent allowance without spending a single GPU credit.</p></section><section class="section practical"><h2>What to check next</h2><p>Compare the automation’s run history with actual GPU requests. If most runs just check the clock, match the schedule to the hourly request window.</p></section></div><aside><section class="section "><h2>Reported setup</h2><a href="/tools/codex/">Codex</a><p class="meta">Codex Windows app 26.1209.5187.0, ChatGPT Plus, gpt-6.3-astra. Approval and sandbox mode not stated.</p></section><section class="section sources"><h2>Sources</h2><div class="refs"><a href="https://github.com/chalkbadger/stay-safe/blob/e9377d986756f6b973f51e5ad403dfbf2368ff4d/incidents.md#L399-L403">Stay Safe I74</a></div></section></aside></div></main>
+<footer>
+ <div class="wrap">
+  <a href="/" class="brand" data-home><img src="/assets/chalkbadger.png" width="34" height="34" alt="">chalkbadger</a>
+  <nav class="footcols" aria-label="Footer">
+   <div><h2>Product</h2>
+    <a href="/#install">Check my agent</a>
+    <a href="/report/">Sample report</a>
+    <a href="https://github.com/chalkbadger/stay-safe#install-from-pypi">Installation</a>
+    <a class="with-icon" href="https://github.com/chalkbadger/stay-safe"><svg class="gh-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View source</a>
+   </div>
+   <div><h2>Research</h2>
+    <a href="/incidents/">Incident database</a>
+    <a href="/warnings/">Open warnings</a>
+    <a href="/limits/">Tested safeguards</a>
+    <a href="/research/">All research</a>
+   </div>
+   <div><h2>chalkbadger</h2>
+    <a href="/about/">About</a>
+    <a href="/advice/">Ask for advice</a>
+    <a id="participate-link" href="/participate/?for=scheduled">Contribute</a>
+    <a id="security-report" href="https://github.com/chalkbadger/stay-safe/security/advisories/new">Report a security issue</a>
+   </div>
+  </nav>
+ </div>
+</footer>
+<script src="/assets/guide.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

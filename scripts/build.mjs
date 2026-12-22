@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { compileContent, readContent } from './content.mjs';
 import { dataFile, staySafeData } from './stay-safe-data.mjs';
+import { writePages } from './pages.mjs';
 
 const content = readContent();
 const guide = compileContent('content', content);
@@ -18,8 +19,8 @@ const fonts = readdirSync('site/fonts').filter(f => f.endsWith('.woff2')).sort()
 }).join('\n') + '\n';
 const assets = { 'index.html': index, 'fonts.css': fonts, 'style.css': css, 'guide.js': guide, 'app.js': app, 'chalkbadger.png': logo };
 
-// An offline review copy behaves like the hosted site and needs no server.
-const preview = index
+// An offline review copy (offline.html) behaves like the site with #routes and needs no server.
+const offline = index
   .replaceAll('./chalkbadger.png', 'data:image/png;base64,' + logo.toString('base64'))
   .replace('<link rel="stylesheet" href="./fonts.css">', () => '<style>' + fonts + '</style>')
   .replace('<link rel="stylesheet" href="./style.css">', () => '<style>' + css + '</style>')
@@ -31,5 +32,9 @@ mkdirSync('dist');
 for (const [file, data] of Object.entries(assets)) writeFileSync('dist/' + file, data);
 mkdirSync('dist/data');
 writeFileSync('dist/' + dataFile, staySafeData(content));
-writeFileSync('preview.html', preview);
-console.log('Built dist/ and preview.html');
+writeFileSync('offline.html', offline);
+// The published site: one page per view in public/. npm run snapshot copies it to the repository root.
+const { pages } = writePages({ index, guide, app, assets: { 'fonts.css': fonts, 'style.css': css, 'guide.js': guide, 'app.js': app, 'chalkbadger.png': logo } });
+// The site check compares this with the committed root index.html.
+writeFileSync('preview.html', readFileSync('public/index.html'));
+console.log('Built dist/, public/ (' + pages + ' pages), offline.html and preview.html');
