@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 export const dataFile = 'data/stay-safe-v1.json';
 const site = 'https://chalkbadger.com/';
 
-export function staySafeData({ toolsIndex, warnings, assays, cases }, refresh = false) {
+export function staySafeData({ toolsIndex, warnings, assays, cases }) {
   const tools = Object.fromEntries(Object.entries(toolsIndex).map(
     ([id, { name, packages = [] }]) => [id, { name, packages }]));
   const byQuestion = new Map(cases.filter(q => q.incidentId).map(q => [q.id.toLowerCase(), q]));
@@ -28,7 +28,7 @@ export function staySafeData({ toolsIndex, warnings, assays, cases }, refresh = 
   }));
   const content = { tools, warnings: matchableWarnings, assays: badges, incidents };
   const revision = 'sha256:' + createHash('sha256').update(JSON.stringify(content)).digest('hex');
-  const published = (!refresh && priorPublication(revision)) || new Date().toISOString().slice(0, 10);
+  const published = priorPublication(revision) || new Date().toISOString().slice(0, 10);
   return JSON.stringify({ format_version: 1, revision, published, ...content }, null, 2) + '\n';
 }
 

@@ -22,6 +22,6 @@ rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
 for (const [file, data] of Object.entries(assets)) writeFileSync('dist/' + file, data);
 mkdirSync('dist/data');
-writeFileSync('dist/' + dataFile, staySafeData(content, process.argv.includes('--refresh-data')));
+writeFileSync('dist/' + dataFile, staySafeData(content));
 writeFileSync('preview.html', preview);
 console.log('Built dist/ and preview.html');

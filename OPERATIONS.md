@@ -120,10 +120,8 @@ Branch-based Pages serves the self-contained root `index.html`. Run `npm run sna
 The same snapshot publishes `data/stay-safe-v1.json` for Stay Safe. Keep it in the
 same commit as changes to its tools, warnings, badges or incident links. The data
 revision is the SHA-256 of the published records, and the UTC publication date is
-kept across unchanged builds. To republish unchanged records with today's date,
-run `npm run build -- --refresh-data` and copy `dist/data/stay-safe-v1.json` to
-`data/stay-safe-v1.json` before committing. When updating a Stay Safe release,
-copy the generated JSON as-is.
+kept across unchanged builds. When updating a Stay Safe release, copy the
+generated JSON as-is.
 
 - Run `npm test` for the hosted and offline routes, archive links, search, paging, dates, settings evidence, badges and warnings. Check a current incident and assay at phone and desktop widths.
 - Run `npm run domain` for the public DNS records. The check reads the configured hostname from `CNAME` and compares the served HTML with the tested snapshot. A build can finish before Pages deploys. Repeat a comparison that differs after deployment. Editorial updates leave DNS, mail and the independent Assay host unchanged.
