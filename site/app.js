@@ -399,7 +399,7 @@ function builders(focus='',query=''){
   const byDate=items=>[...items].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
   const brief=q=>'<article class="brief"><h3>'+link(questionUrl(q),headline(q))+'</h3><p class="meta">'+(q.tested?'Assay':q.kind||'Report')+', '+(q.date||'date unknown')+'</p></article>';
   const parts={
-    checks:()=>part('checks','Instructions ask. Limits enforce.','<p class="section-lead">The tested limits below are other tools that enforce rules. stay-safe tells you which of them your setup has.</p>'+checks()),
+    checks:()=>part('checks','Instructions ask. Limits enforce.','<p class="section-lead">The tested limits below are other tools that enforce rules.</p>'+checks()),
     badges:()=>part('badges','Tested limits in detail',fromResearch('Each badge comes from an assay in','#questions/tested','Research.')+
       '<ul class="legend"><li><span class="swatch" data-kind="Boundary"></span><span><strong>Enforced:</strong> it can’t get past.</span></li><li><span class="swatch" data-kind="Pattern"></span><span><strong>Guarded:</strong> it catches the usual ways.</span></li></ul>'+
       '<p class="meta">A badge covers one claim in the tested version and setup. '+link(rules+'#states','Badge status definitions')+'</p>'+
