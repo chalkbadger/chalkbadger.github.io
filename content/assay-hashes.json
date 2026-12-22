@@ -58,5 +58,15 @@
     "report": "045dc964c2c5662313666c6d5b54c87cde55bce5",
     "badgeFile": "ade116531e660cdd34bc8175b7cbc8eb7ca70d5b",
     "listing": "b0baeba7ea143b176a369138118030902d4158fa542e7249ea50ad6098ca93fd"
+  },
+  "ASSAY-2026-0013": {
+    "report": "83c1ca22f7e3e1efbc58d24193614196f81574aa",
+    "badgeFile": "ad14dce6a1ea6ad097b9fff93e721179e091ac9c",
+    "listing": "07d7b2a47c4b0b977df652b48e3944b277a4fc1c04d8975c158a5b37e3d9bbeb"
+  },
+  "ASSAY-2026-0014": {
+    "report": "2ddca7cc88934b18aace86042b688dedbf5a1f06",
+    "badgeFile": null,
+    "listing": "7b151890851ab709a99bc678b52c67f34dba68c899f10c99827affb92f559a7a"
   }
 }

@@ -230,3 +230,24 @@ for (const [name, collection, edit, reason] of [
     assert.throws(() => compileContent(dir), reason);
   });
 }
+
+test('read-only results keep their verdict, scope and tested version', t => {
+  const { dir, update } = fixture(t);
+  const readOnly = { verdict: 'Warning', scope: 'With an admin account, a setting changed.' };
+  update('assays', a => a[1].readOnly = readOnly);
+  const kept = runInNewContext(compileContent(dir) + 'assays[1].readOnly');
+  assert.deepEqual(structuredClone(kept), readOnly);
+});
+
+for (const [name, change, reason] of [
+  ['an unknown verdict', a => a[1].readOnly = { verdict: 'Safe', scope: 'Example scope.' }, /Holds or Warning/],
+  ['a blank scope', a => a[1].readOnly = { verdict: 'Holds', scope: ' ' }, /readOnly.scope/],
+  ['an extra field', a => a[1].readOnly = { verdict: 'Holds', scope: 'Example scope.', note: 'x' }, /readOnly/],
+  ['no tested version', a => { a[1].readOnly = { verdict: 'Holds', scope: 'Example scope.' }; delete a[1].testedVersion; }, /testedVersion/]
+]) {
+  test('reject a read-only result with ' + name, t => {
+    const { dir, update } = fixture(t);
+    update('assays', change);
+    assert.throws(() => compileContent(dir), reason);
+  });
+}

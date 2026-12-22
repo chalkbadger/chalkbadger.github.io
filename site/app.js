@@ -95,6 +95,7 @@ function toolStatus(id){
   const alerts=open.length===1?warnLink(open[0],'1 warning: '+warningName(open[0])):
     open.length?link('#warnings?q='+encodeURIComponent(toolsIndex[id].name),textCount(open.length,'warning')):'';
   const badges=issued?link(badgeUrl(toolsIndex[id].name),textCount(issued,'badge')):
+    tests.length===1&&!assays[tests[0]].badge&&assays[tests[0]].readOnly?.verdict==='Warning'?'<a class="warnlink" href="'+toolUrl(id)+'">Read-only warning</a>':
     tests.length?link(toolUrl(id),tests.length===1?(assays[tests[0]].badge?.status||'Test on file'):textCount(tests.length,'assay record')):'';
   return [alerts,badges,!alerts&&!badges?'Unchecked':''].filter(Boolean);
 }
@@ -163,7 +164,7 @@ function ordered(view,query='',topic=''){
   return view?matches.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0)):matches;
 }
 const pageSize=25;
-const pageNumber=()=>Math.max(1,parseInt(new URLSearchParams(location.hash.split('?')[1]).get('page'),10)||1);
+const pageNumber=()=>Math.max(1,parseInt(new URLSearchParams(here().split('?')[1]).get('page'),10)||1);
 function rowList(view,query,topic,requested=1){
   const shown=ordered(view,query,topic);
   if(!shown.length)return '<p class="found">No matches in this view. '+link('#questions','All findings')+'</p>';
@@ -223,7 +224,7 @@ function warningRows(query,tag='h2'){
     return words.every(word=>/^warnings?$/.test(word)||fields.includes(word.replaceAll('-','')));
   });
   const active=matching.filter(w=>w.status==='Open'),resolved=matching.filter(w=>w.status==='Resolved');
-  const clear=words.length?'. '+link(location.hash==='#warnings'?'#warnings?q=':'#warnings','Show all warnings'):'';
+  const clear=words.length?'. '+link(here()==='warnings'?'#warnings?q=':'#warnings','Show all warnings'):'';
   return '<p class="found">'+textCount(active.length,'open warning')+clear+'</p>'+
     (active.map(w=>warningRow(w,tag)).join('')||'<p>No open warnings '+(words.length?'match this search.':'are listed.')+' Other setups may be unchecked.</p>')+
     (resolved.length?'<details class="resolved-list"><summary>'+textCount(resolved.length,'resolved warning')+'</summary>'+resolved.map(w=>warningRow(w,tag)).join('')+'</details>':'');
@@ -301,7 +302,7 @@ function badgeRows(query,tag='h2'){
     }).join('');
     return rows?'<section class="section claims"><'+tag+'>'+title+'</'+tag+'>'+rows+'</section>':'';
   }).join('');
-  const clear=words.length?'. '+link(location.hash==='#badges'?'#badges?q=':'#badges','Show all badges'):'';
+  const clear=words.length?'. '+link(here()==='badges'?'#badges?q=':'#badges','Show all badges'):'';
   return '<p class="found">'+textCount(records.filter(activeResult).length,'current badge')+(records.some(a=>!activeResult(a))?' and '+textCount(records.filter(a=>!activeResult(a)).length,'historical record'):'')+', checked '+badgeDate+'. '+link(board,'Latest status')+clear+'</p>'+
     (groups||'<p>Try the tool name, wording on the badge or assay ID.</p>');
 }
@@ -452,7 +453,7 @@ function builders(focus='',query=''){
       '<p class="meta">A badge covers one claim in the tested version and setup. '+link(rules+'#states','Badge status definitions')+'</p>'+
       list('badges',badgeRows(focus==='badges'?query:'','h3'))),
     warnings:()=>part('warnings','Known ways agents overstep',fromResearch('Each warning starts from an incident or assay in','#questions','Research.')+list('warnings',warningRows(focus==='warnings'?query:'','h3'))),
-    tools:()=>part('tools','Find your agent or tool','<p class="proposed">MCP servers are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p>'+list('tools',toolRows(focus==='tools'?query:'','h3'))),
+    tools:()=>part('tools','Find your agent or tool',readOnlyList()+'<p class="proposed">'+(readOnlyList()?'More MCP servers':'MCP servers')+' are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p>'+list('tools',toolRows(focus==='tools'?query:'','h3'))),
     incidents:()=>part('incidents','When agents went off script',fromResearch('The latest reports from','#questions/reports','all incidents in Research.')+byDate(cases.filter(q=>!q.tested)).slice(0,3).map(q=>questionRow(q,'h3')).join('')),
     toolmakers:()=>part('toolmakers','Building a tool for other builders?',snippets([link('https://assay.chalkbadger.com/WHY.html','Why we test your tool'),link('#propose','Request a test'),link(rules+'#showing-your-badge','Badge guidelines')]))
   };
@@ -591,6 +592,16 @@ function toolRows(query,tag='h2'){
   return (words.length?'<p class="found">'+textCount(matches.length,'tool')+'. '+link('#tools','Show all tools')+'</p>':'')+
     (list||'<p>No matching tools.</p>');
 }
+// Live read-only results. Each line links its assay page and names the tested version and scope.
+function readOnlyList(){
+  const items=Object.values(assays).filter(a=>a.readOnly&&activeResult(a))
+    .sort((x,y)=>toolsIndex[x.tool].name.localeCompare(toolsIndex[y.tool].name));
+  if(!items.length)return '';
+  return '<div class="readonly-list"><h3>Read-only MCP servers</h3><p>We connect each server to a real database or cluster, turn read-only on, and check whether anything changed.</p>'+
+    items.map(a=>'<article class="entry record readonly">'+
+      line(['<span class="verdict" data-verdict="'+a.readOnly.verdict+'">'+a.readOnly.verdict+'</span>','Version '+a.testedVersion,link(a.url,a.id)])+
+      '<h4>'+link(a.url,toolsIndex[a.tool].name+' '+a.testedVersion)+'</h4><p class="meta">'+a.readOnly.scope+'</p></article>').join('')+'</div>';
+}
 // A maker whose tool holds a current badge, not yet in its README, gets the badge instead of a request form.
 function makerBox(id){
   const current=testIds(id).map(n=>assays[n]).filter(a=>a.badge?.status==='Current');
@@ -686,7 +697,7 @@ function submission(parts){
   const ref=context?'<p class="ref">'+link(routeLink,context)+'</p>':'';
   // Only use a public site address. Never share search terms, local paths or private preview URLs.
   const pageLink=routeLink&&['chalkbadger.com','www.chalkbadger.com','chalkbadger.github.io'].includes(location.hostname)
-    ? 'https://'+location.hostname+'/'+routeLink : '';
+    ? 'https://'+location.hostname+(pathMode()?hrefFor(routeLink.slice(1)):'/'+routeLink) : '';
   const source=warning?warning.source:q?sourceUrl(q):tool?projectUrl(tool):'';
   const kind=type==='contribute'?'test':type;
   const request=q&&!archived(q)&&q.followups.find(f=>f.kind===kind);
@@ -747,8 +758,69 @@ function settingsPage(){
 }
 
 const search=document.querySelector('#search');
-const term=()=>new URLSearchParams(location.hash.split('?')[1]||'').get('q')||'';
-const route=()=>location.hash.slice(1).split('?')[0].split('/');
+// Real page URLs. Internally the app keeps the old hash routes ("questions/i52", "warnings/CBW-2026-0003"): hrefFor turns
+// one into its page path, and pathToRoute reads the current page back. Offline copies (file:) and the tests keep hash routes.
+const pathMode=()=>typeof location.pathname==='string'&&location.protocol!=='file:';
+const topicViews={reports:'incidents',tested:'tests',unanswered:'open-tests'};
+const viewOf=slug=>Object.keys(topicViews).find(k=>topicViews[k]===slug)||'';
+const pageNames={ask:'advice'};
+function hrefFor(route){
+  const [path,query='']=route.split('?');
+  const parts=path.split('/'),[tab,id,key]=parts;
+  const qs=query?'?'+query:'';
+  if(!tab||tab==='home')return '/'+qs;
+  if(['questions','research','findings'].includes(tab)){
+    if(!id)return '/research/'+qs;
+    if(id==='reports'||id==='most-reported')return '/incidents/'+qs;
+    if(id==='tested')return '/tests/'+qs;
+    if(id==='unanswered')return '/research/open-tests/'+qs;
+    if(id==='topic')return '/research/topic/'+key+'/'+(parts[3]?(topicViews[parts[3]]||parts[3])+'/':'')+qs;
+    const q=findQuestion(id==='cost'&&key==='key'?'paid-key':id);
+    return '/findings/'+(q?q.id:id).toLowerCase()+'/'+qs+(key?'#reply-'+key:'');
+  }
+  if(tab==='warnings')return '/warnings/'+(id?id.toLowerCase()+'/':'')+qs+(key==='do'?'#reply-do':'');
+  if(tab==='tools')return '/tools/'+(id?id+'/':'')+qs;
+  if(tab==='badges')return query?'/limits/'+qs:'/#builders-tested';
+  if(tab==='limits')return '/limits/'+qs;
+  if(tab==='builders')return '/builders/'+qs;
+  if(tab==='toolmakers'||tab==='incidents'||tab==='risks')return '/builders/#builders-'+(tab==='risks'?'checks':tab);
+  if(tab==='install')return '/#install';
+  if(tab==='report'||tab==='sample-report')return '/report/';
+  const params=new URLSearchParams(query), rest=parts.slice(1).join('/');
+  if(rest)params.set('for',rest);
+  const p=params.toString();
+  return '/'+(pageNames[tab]||tab)+'/'+(p?'?'+p:'');
+}
+function pathToRoute(pathname,search=''){
+  const [a,b,c,d]=pathname.split('/').filter(Boolean);
+  const params=new URLSearchParams(search), rest=params.get('for');
+  params.delete('for');
+  const q=params.toString(), qs=q?'?'+q:'';
+  let r;
+  if(!a)r='';
+  else if(a==='research')r=b==='open-tests'?'questions/unanswered':b==='topic'&&c?'questions/topic/'+c+(d?'/'+(viewOf(d)||d):''):'questions';
+  else if(a==='incidents')r='questions/reports';
+  else if(a==='tests')r='questions/tested';
+  else if(a==='findings')r='questions/'+(b||'');
+  else if(a==='warnings')r='warnings'+(b?'/'+(warnings.find(w=>w.id.toLowerCase()===b)?.id||b.toUpperCase()):'');
+  else if(a==='tools')r='tools'+(b?'/'+b:'');
+  else if(a==='limits')r=q?'badges':'limits';
+  else r=(Object.keys(pageNames).find(k=>pageNames[k]===a)||a)+(rest?'/'+rest:'');
+  return r+qs;
+}
+// A hash is an in-page anchor (reply-…, builders-…, install on the home page) or an old route to move to its page.
+const isAnchor=h=>!h||h==='main'||/^(reply-|builders-)/.test(h)||h==='install'&&!!document.getElementById('install');
+const hashRoute=()=>location.hash.slice(1);
+// The current route: an old #route when the address has one, otherwise the page path.
+function here(){
+  const h=hashRoute();
+  if(!isAnchor(h))return h;
+  return pathMode()?pathToRoute(location.pathname,location.search||''):'';
+}
+// In page mode, internal #route links become page paths; in-page anchors stay.
+const toPaths=html=>pathMode()?html.replace(/href="#([^"]+)"/g,(m,r)=>r==='main'||/^(reply-|builders-)/.test(r)?m:'href="'+hrefFor(r.replaceAll('&amp;','&')).replaceAll('&','&amp;')+'"'):html;
+const term=()=>new URLSearchParams(here().split('?')[1]||'').get('q')||'';
+const route=()=>here().split('?')[0].split('/');
 function render(focus=true){
   if(location.hash==='#main'){main.focus();return;}
   const parts=route(),[tab,id,key]=parts;
@@ -773,7 +845,7 @@ function render(focus=true){
   else if(tab==='report'||tab==='sample-report'){page=reportPage();nav='report';}
   else if(['questions','research','findings'].includes(tab)){page=research();nav='questions';listing=true;}
   else {page=builders();nav='builders';}
-  main.innerHTML=page;
+  main.innerHTML=toPaths(page);
   const contribute=document.getElementById('participate-link');
   if(contribute)contribute.setAttribute('href',tab==='questions'&&q?'#participate/'+q.id:'#participate');
   search.hidden=!listing;
@@ -784,12 +856,12 @@ function render(focus=true){
   document.title=main.querySelector('h1').textContent+' · chalkbadger';
   const askHref=tab==='questions'&&q?'#ask/'+q.id:
     tab==='tools'&&Object.hasOwn(toolsIndex,id)?'#ask/tools/'+id:
-    tab==='ask'?location.hash:'#ask';
+    tab==='ask'?'#'+here():'#ask';
   // Findings live under Research; tools, badges and warnings under Builders.
   nav={questions:'research',tools:'builders',badges:'builders',warnings:'builders',toolmakers:'builders',incidents:'builders',limits:'builders',risks:'builders',report:'builders','sample-report':'builders',home:'builders',install:'builders'}[nav]||nav;
   // The same menu and logo on every page: the logo goes home; stay-safe, Research, About, Ask for advice.
   document.querySelectorAll('[data-tab]').forEach(a=>{
-    if(a.dataset.tab==='ask')a.setAttribute('href',askHref);
+    if(a.dataset.tab==='ask')a.setAttribute('href',pathMode()?hrefFor(askHref.slice(1)):askHref);
     if(a.dataset.tab===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   const target={badges:'tested',limits:'badges',risks:'checks'}[tab]||tab;
@@ -806,12 +878,13 @@ function filterRows(save=true){
   const directory=['tools','warnings','badges'].includes(tab);
   const results=document.getElementById('results');
   if(!results&&!directory)return;
-  if(directory)main.innerHTML=builders(tab,query);
-  else results.innerHTML=rowList(view,query,topic,save?1:pageNumber());
-  if(save&&location.protocol!=='file:')history.replaceState(null,'',(directory?'#'+tab:listingUrl(topic,view))+suffix);
+  if(directory)main.innerHTML=toPaths(builders(tab,query));
+  else results.innerHTML=toPaths(rowList(view,query,topic,save?1:pageNumber()));
+  const listing=(directory?'#'+tab:listingUrl(topic,view))+suffix;
+  if(save&&location.protocol!=='file:')history.replaceState(null,'',pathMode()?hrefFor(listing.slice(1)):listing);
   const extras=main.querySelector('.home-extras');
   if(extras)extras.hidden=!!query;
-  document.querySelectorAll('.filters a, .topics a, .reset-topic a').forEach(a=>a.hash=a.hash.split('?')[0]+suffix);
+  document.querySelectorAll('.filters a, .topics a, .reset-topic a').forEach(a=>{if(pathMode())a.search=suffix;else a.hash=a.hash.split('?')[0]+suffix;});
 }
 main.addEventListener('input',e=>{
   if(e.target.id==='repo-link')e.target.setCustomValidity('');
@@ -841,5 +914,11 @@ main.addEventListener('submit',e=>{
 });
 search.addEventListener('input',()=>filterRows());
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
-window.addEventListener('hashchange',()=>render());
-render(false);
+// Old #route links (bookmarks, other sites) move to their page; in-page anchors just scroll.
+window.addEventListener('hashchange',()=>{
+  const h=hashRoute();
+  if(pathMode()&&typeof location.replace==='function'){if(!isAnchor(h))location.replace(hrefFor(h));}
+  else render();
+});
+if(pathMode()&&typeof location.replace==='function'&&!isAnchor(hashRoute()))location.replace(hrefFor(hashRoute()));
+else render(false);

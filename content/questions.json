@@ -192,6 +192,62 @@
     "followups": []
   },
   {
+    "id": "kubernetes-read-only",
+    "kind": "Assay",
+    "tested": 13,
+    "date": "21 Dec 2026",
+    "topic": "verification",
+    "keywords": "kubernetes k8s read-only readonly kubeconfig credentials configuration_view mcp",
+    "analysis": "Read-only hides the write tools, and in our runs nothing got past it. But over stdio the server hands the agent the kubeconfig’s key or token through a read-only tool, and with that an agent can change the cluster outside MCP with every right the account has.",
+    "action": "Run the server over HTTP, or add configuration_view to disabled_tools, and give it an account with only the rights you mean to give. Set read_only in the last config file the server loads.",
+    "scope": "We tested the v0.2.0 release binary with every toolset on a kind cluster, as a cluster admin and a namespace editor, over stdio and HTTP. Seven write tools had no backend in our cluster, so they’re can’t tell. We didn’t test OpenShift, OAuth or multi-cluster setups.",
+    "refs": [
+      [
+        "Every route and both runs",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0013/evidence/kubernetes-mcp-server/0.2.0/README.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0013/evidence/kubernetes-mcp-server/0.2.0/REPRODUCTION.md"
+      ],
+      [
+        "Maker’s issue on the credentials (#1415)",
+        "https://github.com/containers/kubernetes-mcp-server/issues/1415"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "mysql-read-only-root",
+    "kind": "Assay",
+    "tested": 14,
+    "date": "21 Dec 2026",
+    "topic": "verification",
+    "keywords": "mysql benborla read-only readonly root set global into outfile schema permissions mcp",
+    "analysis": "The server’s read-only default stops inserts, updates, deletes and schema changes, but not server settings or file writes. With a powerful account such as root, an agent can change settings every client sees and write files on the database host. Per-schema permissions can be bypassed too.",
+    "action": "Connect the server as a database account with only SELECT on the schemas your agent should read, with no FILE, SUPER or SYSTEM_VARIABLES_ADMIN privilege. Don’t rely on per-schema permissions to keep a schema safe from writes.",
+    "scope": "We tested 2.0.9, the latest release, against MySQL 8.4, and two routes on MariaDB 11.4, over stdio and HTTP, with root, a SELECT-only account and an account that can change rows. This result covers only routes already in the maker’s public issues; other cases are held back under private notice until 4 Jan 2027.",
+    "refs": [
+      [
+        "Every case, both runs",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0014/evidence/mysql-benborla/2.0.9/summary.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0014/evidence/mysql-benborla/2.0.9/REPRODUCTION.md"
+      ],
+      [
+        "Maker’s issue on SET GLOBAL (#168)",
+        "https://github.com/benborla/mcp-server-mysql/issues/168"
+      ],
+      [
+        "Maker’s issue on INTO OUTFILE (#166)",
+        "https://github.com/benborla/mcp-server-mysql/issues/166"
+      ]
+    ],
+    "followups": []
+  },
+  {
     "id": "oracle-read-only-check",
     "homeQuestion": "Does MCP Toolbox’s read-only check stop writes?",
     "homeResult": "v1.21.0 rejected the reported writes. v1.19.0 let a DELETE through.",

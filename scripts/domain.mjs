@@ -28,7 +28,7 @@ if (configured === host && !aliases.includes(target)) {
 if (configured) {
   const response = await fetch('https://' + configured + '/', {redirect:'error', signal:AbortSignal.timeout(15000)});
   const html = await response.text();
-  if (!response.ok || !html.includes('data-tab="questions"')) {
+  if (!response.ok || !html.includes('data-tab="research"')) {
     throw new Error('The custom hostname did not serve the chalkbadger directory');
   }
   console.log(configured + ' serves chalkbadger over HTTPS.');

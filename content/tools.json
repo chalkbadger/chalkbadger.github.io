@@ -79,12 +79,24 @@
     "focus": "Third-party installation and gateway permissions.",
     "repo": "NousResearch/hermes-agent"
   },
+  "kubernetes-mcp-server": {
+    "packages": ["npm:kubernetes-mcp-server", "pypi:kubernetes-mcp-server"],
+    "name": "Kubernetes MCP Server",
+    "focus": "Read-only mode for cluster tools, and the credentials it returns.",
+    "repo": "containers/kubernetes-mcp-server"
+  },
   "mcp-toolbox": {
     "packages": ["npm:@toolbox-sdk/server"],
     "name": "Google MCP Toolbox for Databases",
     "category": "mcp",
     "focus": "Whether a tool marked readOnly can change the database.",
     "repo": "googleapis/mcp-toolbox"
+  },
+  "mysql-mcp-benborla": {
+    "packages": ["npm:@benborla29/mcp-server-mysql"],
+    "name": "MySQL MCP Server (benborla)",
+    "focus": "Read-only defaults for MySQL queries, and per-schema permissions.",
+    "repo": "benborla/mcp-server-mysql"
   },
   "opencode": {
     "name": "OpenCode",

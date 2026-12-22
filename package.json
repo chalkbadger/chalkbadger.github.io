@@ -2,14 +2,17 @@
   "name": "chalkbadger-site",
   "private": true,
   "description": "Findings, tools, badges and warnings for AI agent users",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "npm run build && node test/navigation.cjs && node test/navigation.cjs --offline && node --test test/*.test.mjs",
-    "snapshot": "npm test && node -e \"require('node:fs').copyFileSync('preview.html','index.html'); require('node:fs').mkdirSync('data',{recursive:true}); require('node:fs').copyFileSync('dist/data/stay-safe-v1.json','data/stay-safe-v1.json')\"",
+    "snapshot": "npm run build && node scripts/publish.mjs && npm test && node -e \"require('node:fs').mkdirSync('data',{recursive:true}); require('node:fs').copyFileSync('dist/data/stay-safe-v1.json','data/stay-safe-v1.json')\"",
     "start": "npm run build && node scripts/serve.mjs",
     "incidents": "node scripts/incident-batch.mjs",
     "review": "node scripts/review.mjs",
-    "domain": "node scripts/domain.mjs"
+    "domain": "node scripts/domain.mjs",
+    "cards": "python3 scripts/share-card.py"
   }
 }

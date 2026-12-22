@@ -28,7 +28,7 @@ Collect new incident IDs from the merged Stay Safe batches in one review. Rechec
 
 The batch is JSON with `revision` set to the full Stay Safe commit and an ordered `entries` array. Each entry pairs a `finding` shaped like a questions.json report with its `record` from incidents.json. Use the incident filename stem for `finding.id`. Omit `curated` and `incidentId` since the importer assigns both. The first entry leads the homepage. For an example, see [the batch test](test/incident-batch.test.mjs).
 
-- Run `npm run incidents -- /path/to/batch.json` in a clean checkout followed by `npm run snapshot`. This checks the pinned revision against the current public catalog, validates each original citation and checks the proposed records before changing the three content files. The snapshot runs the test suite and builds index.html.
+- Run `npm run incidents -- /path/to/batch.json` in a clean checkout followed by `npm run snapshot`. This checks the pinned revision against the current public catalog, validates each original citation and checks the proposed records before changing the three content files. The snapshot builds every page, copies them to the repository root and runs the test suite.
 - Alternatively, on a branch from current main named `editorial/incidents-YYYY-MM-DD`, the designated editor can commit just `incident-batch.json` at the root. The [preparation workflow](.github/workflows/incident-batch.yml) runs the same commands using main's code and replaces the staging file with the four tested files on that branch. Its history is public. Open a website PR only after the preparation succeeds. To revise, resubmit the full intended batch to that branch on the latest base. A newer Stay Safe revision requires a new source check.
 - A held report stays outstanding. The archive revision advances only when all new incidents have been reconciled. Corrections, removals, legacy sections and new tools require separate review. Assay changes remain separate.
 - Review the four-file diff and successful site checks before merging. Never merge the staging file. Only a merge to main publishes the homepage. Confirm Pages succeeded and check the live finding links.
@@ -115,7 +115,7 @@ Follow [private notice and publication rules](https://github.com/chalkbadger/ass
 
 ## Publish on GitHub Pages
 
-Branch-based Pages serves the self-contained root `index.html`. Run `npm run snapshot` and commit the generated file with any content or interface changes. The workflow compares it with a clean build. The checked-in page and robots file allow indexing. Keep the branch deployment active. The separate Actions publication job remains disabled.
+Branch-based Pages serves the pages `npm run snapshot` writes at the repository root: `index.html`, `assets/`, `sitemap.xml` and one folder per view (for example `/research/`, `/findings/<id>/`, `/warnings/<id>/`, `/tools/<id>/`). Each page has its content in the HTML, its own title, description, link-preview card and canonical address; `site/app.js` then enhances it. Old `#` links move to their page. Run `npm run snapshot` and commit everything it regenerates with any content or interface changes. The workflow and `npm test` compare the committed pages with a clean build. The checked-in page and robots file allow indexing. Keep the branch deployment active. The separate Actions publication job remains disabled.
 
 The same snapshot publishes `data/stay-safe-v1.json` for Stay Safe. Keep it in the
 same commit as changes to its tools, warnings, badges or incident links. The data

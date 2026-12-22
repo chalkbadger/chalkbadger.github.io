@@ -9,7 +9,7 @@ assert.equal(privateReportUrl,'https://github.com/chalkbadger/stay-safe/security
 assert(!index.includes('mailto:'));
 const scripts = Array.from(index.matchAll(/<script src="(?:\.\/)?([^"]+)"><\/script>/g),m=>file(m[1]));
 assert(scripts.length>=2,'guide and application scripts available');
-const bundle = offline ? 'preview.html' : process.argv[3] || (process.argv[2] ? '' : 'preview.html');
+const bundle = offline ? 'offline.html' : process.argv[3] || (process.argv[2] ? '' : 'offline.html');
 if (bundle && bundle!=='-'){
   const content=fs.readFileSync(bundle,'utf8');
   assert.deepEqual(Array.from(content.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]),scripts,'embedded scripts match dist files');
@@ -619,6 +619,16 @@ for(const hash of ['#home','']){
  assert(!front.includes('More for builders')&&!front.includes('id="builders-warnings"')&&!front.includes('id="builders-tools"'),'longer lists live on More for builders');
  assert(!tabs.some(t=>t.hidden),'same menu on the home page');
  for(const b of brands)assert.equal(b.attrs.href??'#home','#home');
+}
+// Link previews: one card and description for the site (crawlers ignore hash routes).
+{
+ const meta=(attr,name)=>(index.match(new RegExp('<meta '+attr+'="'+name+'" content="([^"]*)"'))||[])[1];
+ for(const [attr,name] of [['property','og:title'],['property','og:description'],['property','og:url'],['property','og:image'],['property','og:site_name'],['name','twitter:card'],['name','description']])assert(meta(attr,name),'missing '+name);
+ assert.equal(meta('property','og:image'),'https://chalkbadger.com/share-card.png');
+ assert.equal(meta('property','og:site_name'),'chalkbadger');
+ assert.equal(meta('name','twitter:card'),'summary_large_image');
+ assert.equal(meta('property','og:image:width'),'1200');assert.equal(meta('property','og:image:height'),'630');
+ assert(fs.existsSync(path.join(__dirname,'..','share-card.png')),'share-card.png is committed at the root');
 }
 // Structured footer, site-wide.
 {
