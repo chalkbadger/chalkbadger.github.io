@@ -610,3 +610,13 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:
 .raw-report{margin-top:28px}.raw-report summary{cursor:pointer;font-weight:600;color:var(--green)}
 .raw-report pre{font-size:.82rem;max-height:32rem;overflow:auto}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+/* When agents overstep: one row of three equal examples. */
+.overstep .evidence{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:6px}
+.overstep .evidence li{gap:6px}
+.overstep .evidence strong{font-size:clamp(1.5rem,2.4vw,1.9rem);line-height:1.1}
+.overstep .big-number{display:inline;font-size:1em;letter-spacing:-.03em;margin:0}
+.overstep .evidence li>span{font-size:1rem;line-height:1.45}
+.overstep .source-link{font-size:.85rem;font-weight:600}
+.overstep .more-link{margin-top:18px}
+.overstep .closing-line{font-size:clamp(1.3rem,2vw,1.6rem);margin-top:14px}
+@media(max-width:50rem){.overstep .evidence{grid-template-columns:1fr;gap:18px}}

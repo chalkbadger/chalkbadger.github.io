@@ -578,7 +578,7 @@ for(const hash of ['#home','']){
  assert.equal(Array.from(over.matchAll(/<li>/g)).length,3,'three incidents');
  for(const item of picked){const src=run('sourceUrl(findQuestion('+JSON.stringify(item.finding)+'))');
    const hookHtml=(over.match(new RegExp('<strong><a href="#questions/'+item.finding+'">([\\s\\S]*?)</a></strong>'))||[])[1]||'';
-   assert(plain(hookHtml)===item.hook&&over.includes(item.line)&&over.includes('href="'+src+'"'),item.finding+' hook, line and source');}
+   assert(plain(hookHtml)===item.hook&&over.includes('<span>'+item.line+'</span><a class="source-link" href="'+src+'">'),item.finding+' hook, line and source');}
  assert(over.includes('href="#questions/reports">Explore all '+reports+' reported incidents →</a>')&&plain(over).includes('Instructions ask. Limits enforce.')&&over.includes('class="chalk-soft"'),'incident link and closing line');
  assert(over.includes('<span class="big-number">84 GB</span> deleted')&&over.includes('<span class="big-number">574</span> repeated prompts'),'numbers set large');
  assert(!front.includes('Then one day, something unexpected happens'),'essay quote band removed from home');

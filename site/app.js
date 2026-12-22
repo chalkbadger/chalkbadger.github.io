@@ -476,7 +476,7 @@ function builders(focus='',query=''){
     const incident=({finding,hook,line})=>{const q=findQuestion(finding);
       // A leading number (84 GB, 574) is set large.
       const big=hook.match(/^(\d[\d,.]*(?:\s?[A-Z]{2})?)\s+(.+)$/);
-      return '<li><strong>'+link(questionUrl(q),big?'<span class="big-number">'+big[1]+'</span> '+big[2]:hook)+'</strong><span>'+line+' '+link(sourceUrl(q),sourceName(q))+'</span></li>';};
+      return '<li><strong>'+link(questionUrl(q),big?'<span class="big-number">'+big[1]+'</span> '+big[2]:hook)+'</strong><span>'+line+'</span><a class="source-link" href="'+sourceUrl(q)+'">'+sourceName(q)+'</a></li>';};
     const overstep='<section class="overstep" id="builders-overstep" aria-labelledby="overstep-title"><h2 id="overstep-title">When agents overstep</h2><ul class="evidence">'+problem.map(incident).join('')+'</ul>'+
       '<p class="more-link">'+link('#questions/reports','Explore all '+reports+' reported incidents →')+'</p><p class="closing-line"><span class="chalk-soft">Instructions ask. Limits enforce.<svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 8 C 60 4, 120 10, 180 6 S 260 5, 298 7" /></svg></span></p></section>';
     const step=(title,count,note)=>'<li><strong>'+title+'</strong>'+(note?'<span class="step-note">'+note+'</span>':'')+(count?'<span>'+count+'</span>':'')+'</li>';
