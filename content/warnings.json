@@ -134,6 +134,9 @@
   },
   {
     "id": "CBW-2026-0006",
+    "safeguard": "Remove secrets from saved approvals",
+    "riskCategory": "Secrets saved to disk",
+    "risk": "can keep a password or token on disk",
     "tool": "claude",
     "scope": "Claude Code saved Bash approvals",
     "status": "Open",
@@ -171,6 +174,9 @@
   },
   {
     "id": "CBW-2026-0003",
+    "safeguard": "Check the installed package build",
+    "riskCategory": "Compromised packages",
+    "risk": "installed copies of 0.18.1 may be compromised",
     "tool": "zotero-mcp",
     "packageVersions": [{"package": "pypi:zotero-mcp-server", "versions": ["0.18.1"], "fixed": null, "complete": true}],
     "scope": "Zotero MCP server",
@@ -209,6 +215,9 @@
   },
   {
     "id": "CBW-2026-0004",
+    "safeguard": "Add Monitor to hook matchers",
+    "riskCategory": "Safety hooks that don’t apply",
+    "risk": "Monitor commands can skip a Bash safety hook",
     "tool": "claude",
     "scope": "Claude Code Monitor commands",
     "title": "Your Claude Code safety hook can run without applying its protection",
@@ -232,6 +241,10 @@
   },
   {
     "id": "CBW-2026-0005",
+    "safeguard": "List ignored files before cleanup",
+    "riskCategory": "Data lost during cleanup",
+    "tool": "git",
+    "risk": "a clean worktree can hold your only copy",
     "scope": "Git worktree cleanup",
     "title": "A clean Git worktree can contain your only copy",
     "affected": "Anyone removing a linked Git worktree, directly or through an agent, with ignored files such as trained models or generated documents.",
@@ -263,6 +276,9 @@
   },
   {
     "id": "CBW-2026-0002",
+    "safeguard": "Inspect SessionStart hooks before opening",
+    "riskCategory": "Startup code from a repository",
+    "risk": "a startup hook can launch the Mini Shai-Hulud worm",
     "tool": "claude",
     "scope": "Claude Code project hooks",
     "status": "Open",
@@ -305,6 +321,9 @@
   },
   {
     "id": "CBW-2026-0001",
+    "safeguard": "Give servers read-only accounts",
+    "riskCategory": "Read-only that still writes",
+    "risk": "a tool marked read-only can still change data",
     "scope": "MCP servers",
     "status": "Open",
     "checked": "20 Dec 2026",

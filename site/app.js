@@ -92,7 +92,7 @@ const warnLink=(w,label=w.title)=>'<a class="warnlink" href="'+warningUrl(w)+'">
 function toolStatus(id){
   const open=openWarnings(id), tests=testIds(id);
   const issued=tests.filter(n=>assays[n].badge?.status==='Current').length;
-  const alerts=open.length===1?warnLink(open[0],'1 warning · '+warningName(open[0])):
+  const alerts=open.length===1?warnLink(open[0],'1 warning: '+warningName(open[0])):
     open.length?link('#warnings?q='+encodeURIComponent(toolsIndex[id].name),textCount(open.length,'warning')):'';
   const badges=issued?link(badgeUrl(toolsIndex[id].name),textCount(issued,'badge')):
     tests.length?link(toolUrl(id),tests.length===1?(assays[tests[0]].badge?.status||'Test on file'):textCount(tests.length,'assay record')):'';
@@ -102,9 +102,9 @@ const findQuestion=id=>cases.find(q=>q.id===id)||cases.find(q=>q.incidentId&&q.i
 const activeResult=a=>!!a&&(!a.badge||a.badge.status==='Current');
 const hasTest=q=>activeResult(assays[q.tested]);
 const archived=q=>q.tested&&!hasTest(q);
-const decision=a=>a.id+' · '+a.badge.status+'. See the dated decision before relying on this result.';
+const decision=a=>a.id+': '+a.badge.status+'. See the dated decision before relying on this result.';
 const outcome=a=>activeResult(a)?a.result:decision(a);
-const headline=q=>archived(q)?assays[q.tested].id+' · '+assays[q.tested].badge.status:q.title;
+const headline=q=>archived(q)?assays[q.tested].id+' ('+assays[q.tested].badge.status+')':q.title;
 const listingUrl=(topic,view)=>'#questions'+(topic?'/topic/'+topic:'')+(view?'/'+view:'');
 const findingFor=a=>cases.find(q=>q.tested&&assays[q.tested]===a);
 function line(items){
@@ -112,7 +112,7 @@ function line(items){
 }
 function credit(q){
   const a=assays[q.tested];
-  if(a)return line(['Assay by <strong>'+a.tester+'</strong>',link(a.url,toolsIndex[a.tool].name+' · '+a.id),q.date]);
+  if(a)return line(['Assay by <strong>'+a.tester+'</strong>',link(a.url,toolsIndex[a.tool].name+' '+a.id),q.date]);
   if(q.authors){
     const role=q.role||'Research by';
     const author='<strong>'+link(sourceUrl(q),q.authors)+'</strong>';
@@ -125,7 +125,7 @@ const evidenceLabels={Reported:'Reported condition',Partial:'Partial evidence',I
 function settingLine(q){
   const i=q.incident;
   if(!i)return '';
-  const qualifier=i.confidence==='Reported'?'':' · '+evidenceLabels[i.confidence];
+  const qualifier=i.confidence==='Reported'?'':' ('+evidenceLabels[i.confidence]+')';
   return '<p class="meta">'+i.control+qualifier+'</p>';
 }
 const openTest=q=>!archived(q)&&q.followups.find(f=>f.kind==='test');
@@ -174,7 +174,7 @@ function rowList(view,query,topic,requested=1){
   const next=page<pages?link(to(page+1),'Next'):'';
   const summary=pages>1?(start+1)+'–'+(start+items.length)+' of '+shown.length:textCount(shown.length,'finding');
   const pagination=pages>1?'<nav class="pagination" aria-label="Result pages">'+previous+'<span>Page '+page+' of '+pages+'</span>'+next+'</nav>':'';
-  return '<p class="found">'+summary+(query?' · '+link(listingUrl(topic,view),'Clear search'):'')+'</p>'+
+  return '<p class="found">'+summary+(query?'. '+link(listingUrl(topic,view),'Clear search'):'')+'</p>'+
     items.map(q=>questionRow(q,'h2',view==='unanswered')).join('')+pagination;
 }
 function topicList(active,view){
@@ -191,7 +191,7 @@ function comparison(){
   return section(spotlight.title,'<p>'+spotlight.text+'</p>'+
     snippets(items.map(q=>link(questionUrl(q),toolsIndex[q.tool].name))),'comparison');
 }
-function home(){
+function research(){
   const {view,topic}=viewState();
   const controls='<nav class="filters" aria-label="Findings">'+tabs.map(([key,name])=>
     '<a href="'+listingUrl(topic,key)+'"'+(key===view?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
@@ -199,8 +199,8 @@ function home(){
   const mobile='<details class="mobile-topics"><summary>Browse by topic</summary>'+list+'</details>';
   const extras=topic||view?'':'<div class="home-extras">'+comparison()+warningIndex()+'</div>';
   const side=section('Browse by topic',list,'desktop-topics')+extras+
-    section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard')]));
-  return layout(topic?topics[topic]:'What can my AI agent do?',mobile+controls+
+    section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard'),link(rules,'Assay rules')]));
+  return layout(topic?topics[topic]:'Research',mobile+controls+
     '<div id="results" aria-live="polite">'+rowList(view,'',topic,pageNumber())+'</div>',side,topic?'<p class="crumb reset-topic">'+link(listingUrl('',view),'All topics')+'</p>':'');
 }
 const badgeUrl=query=>'#badges?q='+encodeURIComponent(query);
@@ -216,25 +216,21 @@ function warningRow(w,tag='h2'){
     '<p>'+w.affected+'</p><p><strong>'+(closed?'Resolution':'What to do')+'</strong> '+(closed?(w.resolution||'See the dated record.'):w.action)+'</p>'+
     link(warningUrl(w),'See the evidence and limits')+'</article>';
 }
-function warningRows(query){
+function warningRows(query,tag='h2'){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const matching=warnings.filter(w=>{
     const fields=[w.id,w.status,warningName(w),toolsIndex[w.tool]?.name,w.title,w.affected,w.impact,w.action,w.resolution,w.reported,w.added,w.verified,w.limit,w.origin,w.by].join(' ').toLowerCase().replaceAll('-','');
     return words.every(word=>/^warnings?$/.test(word)||fields.includes(word.replaceAll('-','')));
   });
   const active=matching.filter(w=>w.status==='Open'),resolved=matching.filter(w=>w.status==='Resolved');
-  const clear=words.length?' · '+link(location.hash==='#warnings'?'#warnings?q=':'#warnings','Show all warnings'):'';
+  const clear=words.length?'. '+link(location.hash==='#warnings'?'#warnings?q=':'#warnings','Show all warnings'):'';
   return '<p class="found">'+textCount(active.length,'open warning')+clear+'</p>'+
-    (active.map(w=>warningRow(w)).join('')||'<p>No open warnings '+(words.length?'match this search.':'are listed.')+' Other setups may be unchecked.</p>')+
-    (resolved.length?section('Resolved',resolved.map(w=>warningRow(w,'h3')).join('')):'');
+    (active.map(w=>warningRow(w,tag)).join('')||'<p>No open warnings '+(words.length?'match this search.':'are listed.')+' Other setups may be unchecked.</p>')+
+    (resolved.length?'<details class="resolved-list"><summary>'+textCount(resolved.length,'resolved warning')+'</summary>'+resolved.map(w=>warningRow(w,tag)).join('')+'</details>':'');
 }
 const securityGuidance='For confidential reports to chalkbadger, use '+link(privateReportUrl,'Stay Safe’s private GitHub form')+
   '. Report vulnerabilities in other products privately to their makers.';
 const privateReport=()=>section('Report a security issue','<p>'+securityGuidance+'</p>');
-function warningDirectory(){
-  const side=section('Does this affect me?','<p>Check the version, permissions and project files in each warning. This page cannot inspect your installation.</p>'+link('#settings','How to check my settings'))+privateReport();
-  return layout('Warnings','<div id="results" aria-live="polite">'+warningRows('')+'</div>',side);
-}
 function singleWarning(id){
   const w=warnings.find(item=>item.id===id);
   if(!w)return layout('Warning not found',link('#warnings','Browse all warnings'),privateReport());
@@ -244,9 +240,9 @@ function singleWarning(id){
   const header=line([w.status,w.id,'Warning by '+w.by,'Reviewed '+w.checked]);
   const body=header+'<p class="short">'+w.impact+'</p>'+
     section('Who is affected?','<p>'+w.affected+'</p>')+
-    section(closed?'Resolution':'What to do','<p>'+(closed?(w.resolution||'See the source for the resolution.'):w.action)+'</p>'+(!closed&&w.advice?'<p>'+w.advice+'</p>':''),closed?'':'safety-action')+
+    '<span class="anchor" tabindex="-1" id="reply-do"></span>'+section(closed?'Resolution':'What to do','<p>'+(closed?(w.resolution||'See the source for the resolution.'):w.action)+'</p>'+(!closed&&w.advice?'<p>'+w.advice+'</p>':''),closed?'':'safety-action')+
     section(origin.tested?'Where this warning came from':'Who reported it',credit(origin)+
-      '<p>'+w.reported+'</p>'+link(questionUrl(origin),originLabel+' · '+headline(origin)))+
+      '<p>'+w.reported+'</p>'+link(questionUrl(origin),originLabel+': '+headline(origin)))+
     section('What we added','<p>'+w.added+'</p>')+
     section('What we independently verified','<p>'+w.verified+'</p><p>'+w.limit+'</p>'+
       snippets([link(w.source,w.sourceLabel||'Original source'),...(w.refs||[]).map(([name,url])=>link(url,name))]));
@@ -261,7 +257,7 @@ function assaySources(a){
     placement&&[placement.url,placement.host+' README badge']].filter(Boolean).map(([url,label])=>link(url,label));
 }
 function assayLinks(a){
-  const alerts=openWarnings(a.tool).map(w=>'<p>'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
+  const alerts=openWarnings(a.tool).map(w=>'<p>'+warnLink(w,'Warning: '+w.title)+'</p>').join('');
   return alerts+snippets([link(a.url,a.id),...assaySources(a)])+
     '<details class="respond"><summary>Reproduce or challenge</summary>'+
     snippets([link('#reproduce/'+a.id,'Share a reproduction'),link('#challenge/'+a.id,'Challenge this result')])+'</details>';
@@ -288,7 +284,7 @@ function resultResponse(type,id){
       '<p>We review the evidence, credit contributors and link qualifying reruns from the test history.</p>')+other);
   return layout(title,body,side,crumb('Badges',a.badge?badgeUrl(a.id):'#badges'));
 }
-function badgeRows(query){
+function badgeRows(query,tag='h2'){
   const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const records=Object.values(assays).filter(a=>{
     if(!a.badge)return false;
@@ -303,16 +299,131 @@ function badgeRows(query){
         line([toolLink(a.tool),b.status,'Issued by '+a.issuer,a.tester!==a.issuer&&'Tested by '+a.tester])+
         '<p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a)+'</article>';
     }).join('');
-    return rows?section(title,rows,'claims'):'';
+    return rows?'<section class="section claims"><'+tag+'>'+title+'</'+tag+'>'+rows+'</section>':'';
   }).join('');
-  const clear=words.length?' · '+link(location.hash==='#badges'?'#badges?q=':'#badges','Show all badges'):'';
-  return '<p class="found">'+textCount(records.filter(activeResult).length,'current badge')+(records.some(a=>!activeResult(a))?' · '+textCount(records.filter(a=>!activeResult(a)).length,'historical record'):'')+' · '+badgeDate+' · '+link(board,'Latest status')+clear+'</p>'+
+  const clear=words.length?'. '+link(location.hash==='#badges'?'#badges?q=':'#badges','Show all badges'):'';
+  return '<p class="found">'+textCount(records.filter(activeResult).length,'current badge')+(records.some(a=>!activeResult(a))?' and '+textCount(records.filter(a=>!activeResult(a)).length,'historical record'):'')+', checked '+badgeDate+'. '+link(board,'Latest status')+clear+'</p>'+
     (groups||'<p>Try the tool name, wording on the badge or assay ID.</p>');
 }
-function badgeDirectory(){
-  const side=section('Scope','<p>A badge covers one claim in the tested version and setup. A warning may still apply.</p><p>Green badges are boundaries: nothing crossed on the routes we tested. Blue badges are patterns: the forms we tested are caught, and other forms may get past.</p>'+link(rules+'#states','Badge status definitions'))+
-    section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests'),link(rules+'#showing-your-badge','How to display a badge')]));
-  return layout('Badges','<div id="results" aria-live="polite">'+badgeRows('')+'</div>',side);
+// Builders gather the views research feeds: setup check, warnings, tools, badges and recent incidents.
+// The home page installs stay-safe and shows limits that hold; the Builders page keeps the longer lists.
+// The home page installs stay-safe and lists what it checks against; More for builders keeps the longer lists.
+const builderParts=['checks','latest','warnings','tools','badges','incidents','toolmakers'];
+const homeParts=['checks','latest'];
+const currentBadges=()=>Object.values(assays).filter(a=>a.badge?.status==='Current');
+// What stay-safe checks your setup against, from the badges, warnings and tool categories. New records appear as content grows.
+function checks(){
+  // One chip for all three maps: the tool name on top, the specific line under it, inside the chip.
+  // Logo hook: a tool's logo, once we have permission to show it, goes in .tile-logo.
+  const chip=(href,kind,name,detail,tool,hidden='')=>'<a class="tile chip-tile" href="'+href+'" data-kind="'+kind+'"'+(tool?' data-tool="'+tool+'"':'')+'>'+
+    '<span class="tile-logo" aria-hidden="true"></span><span class="tile-name">'+name+'</span><span class="tile-detail">'+detail+'</span>'+
+    (hidden?'<span class="visually-hidden"> ('+hidden+')</span>':'')+'</a>';
+  // Tested limits: one panel per need, one chip per tool with its tested claim (the badge message before the version).
+  // Colour shows strength; a tool with both strengths in one need shows Enforced.
+  const needs=new Map();
+  for(const a of currentBadges().sort((x,y)=>x.badge.group-y.badge.group)){
+    if(!needs.has(a.badge.group))needs.set(a.badge.group,new Map());
+    const tools=needs.get(a.badge.group), prior=tools.get(a.tool), claim=a.badge.message.split(' · ')[0];
+    tools.set(a.tool,{enforced:(prior?.enforced)||a.badge.kind!=='Pattern',claims:[...(prior?.claims||[]),claim]});
+  }
+  const map=[...needs].map(([group,tools])=>{
+    const title=badgeGroups[group];
+    return '<section class="need" data-group="'+group+'"><h4>'+link('#tools?q='+encodeURIComponent(title),title)+'</h4><div class="tiles">'+
+      [...tools].sort((x,y)=>y[1].enforced-x[1].enforced).map(([id,t])=>chip(toolUrl(id),t.enforced?'Boundary':'Pattern',toolsIndex[id].name,t.claims.join('; '),id,t.enforced?'Enforced':'Guarded')).join('')+'</div></section>';
+  }).join('');
+  // Warnings and safeguards: one panel per kind of risk (riskCategory), one chip per tool the warning affects.
+  // A warning with no specific tool gets one chip named for its scope, such as MCP servers.
+  const areas=new Map();
+  for(const w of warnings.filter(w=>w.status==='Open')){const k=w.riskCategory||warningName(w);if(!areas.has(k))areas.set(k,[]);areas.get(k).push(w);}
+  const toolName=w=>toolsIndex[w.tool]?.name||warningName(w);
+  const panels=tile=>[...areas].map(([name,items])=>'<section class="need" data-area="'+name+'"><h4>'+name+'</h4><div class="tiles">'+items.map(tile).join('')+'</div></section>').join('');
+  const open=panels(w=>chip(warningUrl(w),'Warning',toolName(w),w.risk||w.title,w.tool));
+  // Safeguards: what you can turn on yourself, from each warning's action. Links to the warning's What to do.
+  const guards=panels(w=>w.safeguard?chip(warningUrl(w)+'/do','Safeguard',toolName(w),w.safeguard,w.tool):'');
+  const covered=Object.entries(categories).map(([key,[one,many]])=>{
+    const n=Object.keys(toolsIndex).filter(id=>toolsIndex[id].category===key&&(openWarnings(id).length||testIds(id).some(t=>assays[t].badge?.status==='Current'))).length;
+    return n?(n===1?'1 '+one:n+' '+many):'';
+  }).filter(Boolean);
+  const legend='<p class="map-legend"><span class="key" data-kind="Boundary">Enforced</span> it can’t get past <span class="key" data-kind="Pattern">Guarded</span> it catches the usual ways</p>';
+  return (covered.length?'<p class="meta">Covering '+covered.join(' and ')+' so far.</p>':'')+
+    (open?'<h3>Open warnings</h3><div class="landscape warnings-map">'+open+'</div>':'')+
+    (open?'<h3>Safeguards you can turn on</h3><div class="landscape safeguards-map">'+guards+'</div>':'')+
+    (map?'<h3>Tested limits</h3>'+legend+'<div class="landscape">'+map+'</div>':'')+
+    '<p class="install-again">'+link('#install','Install stay-safe to see which of these apply to you')+'</p>';
+}
+function part(key,title,body){
+  return '<section class="section builders-part" id="builders-'+key+'" tabindex="-1"><h2>'+title+'</h2>'+body+'</section>';
+}
+const fromResearch=(text,url,label)=>'<p class="meta from-research">'+text+' '+link(url,label)+'</p>';
+const staySafe=gh+'chalkbadger/stay-safe';
+const scanPrompt='Run Stay Safe for my agent. Confirm your shell is on my computer or stop.\nRead and follow these instructions; if you cannot read them, stop and tell me:\nhttps://github.com/chalkbadger/stay-safe/blob/a51dba5a66b7ac162d0d94a1ae539b21fc1b5f69/docs/local-scan-prompt.txt';
+function install(){
+  const soon=(text,n)=>'<p class="meta"><span class="soon">Coming soon</span> '+text+' '+link(staySafe+'/issues/'+n,'Follow #'+n)+'</p>';
+  return '<section class="install" id="install" tabindex="-1" aria-labelledby="install-title"><h2 id="install-title">Install stay-safe in your agent</h2>'+
+    '<div class="switch" role="group" aria-label="Agent"><button type="button" data-agent="claude" aria-pressed="true">Claude Code</button><button type="button" data-agent="codex" aria-pressed="false">Codex</button></div>'+
+    '<div data-panel="claude"><pre>claude plugin install stay-safe@chalkbadger</pre>'+soon('The Claude Code plugin is on its way.',1047)+'</div>'+
+    '<div data-panel="codex" hidden><pre>stay-safe skill for Codex</pre>'+soon('The Codex skill is on its way.',1105)+'</div>'+
+    '<details class="no-install"><summary>Prefer not to install? Paste this prompt into your agent</summary><pre>'+scanPrompt+'</pre></details>'+
+    snippets([link(staySafe,'Read the source')])+'</section>';
+}
+// Real stay-safe 0.3.4 output for a sample project (an MCP server pinned to zotero-mcp-server 0.18.1 and a Bash hook with no onFailure), trimmed to two findings.
+const sampleReport="$ uvx --python 3.11 stay-safe@0.3.4 --agent claude\n# Claude Code configuration diagnostic\n\n3 findings, 2 things not checked.\n\nstay-safe read your Claude Code settings in `.claude/settings.json` and `.mcp.json` without starting Claude Code.\n…\n### Claude Code finding 2\n\n**The `zotero` MCP server in `.mcp.json` starts `uvx` on your computer.** Its tool ID is `pypi:zotero-mcp-server@0.18.1`, pin `exact`. `enableAllProjectMcpServers` in `.claude/settings.json` approves it, so once you trust this folder, an interactive session starts it without asking.\n…\n*What to do:* To stop Claude Code starting this server in every kind of session, add its name to `disabledMcpjsonServers` in `~/.claude/settings.json` using a text editor. For example, `\"disabledMcpjsonServers\": [\"zotero\"]`. Keep it if you use its tools and trust what it runs.\n\n---\n\n### Claude Code finding 3\n\n**Hook 1 can block or change a matching tool call, or approve it without asking you.** Before the tool runs, the hook receives its name and arguments.\n…\n**Hook 1 can run before Claude uses a tool.** Outside Code Mode, Claude Code 2.1.295 or later usually continues to its normal permission checks if this hook fails or times out. With `onFailure` unset, some Windows shell hooks block instead when Git Bash is missing. `\"onFailure\": \"block\"` stops the call instead.\n\n**Where to edit:** `.claude/settings.json`, under `hooks.PreToolUse`, matcher group 1, hook 1.";
+const escapeHtml=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function exampleReport(){
+  return '<figure class="terminal" aria-labelledby="example-title"><figcaption id="example-title">Example report <span>stay-safe 0.3.4 on a sample project, trimmed to two findings</span></figcaption>'+
+    '<pre><code>'+escapeHtml(sampleReport)+'</code></pre></figure>';
+}
+function builders(focus='',query=''){
+  const list=(key,html)=>'<div'+(key===focus?' id="results" aria-live="polite"':'')+'>'+html+'</div>';
+  const filtered=focus&&query;
+  const onHome=!focus||homeParts.includes(focus)||focus==='badges'&&!query;
+  const shown=key=>(onHome?homeParts:builderParts.filter(k=>!homeParts.includes(k))).includes(key)&&(onHome||!filtered||key===focus);
+  const byDate=items=>[...items].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+  const brief=q=>'<article class="brief"><h3>'+link(questionUrl(q),headline(q))+'</h3><p class="meta">'+(q.tested?'Assay':q.kind||'Report')+', '+(q.date||'date unknown')+'</p></article>';
+  const parts={
+    checks:()=>part('checks','What stay-safe checks your setup against',checks()),
+    badges:()=>part('badges','Tested limits in detail',fromResearch('Each badge comes from an assay in','#questions/tested','Research.')+
+      '<ul class="legend"><li><span class="swatch" data-kind="Boundary"></span><span><strong>Enforced:</strong> it can’t get past.</span></li><li><span class="swatch" data-kind="Pattern"></span><span><strong>Guarded:</strong> it catches the usual ways.</span></li></ul>'+
+      '<p class="meta">A badge covers one claim in the tested version and setup. '+link(rules+'#states','Badge status definitions')+'</p>'+
+      list('badges',badgeRows(focus==='badges'?query:'','h3'))),
+    latest:()=>part('latest','Latest research','<p class="database">'+link('#research',textCount(cases.filter(q=>!q.tested).length,'reported incident'))+', reproduced where we can.</p><div class="briefs">'+byDate(cases).slice(0,3).map(brief).join('')+'</div>'+link('#research','All research')),
+    warnings:()=>part('warnings','Known ways agents overstep',fromResearch('Each warning starts from an incident or assay in','#questions','Research.')+list('warnings',warningRows(focus==='warnings'?query:'','h3'))),
+    tools:()=>part('tools','Find your agent or tool','<p class="proposed">MCP servers are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p>'+list('tools',toolRows(focus==='tools'?query:'','h3'))),
+    incidents:()=>part('incidents','When agents went off script',fromResearch('The latest reports from','#questions/reports','all incidents in Research.')+byDate(cases.filter(q=>!q.tested)).slice(0,3).map(q=>questionRow(q,'h3')).join('')),
+    toolmakers:()=>part('toolmakers','Building a tool for other builders?',snippets([link('https://assay.chalkbadger.com/WHY.html','Why we test your tool'),link('#propose','Request a test'),link(rules+'#showing-your-badge','Badge guidelines')]))
+  };
+  const body=builderParts.filter(shown).map(key=>parts[key]()).join('');
+  const more=snippets([link('#warnings','Known ways agents overstep'),link('#tools','Find your agent or tool'),link('#limits','Tested limits in detail'),link('#incidents','When agents went off script'),link('#toolmakers','Building a tool for other builders?')]);
+  if(onHome){
+    if(filtered)return '<div class="columns single"><div class="content">'+crumb('Home','#home')+'<h1>Know exactly what your agent is allowed to do, and make sure it can’t do more.</h1>'+body+'</div></div>';
+    // One hand-drawn chalk mark, used once: a rough underline under “can’t do more.”
+    const chalk='<svg class="chalk-line" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+
+      '<path d="M3 14 C 38 9, 71 16, 104 11 S 170 7, 203 12 S 262 15, 297 8" />'+
+      '<path class="chalk-line-2" d="M9 17 C 52 13, 96 19, 141 14 S 222 12, 289 13" /></svg>';
+    const hero='<section class="band band-slate hero"><div class="band-inner">'+
+      '<h1>Know exactly what your agent is allowed to do, and make sure it <span class="chalk-mark">can’t do more.'+chalk+'</span></h1>'+
+      '<p class="lead">Instructions ask. Limits enforce. stay-safe shows what your agent can do without asking, warns you when something you use has a known problem, and nothing about your setup leaves your machine.</p>'+
+      install()+exampleReport()+'</div></section>';
+    const band=(cls,html)=>'<div class="band '+cls+'"><div class="band-inner">'+html+'</div></div>';
+    const step=(title,count)=>'<li><strong>'+title+'</strong><span>'+count+'</span></li>';
+    const how='<section class="how" aria-labelledby="how-title"><h2 id="how-title">How we know</h2><ol class="how-steps">'+
+      step('Collect reported incidents',link('#questions/reports',textCount(cases.filter(q=>!q.tested).length,'reported incident')))+
+      step('Reproduce them',link('#questions/tested',textCount(Object.values(assays).length,'published assay')))+
+      step('Publish warnings and tests',link('#warnings',textCount(warnings.filter(w=>w.status==='Open').length,'open warning'))+', '+link('#limits',textCount(currentBadges().length,'current badge')))+
+      step('Check your setup',link('#install','stay-safe runs on your machine'))+'</ol></section>';
+    const html=key=>shown(key)?parts[key]():'';
+    // The problem: Mike's two lines, then three real incidents from editorial.problem with their sources.
+    const evidence=problem.map(findQuestion).filter(Boolean).map(q=>'<li>'+link(questionUrl(q),q.title)+' <span class="source">'+link(sourceUrl(q),sourceName(q))+'</span></li>').join('');
+    const why='<section class="problem" aria-label="Why this matters"><blockquote><p>'+oneDay+'</p><p>'+twoThings+'</p></blockquote><ul class="evidence">'+evidence+'</ul></section>';
+    return '<div class="home">'+hero+band('band-paper band-problem',why)+band('band-chalk band-how',how)+band('band-paper',html('checks'))+band('band-chalk',html('latest'))+
+      band('band-paper','<section class="section more-builders"><h2>More for builders</h2>'+more+'</section>')+'</div>';
+  }
+
+  const side=section('Does this affect me?','<p>Check the version, permissions and project files in each warning. This page cannot inspect your installation.</p>'+link('#settings','How to check my settings'))+
+    section('Reading the list','<p>A badge covers one tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means neither appears here.</p>'+link('#badges','Limits that hold'))+
+    section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests'),link(rules+'#showing-your-badge','How to display a badge')]))+
+    privateReport();
+  return layout('More for builders',body,side,crumb('Home','#home'));
 }
 function followups(q){
   if(archived(q))return '';
@@ -349,7 +460,7 @@ function incidentBody(q){
     section('What to check next','<p>'+q.action+'</p>','practical');
   if(!i)return lead+guidance;
   const record='<p>'+i.what+'</p>';
-  const original=lead?'<details class="archive"><summary>Stay Safe report · '+q.incidentId+'</summary>'+record+'</details>':record;
+  const original=lead?'<details class="archive"><summary>Stay Safe report '+q.incidentId+'</summary>'+record+'</details>':record;
   const condition='<section class="condition"><div class="meta">'+evidenceLabels[i.confidence]+'</div>'+
     '<h2>'+i.control+'</h2><p>'+i.condition+'</p></section>';
   const repair=i.repair?section(q.incidentId==='I37'?'Proposed repair':'What changed','<p>'+i.repair+'</p>'):'';
@@ -364,7 +475,7 @@ function assayBody(q,a){
 function singleQuestion(q){
   const a=assays[q.tested], past=archived(q);
   const refs=(q.refs||[]).map(([name,url])=>link(url,name));
-  if(q.curated)refs.unshift(link(q.curated,'Stay Safe · '+(q.incidentId||'Incident record')));
+  if(q.curated)refs.unshift(link(q.curated,'Stay Safe '+(q.incidentId||'incident record')));
   if(a)refs.push(...assaySources(a));
   const setup=a?.setup||q.incident?.harness;
   const tools=reportedTools(q).map(toolLink);
@@ -373,36 +484,32 @@ function singleQuestion(q){
     tools.join(', ')+(setup?'<p class="meta">'+setup+'</p>':'')+limits):'')+
     (a?.badge?section('Badge',link(badgeUrl(a.id),a.badge.status)+(past?'':'<p class="meta">'+a.badge.message+'</p>')):'')+
     (refs.length?section('Sources',snippets(refs),'sources'):'');
-  const before='<p class="crumb">'+link('#questions','Findings')+' / '+link(listingUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
+  const before='<p class="crumb">'+link('#questions','Research')+' / '+link(listingUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
   const anchors=['sources',...(q.legacy||[]),...(a?['test']:[])].map(key=>'<span class="anchor" tabindex="-1" id="reply-'+key+'"></span>').join('');
-  const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
+  const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning: '+w.title)+'</p>').join('');
   const body=anchors+(a?assayBody(q,a):incidentBody(q))+alerts+followups(q);
   return layout(headline(q),body,side,before);
 }
-function toolRows(query){
+function toolRows(query,tag='h2'){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const matches=Object.entries(toolsIndex).filter(([id,t])=>{
-    const fields=[id,t.name,t.repo,t.url,t.focus,...toolStatus(id).map(s=>s.replace(/<[^>]+>/g,''))].join(' ').toLowerCase();
+    const held=testIds(id).filter(n=>assays[n].badge?.status==='Current').map(n=>badgeGroups[assays[n].badge.group]);
+    const fields=[id,t.name,t.repo,t.url,t.focus,...held,...toolStatus(id).map(s=>s.replace(/<[^>]+>/g,''))].join(' ').toLowerCase();
     return words.every(w=>fields.includes(w));
   });
   const list=matches.map(([id,t])=>{
     const count=actualReports(id).length;
     const meta=[...toolStatus(id),count?textCount(count,'report'):''].filter(Boolean);
-    return '<article class="entry tool"><h2>'+link(toolUrl(id),t.name)+'</h2><p>'+t.focus+'</p><div class="byline">'+meta.map(s=>'<span>'+s+'</span>').join('')+'</div></article>';
+    return '<article class="entry tool"><'+tag+'>'+link(toolUrl(id),t.name)+'</'+tag+'><p>'+t.focus+'</p><div class="byline">'+meta.map(s=>'<span>'+s+'</span>').join('')+'</div></article>';
   }).join('');
-  return (words.length?'<p class="found">'+textCount(matches.length,'tool')+' · '+link('#tools','Show all tools')+'</p>':'')+
+  return (words.length?'<p class="found">'+textCount(matches.length,'tool')+'. '+link('#tools','Show all tools')+'</p>':'')+
     (list||'<p>No matching tools.</p>');
-}
-function toolDirectory(){
-  return layout('Tools','<p class="proposed">MCP servers are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p><div id="results" aria-live="polite">'+toolRows('')+'</div>',
-    section('Reading the list','<p>A badge covers one tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means neither appears here.</p>')+
-    warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests')])));
 }
 // A maker whose tool holds a current badge, not yet in its README, gets the badge instead of a request form.
 function makerBox(id){
   const current=testIds(id).map(n=>assays[n]).filter(a=>a.badge?.status==='Current');
   if(!current.length||current.some(a=>a.placement))return '';
-  const badges=current.map(a=>'<div class="claim"><p>'+link(a.url,a.id)+' · '+link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')+'</p>'+
+  const badges=current.map(a=>'<div class="claim">'+snippets([link(a.url,a.id),link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')])+''+
     '<pre><code>'+badgeMarkdown(a)+'</code></pre><p class="meta">'+a.badge.caption+'</p></div>').join('');
   return section('Are you the maker?','<p>Please review our '+(current.length===1?'result':'results')+'. Tell us what we got wrong, what we missed and what your users want tested next.</p>'+badges+
     '<p>When you ship a new release, we rerun the assay on it. When it holds, the badge moves to the new version. When it fails, we tell you first.</p>'+
@@ -414,7 +521,7 @@ function singleTool(id){
   const findings=reports.length?section('Incident reports',reports.map(q=>questionRow(q,'h3')).join('')):'';
   const results=tests.length?section('Assays',tests.map(n=>{
     const a=assays[n],q=findingFor(a);
-    const title=activeResult(a)?a.heading:a.id+' · '+a.badge.status;
+    const title=activeResult(a)?a.heading:a.id+' ('+a.badge.status+')';
     return '<article class="entry record">'+line([link(a.url,a.id),a.tester,a.badge&&link(badgeUrl(a.id),a.badge.status)])+
       '<h3>'+link(q?questionUrl(q):a.url,title)+'</h3><p class="meta">'+a.setup+'</p>'+
       (!activeResult(a)?link(a.history,'Test history'):'')+'</article>';
@@ -423,12 +530,15 @@ function singleTool(id){
     (makerBox(id)||section('Contribute',snippets([link('#propose/'+id,'Request a test'),link('#contribute/tools/'+id,'Contribute an assay')])));
   return layout(t.name,line(toolStatus(id))+warningsHere+results+findings,side,crumb('Tools','#tools'));
 }
+// Mike's About wording, also quoted on the home page.
+const oneDay='Then one day, something unexpected happens. All our tokens are spent overnight. Our files are deleted. A message is sent without our review.';
+const twoThings='Asking an agent to follow a rule and knowing it can’t break that rule are two very different things.';
 function about(){
   const fund=issueUrl(publicIssues+'/new','Fund a test: ',[],['Tool or claim to test','Why it matters to you','Budget, if you have one in mind']).replaceAll('&','&amp;');
-  const row=(name,links)=>'<li><strong>'+name+':</strong> '+links.join(' · ')+'</li>';
+  const row=(name,links)=>'<li><strong>'+name+':</strong> '+links.join(', ')+'</li>';
   const body='<p class="lead">Every day, we rely more on AI agents. We hand them our code, our secrets, our accounts and our private messages.</p>'+
-    '<p>Then one day, something unexpected happens. All our tokens are spent overnight. Our files are deleted. A message is sent without our review.</p>'+
-    '<p>We discover that asking an agent to follow a rule and knowing it can’t break that rule are two very different things.</p>'+
+    '<p>'+oneDay+'</p>'+
+    '<p>We discover that '+twoThings[0].toLowerCase()+twoThings.slice(1)+'</p>'+
     '<p>So we hold back on what we ask it to do.</p>'+
     '<p>What if we could trust our agents with more?</p>'+
     '<p>An off switch we know will work. A read-only permission that prevents changes. A secret that stays secret.</p>'+
@@ -444,13 +554,12 @@ function about(){
       '<p>Until finally, we spend less time worrying about what our agents might do and more time imagining what we could do together.</p>')+
     section('Join us','<ul class="join">'+
       row('Use agents',[link('#settings','Check my settings'),link('#ask','Ask for advice'),link('#incident','Report an incident')])+
-      row('Build tools',[link('#tools','Find a tool'),link('#propose','Request a test'),link('#toolmakers','Claim a badge')])+
       row('Test our work',[link('#badges','Replicate a test'),link('#badges','Challenge a result'),link('#contribute','Propose a test')])+
       row('Support the work',[link(gh+'chalkbadger','Contribute code'),link(fund,'Fund an independent test')])+'</ul>')+
     '<section class="section"><p>chalkbadger is an open-source, self-funded project led by AI safety researcher Mike Weiksner ('+link(gh+'weiks','@weiks')+'). Anyone can fund an independent test. Payment never changes the result. '+link(rules+'#independence-and-money','Funding and independence')+'</p></section>';
   const side='<section class="section callout" id="toolmakers-section"><h2>Building a tool that keeps agents safe?</h2>'+
     '<p>Help us turn the failure modes you’ve discovered into tests every toolmaker can use.</p>'+
-    '<p>'+[link('#propose','Request a test'),link('#contribute','Propose a test'),link('#tools','Claim a badge')].join(' · ')+'</p>'+
+    '<p>'+[link('#propose','Request a test'),link('#contribute','Propose a test'),link('#tools','Claim a badge')].join(', ')+'</p>'+
     '<ul>'+
       '<li><strong>Review our results.</strong> Tell us what we got wrong, what we missed and what your users want tested next. '+link(gh+'chalkbadger/assay/issues/new','Open an issue')+' that names the assay ID.</li>'+
       '<li><strong>Claim your badge.</strong> '+link('#tools','Find your tool')+' to copy it, and put it next to the feature it covers. '+link(rules+'#showing-your-badge','Badge guidelines')+'</li>'+
@@ -535,14 +644,14 @@ function submission(parts){
     other='';
   }
   body+=publicDraft(title+(context?' — '+context:''),[context,pageLink,source,prompt],template);
-  const back=type==='ask'?'':warning?crumb('Warnings','#warnings'):!q&&(type==='propose'||tool)?crumb('Tools','#tools'):crumb('Findings','#questions');
+  const back=type==='ask'?'':warning?crumb('Warnings','#warnings'):!q&&(type==='propose'||tool)?crumb('Tools','#tools'):crumb('Research','#questions');
   return layout(title,ref+(prompt?'<p class="specific">'+prompt+'</p>':'')+body,other,back);
 }
 function settingsPage(){
   return layout('What do my settings allow?',
     '<p class="lead">Stay Safe reads Claude Code and Codex settings, saved approvals and project instructions on your machine.</p>'+
-    section('Check locally','<p>On macOS or Linux with Python 3.9+ and pipx, run these commands from the project folder. Stay Safe reads the settings without running the tools or changing their permissions.</p><pre>pipx install stay-safe==0.3.3\nstay-safe</pre>'+snippets([link(gh+'chalkbadger/stay-safe#install-from-pypi','Installation guide'),link(catalog+'docs/example-report.md','Sample report')]))+
-    section('Compare with a test','<p>Check whether the version, permissions and route match. An installation can also depend on something outside the settings file.</p>'+link('#questions/proof','Prismor’s enrollment test')),'',crumb('Findings','#questions'));
+    section('Check locally','<p>On macOS or Linux with uv, run this from the project folder. Stay Safe reads the settings without running the tools or changing their permissions.</p><pre>uvx --python 3.11 stay-safe@0.3.4</pre>'+snippets([link(gh+'chalkbadger/stay-safe#install-from-pypi','Installation guide'),link(catalog+'docs/example-report.md','Sample report')]))+
+    section('Compare with a test','<p>Check whether the version, permissions and route match. An installation can also depend on something outside the settings file.</p>'+link('#questions/proof','Prismor’s enrollment test')),'',crumb('Builders','#home'));
 }
 
 const search=document.querySelector('#search');
@@ -555,9 +664,9 @@ function render(focus=true){
   let page, nav=tab, listing=false;
   if(tab==='questions'&&q)page=singleQuestion(q);
   else if(tab==='warnings'&&id)page=singleWarning(id);
-  else if(tab==='warnings'){page=warningDirectory();listing=true;}
-  else if(tab==='badges'){page=badgeDirectory();listing=true;}
-  else if(tab==='tools'){listing=!id||!Object.hasOwn(toolsIndex,id);page=listing?toolDirectory():singleTool(id);}
+  else if(tab==='warnings'||tab==='badges'||(tab==='tools'&&!Object.hasOwn(toolsIndex,id||''))){page=builders(tab,term());listing=true;}
+  else if(tab==='tools')page=singleTool(id);
+  else if(['builders','toolmakers','incidents','limits'].includes(tab))page=builders(tab==='builders'?'warnings':tab);
   else if(tab==='reproduce'||tab==='challenge'){
     page=resultResponse(tab,id);
     nav='badges';
@@ -568,8 +677,9 @@ function render(focus=true){
   }else if(tab==='participate')page=participate(q);
   else if(tab==='suggest')page=repositorySuggestion();
   else if(tab==='settings')page=settingsPage();
-  else if(tab==='about'||tab==='toolmakers'){page=about();nav='about';}
-  else {page=home();nav='questions';listing=true;}
+  else if(tab==='about'){page=about();nav='about';}
+  else if(['questions','research','findings'].includes(tab)){page=research();nav='questions';listing=true;}
+  else {page=builders();nav='builders';}
   main.innerHTML=page;
   const contribute=document.getElementById('participate-link');
   if(contribute)contribute.setAttribute('href',tab==='questions'&&q?'#participate/'+q.id:'#participate');
@@ -582,11 +692,18 @@ function render(focus=true){
   const askHref=tab==='questions'&&q?'#ask/'+q.id:
     tab==='tools'&&Object.hasOwn(toolsIndex,id)?'#ask/tools/'+id:
     tab==='ask'?location.hash:'#ask';
+  // Findings live under Research; tools, badges and warnings under Builders.
+  nav={questions:'research',tools:'builders',badges:'builders',warnings:'builders',toolmakers:'builders',incidents:'builders',limits:'builders'}[nav]||nav;
+  // Each section's logo returns to its own home, and the menu offers the other section.
+  document.querySelectorAll('[data-home]').forEach(a=>a.setAttribute('href',nav==='research'?'#research':'#home'));
   document.querySelectorAll('[data-tab]').forEach(a=>{
     if(a.dataset.tab==='ask')a.setAttribute('href',askHref);
+    if(a.dataset.tab==='research'||a.dataset.tab==='builders')a.hidden=a.dataset.tab===nav;
     if(a.dataset.tab===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
-  const answer=tab==='questions'&&q&&key&&document.getElementById('reply-'+key)||tab==='toolmakers'&&document.getElementById('toolmakers-section');
+  const target={badges:'checks',limits:'badges'}[tab]||tab;
+  const section=!id&&!search.value&&(builderParts.includes(target)&&document.getElementById('builders-'+target)||tab==='install'&&document.getElementById('install'));
+  const answer=tab==='questions'&&q&&key&&document.getElementById('reply-'+key)||tab==='warnings'&&key==='do'&&document.getElementById('reply-do')||section;
   if(answer){answer.focus({preventScroll:true});answer.scrollIntoView({block:'start'});}
   else if(focus){main.focus({preventScroll:true});window.scrollTo(0,0);}
 }
@@ -595,10 +712,11 @@ function filterRows(save=true){
   const {topic,view}=viewState();
   const query=search.value;
   const suffix=query?'?q='+encodeURIComponent(query):'';
-  const results=document.getElementById('results');
-  if(!results)return;
   const directory=['tools','warnings','badges'].includes(tab);
-  results.innerHTML=tab==='tools'?toolRows(query):tab==='warnings'?warningRows(query):tab==='badges'?badgeRows(query):rowList(view,query,topic,save?1:pageNumber());
+  const results=document.getElementById('results');
+  if(!results&&!directory)return;
+  if(directory)main.innerHTML=builders(tab,query);
+  else results.innerHTML=rowList(view,query,topic,save?1:pageNumber());
   if(save&&location.protocol!=='file:')history.replaceState(null,'',(directory?'#'+tab:listingUrl(topic,view))+suffix);
   const extras=main.querySelector('.home-extras');
   if(extras)extras.hidden=!!query;
@@ -606,6 +724,13 @@ function filterRows(save=true){
 }
 main.addEventListener('input',e=>{
   if(e.target.id==='repo-link')e.target.setCustomValidity('');
+});
+// The install switch shows the line for the chosen agent.
+main.addEventListener('click',e=>{
+  const button=e.target.closest&&e.target.closest('[data-agent]');
+  if(!button)return;
+  main.querySelectorAll('[data-agent]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  main.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=p.dataset.panel!==button.dataset.agent;});
 });
 main.addEventListener('submit',e=>{
   const form=e.target;

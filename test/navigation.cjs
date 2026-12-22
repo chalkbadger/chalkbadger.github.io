@@ -21,10 +21,12 @@ const input=element(),skip=element(),participate=element(),main={...element(),in
  const found=this.innerHTML.match(new RegExp('<'+tag+'(?: [^>]*)?>([\\s\\S]*?)</'+tag+'>'));return found?{textContent:found[1].replace(/<[^>]*>/g,'')}:null;
 }};
 const tabs=Array.from(index.matchAll(/<a[^>]*href="#([^"]+)"[^>]*data-tab="([^"]+)"[^>]*>([^<]*)<\/a>/g),m=>({...element(),url:'#'+m[1],dataset:{tab:m[2]},label:m[3]}));
-for (const key of ['questions','tools','badges','warnings']) assert(tabs.some(t=>t.dataset.tab===key && t.url==='#'+key),'missing '+key+' link');
+for (const [key,url] of [['research','#research'],['builders','#home'],['about','#about']]) assert(tabs.some(t=>t.dataset.tab===key && t.url===url),'missing '+key+' link');
+const brands=Array.from(index.matchAll(/<a[^>]*data-home[^>]*>/g),()=>element());
+assert.equal(brands.length,2,'header and footer logos');
 const location=offline?{protocol:'file:',hostname:'',hash:''}:{protocol:'https:',hostname:'chalkbadger.github.io',hash:'#questions'};
 const history={replaceState(_s,_t,url){assert(!offline,'local files cannot replace browser history');location.hash=url;}};
-const document={querySelector(q){return q==='#search'?input:q==='.skip'?skip:null;},querySelectorAll(q){return q==='[data-tab]'?tabs:[];},getElementById(id){
+const document={querySelector(q){return q==='#search'?input:q==='.skip'?skip:null;},querySelectorAll(q){return q==='[data-tab]'?tabs:q==='[data-home]'?brands:[];},getElementById(id){
  if(id==='main')return main;
  if(id==='participate-link')return participate;
  if(id==='security-report')return {getAttribute:name=>name==='href'?privateReportUrl:null};
@@ -53,7 +55,12 @@ function page(hash){
  if(/^#(questions|tools|badges|warnings)(?:[\/?]|$)/.test(hash)){
    const current=tabs.filter(t=>t.attrs['aria-current']==='page');
    assert.equal(current.length,1,hash+' should select a single tab');
-   assert.equal(current[0].url,hash.split(/[\/?]/)[0],hash+' wrong tab');
+   // Findings live under Research; tools, badges and warnings under Builders.
+   const research=hash.startsWith('#questions');
+   assert.equal(current[0].url,research?'#research':'#home',hash+' wrong tab');
+   // The menu offers the other section, and the logo returns to this section's home.
+   assert.deepEqual(tabs.filter(t=>t.hidden).map(t=>t.dataset.tab),[research?'research':'builders'],hash+' menu');
+   for(const b of brands)assert.equal(b.attrs.href,research?'#research':'#home',hash+' logo');
  }
  return main.innerHTML;
 }
@@ -83,7 +90,7 @@ function collection(hash){
 for(const id of qs)assert(pages.has('#questions/'+id),'unreachable finding '+id);
 for(const id of tools)assert(pages.get('#tools').includes('href="#tools/'+id+'"'),'missing tool '+id);
 for(const a of badges){
- const card=pages.get('#badges');for(const s of [a.id,a.url,a.badge.message,a.badge.status])assert(card.includes(s),a.id+' missing '+s);
+ const card=page('#limits');for(const s of [a.id,a.url,a.badge.message,a.badge.status])assert(card.includes(s),a.id+' missing '+s);
  const result=page('#badges?q='+encodeURIComponent(a.id));
  assert(result.includes(a.id)&&!badges.some(b=>b!==a&&result.includes(b.id)),'badge ID filtering '+a.id);
 }
@@ -142,6 +149,69 @@ assert(!focused.includes('href="#questions/topic/influence/unanswered"'));
 assert(!pages.get('#questions/reports').includes(run('spotlight.title')));
 assert(page('#questions/cost/key').includes('@DevonGithub'));
 assert(page('#questions/folder/windows').includes('reply-windows'));
+// What stay-safe checks your setup against comes from the data: claims, open warnings and coverage, with no badge images.
+{
+ const block=html=>html.slice(html.indexOf('id="builders-checks"'),html.indexOf('id="builders-latest"'));
+ const list=block(page('#home'));
+ assert(list.includes('<h2>What stay-safe checks your setup against</h2>')&&list.includes('<h3>Tested limits</h3>')&&list.includes('<h3>Open warnings</h3>'));
+ assert(!list.includes('class="stamp"')&&!list.includes('class="finding award'),'no badge images on the home page');
+ const current=JSON.parse(run('JSON.stringify(Object.values(assays).filter(a=>a.badge?.status==="Current"))'));
+ const groups=run('badgeGroups');
+ const panels=Array.from(list.matchAll(/<section class="need" data-group="(\d+)">([\s\S]*?)<\/section>/g),m=>({group:+m[1],html:m[2]}));
+ assert.equal(panels.length,new Set(current.map(a=>a.badge.group)).size,'one panel per need with a current badge');
+ for(const a of current){
+   const panel=panels.find(p=>p.group===a.badge.group);
+   const title=groups[a.badge.group];
+   assert(panel.html.includes('<h4><a href="#tools?q='+encodeURIComponent(title)+'">'+title+'</a></h4>'),a.id+' panel title links to its filtered tools');
+   const tiles=Array.from(panel.html.matchAll(/<a class="tile chip-tile" href="#tools\/([^"]+)" data-kind="(\w+)" data-tool="[^"]+">[\s\S]*?<\/a>/g),m=>({tool:m[1],kind:m[2],html:m[0]}));
+   const here=tiles.filter(t=>t.tool===a.tool);
+   assert.equal(here.length,1,a.id+' one tile per tool in its need');
+   const enforced=current.some(b=>b.tool===a.tool&&b.badge.group===a.badge.group&&b.badge.kind!=='Pattern');
+   assert.equal(here[0].kind,enforced?'Boundary':'Pattern',a.id+' tile strength');
+   assert(here[0].html.includes('<span class="visually-hidden"> ('+(enforced?'Enforced':'Guarded')+')</span>')&&!/tile-kind/.test(here[0].html),a.id+' strength in colour plus a screen-reader label');
+   assert(here[0].html.includes('<span class="tile-name">'+run('toolsIndex')[a.tool].name+'</span><span class="tile-detail">')&&here[0].html.includes(a.badge.message.split(' · ')[0]),a.id+' chip shows the tool, then its tested claim');
+ }
+ const stop=panels.find(p=>p.html.includes('>Stop forbidden tool calls</a>')).html;
+ for(const tool of ['deadstop','agentgateway','composio','prismor'])assert(stop.includes('href="#tools/'+tool+'"'),'Stop forbidden tool calls panel has '+tool);
+ assert(/data-tool="codex"[\s\S]*data-tool="codex"/.test(list),'a tool in two needs appears in both panels');
+ assert(list.includes('<span class="tile-logo" aria-hidden="true"></span>'),'logo hook on each tile');
+ assert(!list.includes('tile-risk')&&!list.includes('chip-item'),'no captions outside chips');
+ const filtered=page('#tools?q='+encodeURIComponent('Stop forbidden tool calls'));
+ for(const tool of ['deadstop','agentgateway','composio','prismor'])assert(filtered.includes('href="#tools/'+tool+'"'),'claim link lists '+tool);
+ assert(!filtered.includes('href="#tools/cursor"'),'claim link lists only tools that hold it');
+ // Open warnings map: panels by affected area from the data, one amber tile per open warning.
+ const warnMap=list.slice(list.indexOf('class="landscape warnings-map"'),list.indexOf('class="landscape safeguards-map"'));
+ const guardMap=list.slice(list.indexOf('class="landscape safeguards-map"'),list.indexOf('<h3>Tested limits</h3>'));
+ assert(list.indexOf('<h3>Open warnings</h3>')<list.indexOf('<h3>Safeguards you can turn on</h3>')&&list.indexOf('<h3>Safeguards you can turn on</h3>')<list.indexOf('<h3>Tested limits</h3>'),'warnings, then safeguards, then tested limits');
+ const areaOf=w=>w.riskCategory;
+ const toolNames=run('toolsIndex');
+ const openWarnings=run('warnings.filter(w=>w.status==="Open")');
+ assert.equal(Array.from(warnMap.matchAll(/<section class="need" data-area=/g)).length,new Set(openWarnings.map(areaOf)).size,'one panel per kind of risk');
+ for(const w of openWarnings){
+   const panel=warnMap.match(new RegExp('<section class="need" data-area="'+areaOf(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'">([\\s\\S]*?)</section>'));
+   assert(w.riskCategory,w.id+' has a risk category');
+   const tileName=w.tool?toolNames[w.tool].name:w.scope;
+   assert(panel&&panel[1].includes('<a class="tile chip-tile" href="#warnings/'+w.id+'" data-kind="Warning"'+(w.tool?' data-tool="'+w.tool+'"':'')+'><span class="tile-logo" aria-hidden="true"></span><span class="tile-name">'+tileName+'</span><span class="tile-detail">'+(w.risk||w.title)+'</span></a>'),w.id+' chip: tool, then the risk, inside the chip');
+   // Safeguards: same panels, the action as the chip, the tool as caption, linking to What to do.
+   assert(w.safeguard&&w.safeguard.split(/\s+/).length<6,w.id+' short safeguard');
+   const guard=guardMap.match(new RegExp('<section class="need" data-area="'+areaOf(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'">([\\s\\S]*?)</section>'));
+   assert(guard&&guard[1].includes('<a class="tile chip-tile" href="#warnings/'+w.id+'/do" data-kind="Safeguard"'+(w.tool?' data-tool="'+w.tool+'"':'')+'><span class="tile-logo" aria-hidden="true"></span><span class="tile-name">'+tileName+'</span><span class="tile-detail">'+w.safeguard+'</span></a>'),w.id+' safeguard chip: tool, then the action');
+   const todo=page('#warnings/'+w.id+'/do');
+   assert(todo.indexOf('id="reply-do"')>=0&&todo.indexOf('id="reply-do"')<todo.indexOf('<h2>What to do</h2>'),w.id+' What to do anchor');
+ }
+ assert(/data-area="Compromised packages">[\s\S]*?#warnings\/CBW-2026-0003[\s\S]*?>Zotero MCP<\/span><span class="tile-detail">installed copies of 0\.18\.1 may be compromised/.test(warnMap),'Zotero sits under Compromised packages');
+ assert(/data-area="Data lost during cleanup">[\s\S]*?data-tool="git"><span class="tile-logo" aria-hidden="true"><\/span><span class="tile-name">Git<\/span>/.test(warnMap),'worktree warning names Git');
+ assert(!/data-area="(?:Claude Code|MCP servers|Git worktree cleanup)"/.test(warnMap),'panels are kinds of risk, not harnesses or actions');
+ assert(list.includes('href="#install">Install stay-safe to see which of these apply to you</a>'));
+ const covered=run('Object.keys(toolsIndex).filter(id=>toolsIndex[id].category==="mcp"&&(openWarnings(id).length||testIds(id).some(n=>assays[n].badge?.status==="Current"))).length');
+ assert(plain(list).includes('Covering '+covered+' MCP servers so far.'),'coverage counts only tools with a warning or badge');
+ run('toolsIndex["test-mcp"]={name:"Example MCP",focus:"Example",repo:"example/mcp",category:"mcp"}');
+ run('warnings.push({id:"TEST-MCP",tool:"test-mcp",scope:"Example MCP",risk:"example risk",riskCategory:"Example risks",safeguard:"Do the example step",status:"Open",title:"Example"})');
+ const grown=block(page('#home'));
+ assert(grown.includes('<span class="tile-name">Example MCP</span><span class="tile-detail">example risk</span>')&&plain(grown).includes('Covering '+(covered+1)+' MCP servers so far.'),'new tools and warnings appear automatically');
+ run('warnings.pop();delete toolsIndex["test-mcp"]');
+ page('#badges');assert(main.innerHTML.includes('id="builders-checks"'),'#badges lands on the home checks');
+}
 const warn=pages.get('#warnings');
 assert(/warning/i.test(plain(warn)),'missing warnings heading');
 console.log('PASS',offline?'offline':'hosted',routes.size,'routes,',links.size,'link formats,',qs.length,'findings,',tools.length,'tools,',badges.length,'badges and',run('cases.filter(q=>!q.tested).length'),'reports');
@@ -207,7 +277,7 @@ assert(!/1 (?:open |active )?warning/i.test(plain(entry(page('#tools'),'codex'))
 assert(/badge/i.test(entry(page('#tools'),'codex')),'badge count survives warning resolution');
 console.log('PASS',publicIds.length,'published warning records. Empty directory, mixed warning + badges, warned-only, unchecked, unrelated tool, warning detail, resolution, and retained badge checks passed. Synthetic fixtures remained in memory.');
 const navHTML=index.match(/<nav aria-label="Main">([\s\S]+?)<\/nav>/)[1];
-assert.equal(navHTML.match(/data-tab=/g).length,5);
+assert.equal(navHTML.match(/data-tab=/g).length,3);
 assert(!navHTML.includes('Ask for advice'));
 const ask=tabs.find(t=>t.dataset.tab==='ask');
 for(const hash of ['#tools','#questions','#badges','#warnings','#tools/invalid','#questions/tested','#questions?q=sensitive']){
@@ -228,7 +298,7 @@ for(const item of [...run('cases.map(q=>({hash:questionUrl(q),ask:"#ask/"+q.id,t
 const generic=issueDraft(page('#ask?q=sensitive'));
 assert.equal(generic.get('title'),'Ask for advice');
 assert(!generic.get('body').includes('sensitive'));
-console.log('PASS Four collections, separate Ask action, and contextual GitHub drafts without search terms or local paths');
+console.log('PASS Research and Builders collections, separate Ask action, and contextual GitHub drafts without search terms or local paths');
 
 // Walk the public contribution flow without sending a message or filing an issue.
 function issueDraft(html, destination='https://github.com/chalkbadger/chalkbadger.github.io/issues/new') {
@@ -444,12 +514,59 @@ assert(currentFor('deadstop').some(a=>a.placement)&&!currentFor('cursor').length
 console.log('PASS maker box for current results without a README badge');
 
 // Makers can read why their tool was tested without leaving the site (#6).
-for(const from of ['#propose','#tools','#badges','#tools/agentgateway','#tools/prismor'])assert(page(from).includes('href="#about"'),from+' should link the About page');
+for(const from of ['#propose','#tools','#builders','#tools/agentgateway','#tools/prismor'])assert(page(from).includes('href="#about"'),from+' should link the About page');
 assert(index.includes('href="#about"'),'header and footer link the About page');
 const why=page('#about');
 assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').map(t=>t.url).join(),'#about','About page selects its tab');
-assert.equal(page('#toolmakers'),why,'#toolmakers keeps working and shows the About page');
-for(const href of ['#tools','#propose','#settings','#ask','#incident','#contribute','#toolmakers','https://github.com/weiks','https://github.com/chalkbadger/assay/blob/main/RULES.md#publishing','https://github.com/chalkbadger/assay/blob/main/RULES.md#independence-and-money'])
+const builderPage=page('#toolmakers');
+assert(builderPage.includes('id="builders-toolmakers"')&&builderPage.includes('Building a tool for other builders?'),'#toolmakers lands on the Builders toolmaker section');
+for(const href of ['https://assay.chalkbadger.com/WHY.html','#propose','https://github.com/chalkbadger/assay/blob/main/RULES.md#showing-your-badge'])assert(builderPage.includes('href="'+href+'"'),'Builders toolmaker section missing '+href);
+// The home page installs stay-safe, shows an example report, limits that hold and the latest research.
+for(const hash of ['#home','']){
+ const front=page(hash||'#');
+ assert(plain((front.match(/<h1>([\s\S]*?)<\/h1>/)||[])[1]||'')==='Know exactly what your agent is allowed to do, and make sure it can’t do more.','home headline at '+hash);
+ assert.equal(Array.from(front.matchAll(/class="chalk-line"/g)).length,1,'one chalk mark');
+ assert(plain(front).includes('Instructions ask. Limits enforce.'),'home subline');
+ assert(front.includes('Install stay-safe in your agent')&&front.includes('claude plugin install stay-safe@chalkbadger')&&front.includes('data-panel="codex" hidden'),'install switch');
+ for(const n of [1047,1105])assert(front.includes('href="https://github.com/chalkbadger/stay-safe/issues/'+n+'"'),'coming-soon issue '+n);
+ assert(front.includes('Prefer not to install? Paste this prompt into your agent')&&front.includes('docs/local-scan-prompt.txt')&&front.includes('>Read the source</a>'),'no-install route and source');
+ assert(front.includes('Example report')&&front.includes('<pre><code>$ uvx --python 3.11 stay-safe@0.3.4 --agent claude')&&front.includes('pypi:zotero-mcp-server@0.18.1')&&front.includes('if this hook fails or times out'),'example report is real stay-safe output');
+ for(const band of ['band-slate hero','band band-paper','band band-chalk'])assert(front.includes(band),'home band '+band);
+ const reports=run('cases.filter(q=>!q.tested).length'), assayCount=run('Object.keys(assays).length'), openCount=run('warnings.filter(w=>w.status==="Open").length'), badgeCount=run('currentBadges().length');
+ const how=front.slice(front.indexOf('class="how"'),front.indexOf('</ol>'));
+ for(const [label,text] of [['Collect reported incidents',run('textCount('+reports+',"reported incident")')],['Reproduce them',run('textCount('+assayCount+',"published assay")')],['Publish warnings and tests',run('textCount('+openCount+',"open warning")')],['Publish warnings and tests',run('textCount('+badgeCount+',"current badge")')],['Check your setup','stay-safe runs on your machine']])
+   assert(how.includes(label)&&how.includes(text),'How we know: '+text);
+ assert(front.indexOf('class="how"')<front.indexOf('What stay-safe checks your setup against'),'How we know sits above the maps');
+ // The problem: Mike's About wording, then three incidents with their sources, between the hero and How we know.
+ const problem=front.slice(front.indexOf('class="problem"'),front.indexOf('class="how"'));
+ assert(front.indexOf('class="band band-slate hero"')<front.indexOf('class="problem"')&&front.indexOf('class="problem"')<front.indexOf('class="how"'),'problem band follows the hero');
+ assert(problem.includes('Then one day, something unexpected happens. All our tokens are spent overnight. Our files are deleted. A message is sent without our review.')&&problem.includes('Asking an agent to follow a rule and knowing it can’t break that rule are two very different things.'),'problem quotes the About page');
+ assert(plain(page('#about')).includes('We discover that asking an agent to follow a rule and knowing it can’t break that rule are two very different things.'),'About wording unchanged');
+ page(hash||'#');
+ const picked=run('problem');
+ assert.equal(Array.from(problem.matchAll(/<li>/g)).length,3,'three incidents');
+ for(const id of picked){const src=run('sourceUrl(findQuestion('+JSON.stringify(id)+'))');assert(problem.includes('href="#questions/'+id+'"')&&problem.includes('href="'+src+'"'),id+' with its source');}
+ assert(front.includes('<p class="database"><a href="#research">'+run('textCount('+reports+',"reported incident")')+'</a>, reproduced where we can.</p>'),'Latest research leads with the database');
+ const order=['Install stay-safe in your agent','Example report','<h2>What stay-safe checks your setup against</h2>','<h2>Latest research</h2>','<h2>More for builders</h2>'].map(t=>front.indexOf(t));
+ assert(order.every((n,i)=>n>0&&(!i||n>order[i-1])),'home order');
+ assert(!front.includes('id="builders-warnings"')&&!front.includes('id="builders-tools"'),'warnings and tools moved off the home page');
+ assert.equal(Array.from(front.matchAll(/<article class="brief">/g)).length,3,'three latest research items');
+ assert(front.includes('href="#research">All research</a>'));
+ assert.deepEqual(tabs.filter(t=>t.hidden).map(t=>t.dataset.tab),['builders'],'home menu offers Research and About');
+ for(const b of brands)assert.equal(b.attrs.href,'#home');
+}
+for(const [hash,id,title] of [['#warnings','warnings','Known ways agents overstep'],['#tools','tools','Find your agent or tool'],['#incidents','incidents','When agents went off script'],['#toolmakers','toolmakers','Building a tool for other builders?'],['#builders','warnings','Known ways agents overstep']]){
+ const html=page(hash);
+ assert(html.includes('id="builders-'+id+'"')&&html.includes('<h2>'+title+'</h2>')&&html.includes('<h1>More for builders</h1>'),hash+' lands on More for builders');
+}
+for(const href of ['#settings','#ask','#incident','#contribute'])assert(page('#about').includes('href="'+href+'"'),'About missing '+href);
+for(const hash of ['#findings','#research']){
+ const html=page(hash);
+ assert(html.includes('<h1>Research</h1>')&&html.includes('href="https://assay.chalkbadger.com/CHALKBOARD.html"')&&html.includes('href="https://github.com/chalkbadger/assay/blob/main/RULES.md"'),hash+' lands on Research');
+ for(const b of brands)assert.equal(b.attrs.href,'#research',hash+' logo returns to Research');
+}
+for(const [hash,id] of [['#tools','tools'],['#badges','checks'],['#limits','badges'],['#warnings','warnings']])assert(page(hash).includes('id="builders-'+id+'"'),hash+' lands on its Builders section');
+for(const href of ['#tools','#propose','#contribute','https://github.com/weiks','https://github.com/chalkbadger/assay/blob/main/RULES.md#publishing','https://github.com/chalkbadger/assay/blob/main/RULES.md#independence-and-money'])
  assert(why.includes('href="'+href+'"'),'About page missing '+href);
 assert(why.includes('id="toolmakers-section"'),'About page has the toolmaker section');
 assert(/href="https:\/\/github\.com\/chalkbadger\/chalkbadger\.github\.io\/issues\/new\?title=Fund\+a\+test/.test(why),'Fund an independent test opens a prefilled issue');
@@ -458,20 +575,20 @@ assert(!plain(why).includes('release candidate')&&!plain(why).includes('turns ye
 assert(page('#propose').includes('Request a test')&&!page('#propose').includes('Request a badge'),'Request a test is renamed');
 console.log('PASS About page and its links');
 // Pattern badges are blue, boundary badges stay green (Assay RULES, Dec 21).
-const badgesPage=page('#badges');
+const badgesPage=page('#limits');
 const stampKind=id=>(badgesPage.match(new RegExp('data-kind="(\\w+)" href="https://assay\\.chalkbadger\\.com/assays/'+id+'/"'))||[])[1];
 assert.equal(stampKind('ASSAY-2026-0010'),'Pattern','read-only check badge is a pattern badge');
 assert.equal(stampKind('ASSAY-2026-0003'),'Pattern','masking badge is a pattern badge');
 assert.equal(stampKind('ASSAY-2026-0001'),'Boundary','Deadstop badge stays a boundary badge');
-assert(plain(badgesPage).includes('Blue badges are patterns'),'Badges page explains the colours');
+assert(plain(badgesPage).includes('Enforced: it can’t get past.')&&plain(badgesPage).includes('Guarded: it catches the usual ways.'),'Tested limits in detail explains the colours');
 console.log('PASS pattern badges are blue');
 
 // Readers can find Assay's proposed tests from the Tools, Badges and Request a test pages.
 {
  const proposed='href="https://assay.chalkbadger.com/PROPOSED.html"';
- for(const from of ['#tools','#badges','#propose'])assert(page(from).includes(proposed),from+' should link the proposed tests');
+ for(const from of ['#tools','#builders','#propose'])assert(page(from).includes(proposed),from+' should link the proposed tests');
  assert(plain(page('#tools')).includes('MCP servers are proposed for read-only testing. Request one.'),'Tools page names the proposed servers');
  assert(plain(page('#propose')).includes('See what’s already proposed'),'Request a test page points to what is already proposed');
- for(const from of ['#tools','#badges'])assert(page(from).match(/<h2>For toolmakers<\/h2>[\s\S]*?Proposed tests/),from+' For toolmakers box lists Proposed tests');
+ for(const from of ['#tools','#builders'])assert(page(from).match(/<h2>For toolmakers<\/h2>[\s\S]*?Proposed tests/),from+' For toolmakers box lists Proposed tests');
 }
 console.log('PASS proposed tests links');

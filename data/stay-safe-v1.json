@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "revision": "sha256:a971d1507d258b198e17b3ec9ef6285e0aaf97b1a6e3f0f2fd0ac54fcbcfb4b3",
+  "revision": "sha256:17a341fd2b10b6fa109ddf2986c85187e989540fcdb311444ae33087c24f83da",
   "published": "2026-12-22",
   "tools": {
     "agentgateway": {
@@ -53,6 +53,10 @@
     },
     "gemini": {
       "name": "Gemini CLI",
+      "packages": []
+    },
+    "git": {
+      "name": "Git",
       "packages": []
     },
     "github-mcp": {

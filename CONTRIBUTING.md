@@ -35,6 +35,6 @@ npm start
 The first command validates the records, builds the site and tests its navigation and editorial behavior. The second serves the build at [127.0.0.1:4173](http://127.0.0.1:4173/). For an offline review, run `npm run build` and open `preview.html`. Rebuild after changing files.
 
 - Edit public records in [content](content/). Give each distinct report or assay its own finding. Choose a topic and name the observation in the headline. Add only necessary context or clearly labeled analysis. Use the [editor’s guide](OPERATIONS.md#choosing-follow-ups) to select zero to three follow-ups.
-- Edit page templates and styling in [site](site/). Keep Findings, Tools, Badges, Warnings, the separate advice button and existing links working on phones and desktops.
+- Edit page templates and styling in [site](site/). Keep Research, Builders (with its warnings, tools and badges sections), About, the separate advice button and existing links working on phones and desktops.
 - Check the original source and latest reply. In your pull request, explain what a reader can now do differently. Include the affected finding or assay ID and any remaining uncertainty.
 - During the public review, run `npm run snapshot` and include the generated root `index.html` in your change. The separate `dist/` and `preview.html` outputs stay local.

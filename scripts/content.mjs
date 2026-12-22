@@ -250,15 +250,23 @@ export function readContent(dir = 'content') {
   const warnings = read(dir, 'warnings');
   const cases = read(dir, 'questions');
   const editorial = read(dir, 'editorial');
-  onlyFields(editorial, 'badgeDate badgeGroups topics spotlight', 'editorial');
-  const { badgeDate, badgeGroups, topics, spotlight } = editorial;
+  onlyFields(editorial, 'badgeDate badgeGroups topics spotlight categories problem', 'editorial');
+  const { badgeDate, badgeGroups, topics, spotlight, categories, problem } = editorial;
+  assert(Array.isArray(problem) && problem.length === 3, 'editorial.problem lists three findings');
+  unique(problem, 'problem findings');
+  // Each category groups tools on the home page's coverage list: key → [singular, plural].
+  for (const [key, names] of Object.entries(categories)) {
+    assert(slug.test(key) && Array.isArray(names) && names.length === 2, 'Invalid category ' + key);
+    for (const name of names) text(name, 'category ' + key);
+  }
   date(badgeDate, 'badgeDate');
   unique(badgeGroups, 'badge groups');
   for (const title of badgeGroups) text(title, 'badge group');
 
   for (const [id, tool] of Object.entries(toolsIndex)) {
     assert(slug.test(id) && !['tools', 'questions'].includes(id), 'Invalid tool ID ' + id);
-    onlyFields(tool, 'name repo url focus packages', id);
+    onlyFields(tool, 'name repo url focus packages category', id);
+    assert(tool.category === undefined || Object.hasOwn(categories, tool.category), id + ' has an unknown category');
     if (tool.packages !== undefined) {
       unique(tool.packages, id + '.packages');
       for (const key of tool.packages) {
@@ -306,6 +314,7 @@ export function readContent(dir = 'content') {
   }
 
   unique(warnings.map(w => w.id), 'warning IDs');
+  for (const id of problem) assert(ids.has(id), 'editorial.problem has an unknown finding ' + id);
   for (const w of warnings) {
     requireText(w, 'id scope title affected impact by origin reported added verified limit', 'warning');
     assert(ids.has(w.origin) && Array.isArray(w.related) && w.related.includes(w.origin),
@@ -313,6 +322,15 @@ export function readContent(dir = 'content') {
     assert(/^CBW-\d{4}-\d{4}$/.test(w.id), 'Invalid warning ID');
     assert(['Open', 'Resolved'].includes(w.status), w.id + ' has an invalid status');
     text(w.status === 'Open' ? w.action : w.resolution, w.id + ' action or resolution');
+    if (w.risk !== undefined) text(w.risk, w.id + '.risk');
+    // Open warnings are grouped on the home page by the kind of risk.
+    if (w.status === 'Open') {
+      text(w.riskCategory, w.id + '.riskCategory');
+      // The home page's Safeguards map: one imperative step from the action, under six words.
+      text(w.safeguard, w.id + '.safeguard');
+      assert(w.safeguard.trim().split(/\s+/).length < 6, w.id + ' safeguard needs fewer than six words');
+    }
+    else if (w.riskCategory !== undefined) text(w.riskCategory, w.id + '.riskCategory');
     date(w.checked, w.id + '.checked');
     if (w.tool) assert(Object.hasOwn(toolsIndex, w.tool), w.id + ' has an unknown tool');
     if (w.packageVersions !== undefined) {
@@ -336,7 +354,7 @@ export function readContent(dir = 'content') {
   }
 
   return { ass, gh, rules, catalog, archiveRevision, toolsIndex, assays, warnings, cases, topics, spotlight,
-    badgeDate, badgeGroups };
+    badgeDate, badgeGroups, categories, problem };
 }
 
 export function compileContent(dir = 'content', records = readContent(dir)) {

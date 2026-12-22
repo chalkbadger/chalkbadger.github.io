@@ -4,6 +4,7 @@ const types = new Map([
   ['index.html', 'text/html; charset=utf-8'],
   ['app.js', 'text/javascript; charset=utf-8'],
   ['guide.js', 'text/javascript; charset=utf-8'],
+  ['fonts.css', 'text/css; charset=utf-8'],
   ['style.css', 'text/css; charset=utf-8'],
   ['chalkbadger.png', 'image/png']
 ]);

@@ -1,10 +1,23 @@
 {
   "badgeDate": "21 Dec 2026",
+  "problem": [
+    "deletion-737eb7",
+    "turns",
+    "deploy-e389b2"
+  ],
+  "categories": {
+    "mcp": [
+      "MCP server",
+      "MCP servers"
+    ]
+  },
   "badgeGroups": [
-    "Tool permissions",
-    "Claude Code hooks",
-    "Sandbox boundaries",
-    "Read-only modes"
+    "Stop forbidden tool calls",
+    "Keep the agent off the network",
+    "Protect files outside the project",
+    "Keep secrets away from the model",
+    "Keep your limits locked",
+    "Keep databases read-only"
   ],
   "topics": {
     "actions": "Actions & permissions",
