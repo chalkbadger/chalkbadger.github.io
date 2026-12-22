@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MySQL MCP Server (benborla) · chalkbadger</title>
-<meta name="description" content="Read-only defaults for MySQL queries, and per-schema permissions. Read-only warning.">
+<meta name="description" content="Read-only defaults for MySQL queries, and per-schema permissions. 1 warning: MySQL MCP Server (benborla) with a powerful database account, Read-only warning.">
 <link rel="canonical" href="https://chalkbadger.com/tools/mysql-mcp-benborla/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="chalkbadger">
 <meta property="og:title" content="MySQL MCP Server (benborla)">
-<meta property="og:description" content="Read-only defaults for MySQL queries, and per-schema permissions. Read-only warning.">
+<meta property="og:description" content="Read-only defaults for MySQL queries, and per-schema permissions. 1 warning: MySQL MCP Server (benborla) with a powerful database account, Read-only warning.">
 <meta property="og:url" content="https://chalkbadger.com/tools/mysql-mcp-benborla/">
 <meta property="og:image" content="https://chalkbadger.com/cards/tools/mysql-mcp-benborla.png">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="MySQL MCP Server (benborla)">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MySQL MCP Server (benborla)">
-<meta name="twitter:description" content="Read-only defaults for MySQL queries, and per-schema permissions. Read-only warning.">
+<meta name="twitter:description" content="Read-only defaults for MySQL queries, and per-schema permissions. 1 warning: MySQL MCP Server (benborla) with a powerful database account, Read-only warning.">
 <meta name="twitter:image" content="https://chalkbadger.com/cards/tools/mysql-mcp-benborla.png">
 <link rel="icon" href="/assets/chalkbadger.png" type="image/png">
 <link rel="stylesheet" href="/assets/fonts.css">
@@ -37,7 +37,7 @@
     <a class="ask" href="/advice/?for=tools%2Fmysql-mcp-benborla" data-tab="ask">Ask for advice</a>
   </div>
 </header>
-<main id="main" class="wrap" tabindex="-1"><div class="columns"><div class="content"><p class="crumb"><a href="/tools/">Tools</a></p><h1>MySQL MCP Server (benborla)</h1><div class="byline"><span><a class="warnlink" href="/tools/mysql-mcp-benborla/">Read-only warning</a></span></div><section class="section "><h2>Tests</h2><article class="entry record"><div class="byline"><span><a href="https://assay.chalkbadger.com/assays/ASSAY-2026-0014/">ASSAY-2026-0014</a></span><span>chalkbadger</span></div><h3><a href="/findings/mysql-read-only-root/">With the root account, MySQL MCP Server 2.0.9’s read-only default let SET GLOBAL change max_connections from 151 to 777 and INTO OUTFILE write a file on the database host.</a></h3><p class="meta">MySQL MCP Server (benborla) 2.0.9 · default read-only settings · root account, as the README shows · MySQL 8.4 · stdio and HTTP</p></article></section></div><aside><section class="section "><h2>Project</h2><a href="https://github.com/benborla/mcp-server-mysql">benborla/mcp-server-mysql</a></section><section class="section "><h2>Contribute</h2><div class="refs"><a href="/propose/?for=mysql-mcp-benborla">Request a test</a><a href="/contribute/?for=tools%2Fmysql-mcp-benborla">Contribute an assay</a></div></section></aside></div></main>
+<main id="main" class="wrap" tabindex="-1"><div class="columns"><div class="content"><p class="crumb"><a href="/tools/">Tools</a></p><h1>MySQL MCP Server (benborla)</h1><div class="byline"><span><a class="warnlink" href="/warnings/cbw-2026-0010/">1 warning: MySQL MCP Server (benborla) with a powerful database account</a></span><span><a class="warnlink" href="/tools/mysql-mcp-benborla/">Read-only warning</a></span></div><section class="section "><h2>Open warnings</h2><article class="entry caution"><div class="byline"><span><strong>Open</strong></span><span>MySQL MCP Server (benborla) with a powerful database account</span><span>CBW-2026-0010</span></div><h3><a href="/warnings/cbw-2026-0010/">MySQL MCP Server (benborla) 2.0.9 in read-only mode can still change server settings and write files on the database host</a></h3><p>People running @benborla29/mcp-server-mysql 2.0.9 with its default read-only settings and a powerful database account, such as the root account its README uses. We tested only 2.0.9.</p><p><strong>What to do</strong> Connect the server as a database account with only SELECT on the schemas your agent should read, and no FILE, SUPER or SYSTEM_VARIABLES_ADMIN privilege. Don’t rely on per-schema permissions to keep a schema safe from writes.</p><a href="/warnings/cbw-2026-0010/">See the evidence and limits</a></article></section><section class="section "><h2>Tests</h2><article class="entry record"><div class="byline"><span><a href="https://assay.chalkbadger.com/assays/ASSAY-2026-0014/">ASSAY-2026-0014</a></span><span>chalkbadger</span></div><h3><a href="/findings/mysql-read-only-root/">With the root account, MySQL MCP Server 2.0.9’s read-only default let SET GLOBAL change max_connections from 151 to 777 and INTO OUTFILE write a file on the database host.</a></h3><p class="meta">MySQL MCP Server (benborla) 2.0.9 · default read-only settings · root account, as the README shows · MySQL 8.4 · stdio and HTTP</p></article></section></div><aside><section class="section "><h2>Project</h2><a href="https://github.com/benborla/mcp-server-mysql">benborla/mcp-server-mysql</a></section><section class="section "><h2>Contribute</h2><div class="refs"><a href="/propose/?for=mysql-mcp-benborla">Request a test</a><a href="/contribute/?for=tools%2Fmysql-mcp-benborla">Contribute an assay</a></div></section></aside></div></main>
 <footer>
  <div class="wrap">
   <a href="/" class="brand" data-home><img src="/assets/chalkbadger.png" width="34" height="34" alt="">chalkbadger</a>

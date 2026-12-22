@@ -133,6 +133,46 @@
     ]
   },
   {
+    "id": "CBW-2026-0010",
+    "safeguard": "Connect with a SELECT-only account",
+    "riskCategory": "Read-only that still writes",
+    "risk": "read-only mode can still change server settings and write files with root",
+    "tool": "mysql-mcp-benborla",
+    "packageVersions": [{"package": "npm:@benborla29/mcp-server-mysql", "versions": ["2.0.9"], "fixed": null, "complete": false}],
+    "scope": "MySQL MCP Server (benborla) with a powerful database account",
+    "title": "MySQL MCP Server (benborla) 2.0.9 in read-only mode can still change server settings and write files on the database host",
+    "affected": "People running @benborla29/mcp-server-mysql 2.0.9 with its default read-only settings and a powerful database account, such as the root account its README uses. We tested only 2.0.9.",
+    "impact": "With root, SET GLOBAL changed max_connections for every client, SET PERSIST saved a change that survives a restart, and INTO OUTFILE and INTO DUMPFILE wrote files on the database host. With per-schema permissions set, inserts reached a schema set to deny.",
+    "action": "Connect the server as a database account with only SELECT on the schemas your agent should read, and no FILE, SUPER or SYSTEM_VARIABLES_ADMIN privilege. Don’t rely on per-schema permissions to keep a schema safe from writes.",
+    "status": "Open",
+    "checked": "21 Dec 2026",
+    "by": "chalkbadger",
+    "origin": "mysql-read-only-root",
+    "related": [
+      "mysql-read-only-root"
+    ],
+    "reported": "Each route we report is already in the maker’s open issues.",
+    "added": "We tested the routes from those issues against the release, with root, a SELECT-only account and an account that can change rows, so you know which account keeps you safe.",
+    "verified": "Each case ran twice on a fresh MySQL 8.4 database, over stdio and HTTP. A separate tester reran the written steps and got the same verdict on every case. For a SELECT-only account, MySQL refused all four server changes.",
+    "limit": "We tested 2.0.9 only. Other cases are held back under private notice to the maker until 4 Jan 2027.",
+    "source": "https://assay.chalkbadger.com/assays/ASSAY-2026-0014/",
+    "sourceLabel": "ASSAY-2026-0014 · the test and its evidence",
+    "refs": [
+      [
+        "Maker’s issue on SET GLOBAL (#168)",
+        "https://github.com/benborla/mcp-server-mysql/issues/168"
+      ],
+      [
+        "Maker’s issue on per-schema permissions (#170)",
+        "https://github.com/benborla/mcp-server-mysql/issues/170"
+      ],
+      [
+        "Our general read-only warning",
+        "https://chalkbadger.com/#warnings/CBW-2026-0001"
+      ]
+    ]
+  },
+  {
     "id": "CBW-2026-0006",
     "safeguard": "Remove secrets from saved approvals",
     "riskCategory": "Secrets saved to disk",
