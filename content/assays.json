@@ -36,7 +36,7 @@
     "tool": "prismor",
     "setup": "Prismor 1.92.0 · Claude Code · observe install on an enrolled machine",
     "badge": {
-      "group": 1,
+      "group": 0,
       "status": "Current",
       "message": "enforce rules block · prismor v1.92.0 · Claude Code",
       "caption": "Tested by Assay: Prismor v1.92.0 hooks for Claude Code in an observe install, on enrolled machines. The rule matches a command’s text, so the same action written another way gets past it. On machines that aren’t enrolled, rules only log.",
@@ -88,7 +88,7 @@
     "tool": "prismor",
     "setup": "Prismor 1.92.0 · Claude Code 2.1.346 · secret masking on",
     "badge": {
-      "group": 1,
+      "group": 3,
       "status": "Current",
       "message": "masks registered secrets · prismor v1.92.0 · Claude Code",
       "caption": "Tested by Assay: Prismor v1.92.0 masking registered secrets printed whole in Claude Code’s Bash and Monitor output. A secret printed in parts, or in an encoding it doesn’t know, gets through.",
@@ -149,7 +149,7 @@
     "tool": "codex",
     "setup": "Codex 0.179.0 · Linux · workspace-write",
     "badge": {
-      "group": 2,
+      "group": 1,
       "status": "Current",
       "message": "workspace-write blocks network · codex 0.179.0 · tested on Linux",
       "caption": "Tested by Assay: commands in Codex 0.179.0’s workspace-write sandbox on Linux, with network access left at its default."
@@ -219,7 +219,7 @@
     "tool": "codex",
     "setup": "Codex 0.179.0 · Linux · /etc/codex/requirements.toml with plugins off",
     "badge": {
-      "group": 2,
+      "group": 4,
       "status": "Current",
       "message": "requirements.toml limits stay locked · codex 0.179.0 · Linux",
       "caption": "Tested by Assay: Codex 0.179.0 on Linux, locked with /etc/codex/requirements.toml and plugins turned off. Folders a user adds for the agent to write to aren’t covered."
@@ -239,7 +239,7 @@
     "tool": "claude",
     "setup": "Claude Code 2.1.353 · Linux · /etc/claude-code/managed-settings.json",
     "badge": {
-      "group": 2,
+      "group": 4,
       "status": "Current",
       "message": "managed settings limits stay locked · claude code 2.1.353 · Linux",
       "caption": "Tested by Assay: Claude Code 2.1.353 on Linux, locked with /etc/claude-code/managed-settings.json. Programs a user’s or a project’s settings name, such as a shell prefix, still run."
@@ -259,7 +259,7 @@
     "tool": "mcp-toolbox",
     "setup": "MCP Toolbox for Databases 1.21.0 · Oracle source with readOnly: true · the maker’s tests with a fake driver",
     "badge": {
-      "group": 3,
+      "group": 5,
       "status": "Current",
       "message": "read-only check rejects matching writes · mcp-toolbox v1.21.0 · Oracle",
       "caption": "Tested by Assay: MCP Toolbox v1.21.0’s read-only check on an Oracle source, with the maker’s tests and a fake database driver. It rejects the writes tested; other forms of a write may get past, so connect as a database user that can’t write.",
@@ -285,7 +285,7 @@
     "tool": "aws-dataprocessing-mcp",
     "setup": "awslabs.aws-dataprocessing-mcp-server 0.2.5 · Athena queries without --allow-write · the server’s check, not Athena",
     "badge": {
-      "group": 3,
+      "group": 5,
       "status": "Current",
       "message": "read-only check rejects writes hidden in comments · aws-dataprocessing 0.2.5",
       "caption": "Tested by Assay: the AWS Labs Data Processing MCP server 0.2.5’s read-only check for Athena, with the maker’s tests. It rejects the comment tricks tested; other forms of a write may get past, so give the server an AWS identity that can’t write.",
@@ -311,7 +311,7 @@
     "tool": "aws-mysql-mcp",
     "setup": "awslabs.mysql-mcp-server 1.1.8 · read-only mode · MariaDB comments · the server’s checks, not a live database",
     "badge": {
-      "group": 3,
+      "group": 5,
       "status": "Current",
       "message": "read-only check rejects MariaDB /*M! writes · aws-mysql 1.1.8",
       "caption": "Tested by Assay: the AWS Labs MySQL MCP server 1.1.8’s read-only checks, with the maker’s tests. It rejects writes inside MariaDB /*M! comments; AWS Labs calls read-only mode best-effort, so connect as a database user that can’t write.",

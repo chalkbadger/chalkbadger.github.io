@@ -7,12 +7,14 @@
   "aws-dataprocessing-mcp": {
     "packages": ["pypi:awslabs.aws-dataprocessing-mcp-server"],
     "name": "AWS Labs Data Processing MCP Server",
+    "category": "mcp",
     "focus": "Whether Athena queries stay read-only without --allow-write.",
     "url": "https://github.com/awslabs/mcp/tree/main/src/aws-dataprocessing-mcp-server"
   },
   "aws-mysql-mcp": {
     "packages": ["pypi:awslabs.mysql-mcp-server"],
     "name": "AWS Labs MySQL MCP Server",
+    "category": "mcp",
     "focus": "Read-only mode against MySQL and MariaDB.",
     "url": "https://github.com/awslabs/mcp/tree/main/src/mysql-mcp-server"
   },
@@ -61,8 +63,14 @@
     "focus": "Repository instructions, command permissions and startup hooks.",
     "repo": "google-gemini/gemini-cli"
   },
+  "git": {
+    "name": "Git",
+    "focus": "Removing linked worktrees and the ignored files inside them.",
+    "url": "https://git-scm.com/"
+  },
   "github-mcp": {
     "name": "GitHub MCP Server",
+    "category": "mcp",
     "focus": "Untrusted content in public issues.",
     "repo": "github/github-mcp-server"
   },
@@ -74,6 +82,7 @@
   "mcp-toolbox": {
     "packages": ["npm:@toolbox-sdk/server"],
     "name": "Google MCP Toolbox for Databases",
+    "category": "mcp",
     "focus": "Whether a tool marked readOnly can change the database.",
     "repo": "googleapis/mcp-toolbox"
   },
@@ -100,12 +109,14 @@
   "runpod": {
     "packages": ["npm:@runpod/mcp-server"],
     "name": "RunPod",
+    "category": "mcp",
     "focus": "Instructions included in a service’s reply.",
     "repo": "runpod/runpod-mcp"
   },
   "zotero-mcp": {
     "packages": ["pypi:zotero-mcp-server"],
     "name": "Zotero MCP",
+    "category": "mcp",
     "focus": "Server releases and version selection at startup.",
     "url": "https://pypi.org/project/zotero-mcp-server/"
   }

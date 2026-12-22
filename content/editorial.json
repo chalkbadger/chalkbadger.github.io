@@ -1,10 +1,43 @@
 {
   "badgeDate": "21 Dec 2026",
+  "problem": [
+    {
+      "finding": "deletion-737eb7",
+      "headline": "84 GB",
+      "subhead": "deleted",
+      "line": "A user reported Claude Code deleted a game folder after being told Steam was uninstalled."
+    },
+    {
+      "finding": "turns",
+      "headline": "574",
+      "subhead": "repeated prompts",
+      "line": "A blocked deployment led Claude Code to prompt itself hundreds of times."
+    },
+    {
+      "finding": "deploy-e389b2",
+      "headline": "Salesforce",
+      "subhead": "records changed",
+      "line": "Changes continued after the user told Claude Code to stop."
+    }
+  ],
+  "featuredTests": [
+    "ASSAY-2026-0001",
+    "ASSAY-2026-0006",
+    "ASSAY-2026-0003"
+  ],
+  "categories": {
+    "mcp": [
+      "MCP server",
+      "MCP servers"
+    ]
+  },
   "badgeGroups": [
-    "Tool permissions",
-    "Claude Code hooks",
-    "Sandbox boundaries",
-    "Read-only modes"
+    "Stop forbidden tool calls",
+    "Keep the agent off the network",
+    "Protect files outside the project",
+    "Keep secrets away from the model",
+    "Keep your limits locked",
+    "Keep databases read-only"
   ],
   "topics": {
     "actions": "Actions & permissions",

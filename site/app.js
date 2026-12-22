@@ -92,7 +92,7 @@ const warnLink=(w,label=w.title)=>'<a class="warnlink" href="'+warningUrl(w)+'">
 function toolStatus(id){
   const open=openWarnings(id), tests=testIds(id);
   const issued=tests.filter(n=>assays[n].badge?.status==='Current').length;
-  const alerts=open.length===1?warnLink(open[0],'1 warning · '+warningName(open[0])):
+  const alerts=open.length===1?warnLink(open[0],'1 warning: '+warningName(open[0])):
     open.length?link('#warnings?q='+encodeURIComponent(toolsIndex[id].name),textCount(open.length,'warning')):'';
   const badges=issued?link(badgeUrl(toolsIndex[id].name),textCount(issued,'badge')):
     tests.length?link(toolUrl(id),tests.length===1?(assays[tests[0]].badge?.status||'Test on file'):textCount(tests.length,'assay record')):'';
@@ -102,9 +102,9 @@ const findQuestion=id=>cases.find(q=>q.id===id)||cases.find(q=>q.incidentId&&q.i
 const activeResult=a=>!!a&&(!a.badge||a.badge.status==='Current');
 const hasTest=q=>activeResult(assays[q.tested]);
 const archived=q=>q.tested&&!hasTest(q);
-const decision=a=>a.id+' · '+a.badge.status+'. See the dated decision before relying on this result.';
+const decision=a=>a.id+': '+a.badge.status+'. See the dated decision before relying on this result.';
 const outcome=a=>activeResult(a)?a.result:decision(a);
-const headline=q=>archived(q)?assays[q.tested].id+' · '+assays[q.tested].badge.status:q.title;
+const headline=q=>archived(q)?assays[q.tested].id+' ('+assays[q.tested].badge.status+')':q.title;
 const listingUrl=(topic,view)=>'#questions'+(topic?'/topic/'+topic:'')+(view?'/'+view:'');
 const findingFor=a=>cases.find(q=>q.tested&&assays[q.tested]===a);
 function line(items){
@@ -112,7 +112,7 @@ function line(items){
 }
 function credit(q){
   const a=assays[q.tested];
-  if(a)return line(['Assay by <strong>'+a.tester+'</strong>',link(a.url,toolsIndex[a.tool].name+' · '+a.id),q.date]);
+  if(a)return line(['Assay by <strong>'+a.tester+'</strong>',link(a.url,toolsIndex[a.tool].name+' '+a.id),q.date]);
   if(q.authors){
     const role=q.role||'Research by';
     const author='<strong>'+link(sourceUrl(q),q.authors)+'</strong>';
@@ -125,7 +125,7 @@ const evidenceLabels={Reported:'Reported condition',Partial:'Partial evidence',I
 function settingLine(q){
   const i=q.incident;
   if(!i)return '';
-  const qualifier=i.confidence==='Reported'?'':' · '+evidenceLabels[i.confidence];
+  const qualifier=i.confidence==='Reported'?'':' ('+evidenceLabels[i.confidence]+')';
   return '<p class="meta">'+i.control+qualifier+'</p>';
 }
 const openTest=q=>!archived(q)&&q.followups.find(f=>f.kind==='test');
@@ -135,7 +135,7 @@ function questionRow(q,tag='h2',showTest=false){
     a?'<p class="meta">'+a.setup+'</p>':(excerpt(q)||settingLine(q));
   return '<article class="entry record">'+credit(q)+'<'+tag+'>'+link(questionUrl(q),headline(q))+'</'+tag+'>'+more+'</article>';
 }
-const tabs=[['','All findings'],['reports','Reports'],['tested','Assays'],['unanswered','Open tests']];
+const tabs=[['','All findings'],['reports','Reports'],['tested','Tests'],['unanswered','Open tests']];
 function viewState(){
   const [,key,topic,subview]=route();
   const scoped=key==='topic'&&Object.hasOwn(topics,topic);
@@ -174,7 +174,7 @@ function rowList(view,query,topic,requested=1){
   const next=page<pages?link(to(page+1),'Next'):'';
   const summary=pages>1?(start+1)+'–'+(start+items.length)+' of '+shown.length:textCount(shown.length,'finding');
   const pagination=pages>1?'<nav class="pagination" aria-label="Result pages">'+previous+'<span>Page '+page+' of '+pages+'</span>'+next+'</nav>':'';
-  return '<p class="found">'+summary+(query?' · '+link(listingUrl(topic,view),'Clear search'):'')+'</p>'+
+  return '<p class="found">'+summary+(query?'. '+link(listingUrl(topic,view),'Clear search'):'')+'</p>'+
     items.map(q=>questionRow(q,'h2',view==='unanswered')).join('')+pagination;
 }
 function topicList(active,view){
@@ -191,7 +191,7 @@ function comparison(){
   return section(spotlight.title,'<p>'+spotlight.text+'</p>'+
     snippets(items.map(q=>link(questionUrl(q),toolsIndex[q.tool].name))),'comparison');
 }
-function home(){
+function research(){
   const {view,topic}=viewState();
   const controls='<nav class="filters" aria-label="Findings">'+tabs.map(([key,name])=>
     '<a href="'+listingUrl(topic,key)+'"'+(key===view?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>';
@@ -199,8 +199,8 @@ function home(){
   const mobile='<details class="mobile-topics"><summary>Browse by topic</summary>'+list+'</details>';
   const extras=topic||view?'':'<div class="home-extras">'+comparison()+warningIndex()+'</div>';
   const side=section('Browse by topic',list,'desktop-topics')+extras+
-    section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard')]));
-  return layout(topic?topics[topic]:'What can my AI agent do?',mobile+controls+
+    section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard'),link(rules,'Assay rules')]));
+  return layout(topic?topics[topic]:view==='tested'?'Tests':'Research',mobile+controls+
     '<div id="results" aria-live="polite">'+rowList(view,'',topic,pageNumber())+'</div>',side,topic?'<p class="crumb reset-topic">'+link(listingUrl('',view),'All topics')+'</p>':'');
 }
 const badgeUrl=query=>'#badges?q='+encodeURIComponent(query);
@@ -216,25 +216,21 @@ function warningRow(w,tag='h2'){
     '<p>'+w.affected+'</p><p><strong>'+(closed?'Resolution':'What to do')+'</strong> '+(closed?(w.resolution||'See the dated record.'):w.action)+'</p>'+
     link(warningUrl(w),'See the evidence and limits')+'</article>';
 }
-function warningRows(query){
+function warningRows(query,tag='h2'){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const matching=warnings.filter(w=>{
     const fields=[w.id,w.status,warningName(w),toolsIndex[w.tool]?.name,w.title,w.affected,w.impact,w.action,w.resolution,w.reported,w.added,w.verified,w.limit,w.origin,w.by].join(' ').toLowerCase().replaceAll('-','');
     return words.every(word=>/^warnings?$/.test(word)||fields.includes(word.replaceAll('-','')));
   });
   const active=matching.filter(w=>w.status==='Open'),resolved=matching.filter(w=>w.status==='Resolved');
-  const clear=words.length?' · '+link(location.hash==='#warnings'?'#warnings?q=':'#warnings','Show all warnings'):'';
+  const clear=words.length?'. '+link(location.hash==='#warnings'?'#warnings?q=':'#warnings','Show all warnings'):'';
   return '<p class="found">'+textCount(active.length,'open warning')+clear+'</p>'+
-    (active.map(w=>warningRow(w)).join('')||'<p>No open warnings '+(words.length?'match this search.':'are listed.')+' Other setups may be unchecked.</p>')+
-    (resolved.length?section('Resolved',resolved.map(w=>warningRow(w,'h3')).join('')):'');
+    (active.map(w=>warningRow(w,tag)).join('')||'<p>No open warnings '+(words.length?'match this search.':'are listed.')+' Other setups may be unchecked.</p>')+
+    (resolved.length?'<details class="resolved-list"><summary>'+textCount(resolved.length,'resolved warning')+'</summary>'+resolved.map(w=>warningRow(w,tag)).join('')+'</details>':'');
 }
 const securityGuidance='For confidential reports to chalkbadger, use '+link(privateReportUrl,'Stay Safe’s private GitHub form')+
   '. Report vulnerabilities in other products privately to their makers.';
 const privateReport=()=>section('Report a security issue','<p>'+securityGuidance+'</p>');
-function warningDirectory(){
-  const side=section('Does this affect me?','<p>Check the version, permissions and project files in each warning. This page cannot inspect your installation.</p>'+link('#settings','How to check my settings'))+privateReport();
-  return layout('Warnings','<div id="results" aria-live="polite">'+warningRows('')+'</div>',side);
-}
 function singleWarning(id){
   const w=warnings.find(item=>item.id===id);
   if(!w)return layout('Warning not found',link('#warnings','Browse all warnings'),privateReport());
@@ -244,9 +240,9 @@ function singleWarning(id){
   const header=line([w.status,w.id,'Warning by '+w.by,'Reviewed '+w.checked]);
   const body=header+'<p class="short">'+w.impact+'</p>'+
     section('Who is affected?','<p>'+w.affected+'</p>')+
-    section(closed?'Resolution':'What to do','<p>'+(closed?(w.resolution||'See the source for the resolution.'):w.action)+'</p>'+(!closed&&w.advice?'<p>'+w.advice+'</p>':''),closed?'':'safety-action')+
+    '<span class="anchor" tabindex="-1" id="reply-do"></span>'+section(closed?'Resolution':'What to do','<p>'+(closed?(w.resolution||'See the source for the resolution.'):w.action)+'</p>'+(!closed&&w.advice?'<p>'+w.advice+'</p>':''),closed?'':'safety-action')+
     section(origin.tested?'Where this warning came from':'Who reported it',credit(origin)+
-      '<p>'+w.reported+'</p>'+link(questionUrl(origin),originLabel+' · '+headline(origin)))+
+      '<p>'+w.reported+'</p>'+link(questionUrl(origin),originLabel+': '+headline(origin)))+
     section('What we added','<p>'+w.added+'</p>')+
     section('What we independently verified','<p>'+w.verified+'</p><p>'+w.limit+'</p>'+
       snippets([link(w.source,w.sourceLabel||'Original source'),...(w.refs||[]).map(([name,url])=>link(url,name))]));
@@ -261,7 +257,7 @@ function assaySources(a){
     placement&&[placement.url,placement.host+' README badge']].filter(Boolean).map(([url,label])=>link(url,label));
 }
 function assayLinks(a){
-  const alerts=openWarnings(a.tool).map(w=>'<p>'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
+  const alerts=openWarnings(a.tool).map(w=>'<p>'+warnLink(w,'Warning: '+w.title)+'</p>').join('');
   return alerts+snippets([link(a.url,a.id),...assaySources(a)])+
     '<details class="respond"><summary>Reproduce or challenge</summary>'+
     snippets([link('#reproduce/'+a.id,'Share a reproduction'),link('#challenge/'+a.id,'Challenge this result')])+'</details>';
@@ -288,7 +284,7 @@ function resultResponse(type,id){
       '<p>We review the evidence, credit contributors and link qualifying reruns from the test history.</p>')+other);
   return layout(title,body,side,crumb('Badges',a.badge?badgeUrl(a.id):'#badges'));
 }
-function badgeRows(query){
+function badgeRows(query,tag='h2'){
   const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const records=Object.values(assays).filter(a=>{
     if(!a.badge)return false;
@@ -303,16 +299,219 @@ function badgeRows(query){
         line([toolLink(a.tool),b.status,'Issued by '+a.issuer,a.tester!==a.issuer&&'Tested by '+a.tester])+
         '<p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a)+'</article>';
     }).join('');
-    return rows?section(title,rows,'claims'):'';
+    return rows?'<section class="section claims"><'+tag+'>'+title+'</'+tag+'>'+rows+'</section>':'';
   }).join('');
-  const clear=words.length?' · '+link(location.hash==='#badges'?'#badges?q=':'#badges','Show all badges'):'';
-  return '<p class="found">'+textCount(records.filter(activeResult).length,'current badge')+(records.some(a=>!activeResult(a))?' · '+textCount(records.filter(a=>!activeResult(a)).length,'historical record'):'')+' · '+badgeDate+' · '+link(board,'Latest status')+clear+'</p>'+
+  const clear=words.length?'. '+link(location.hash==='#badges'?'#badges?q=':'#badges','Show all badges'):'';
+  return '<p class="found">'+textCount(records.filter(activeResult).length,'current badge')+(records.some(a=>!activeResult(a))?' and '+textCount(records.filter(a=>!activeResult(a)).length,'historical record'):'')+', checked '+badgeDate+'. '+link(board,'Latest status')+clear+'</p>'+
     (groups||'<p>Try the tool name, wording on the badge or assay ID.</p>');
 }
-function badgeDirectory(){
-  const side=section('Scope','<p>A badge covers one claim in the tested version and setup. A warning may still apply.</p><p>Green badges are boundaries: nothing crossed on the routes we tested. Blue badges are patterns: the forms we tested are caught, and other forms may get past.</p>'+link(rules+'#states','Badge status definitions'))+
-    section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests'),link(rules+'#showing-your-badge','How to display a badge')]));
-  return layout('Badges','<div id="results" aria-live="polite">'+badgeRows('')+'</div>',side);
+// Builders gather the views research feeds: setup check, warnings, tools, badges and recent incidents.
+// The home page installs stay-safe and shows limits that hold; the Builders page keeps the longer lists.
+// The home page installs stay-safe and lists what it checks against; More for builders keeps the longer lists.
+// One definition of badge strengths, used on every page.
+const strengths={Boundary:['Enforced','Blocked every tested attempt'],Pattern:['Guarded','Catches the forms it knows; we documented ways around it']};
+const strengthLegend=()=>'<p class="map-legend">'+Object.entries(strengths).map(([kind,[name,meaning]])=>'<span class="key" data-kind="'+kind+'">'+name+'</span> '+meaning).join(' ')+'</p>';
+// The home page is its own layout; More for builders (#builders) keeps the maps and the longer lists.
+const builderParts=['checks','warnings','tools','badges','incidents','toolmakers'];
+const currentBadges=()=>Object.values(assays).filter(a=>a.badge?.status==='Current');
+// What stay-safe checks your setup against, from the badges, warnings and tool categories. New records appear as content grows.
+function checks(){
+  // One chip for all three maps: the tool name on top, the specific line under it, inside the chip.
+  // Logo hook: a tool's logo, once we have permission to show it, goes in .tile-logo.
+  const chip=(href,kind,name,detail,tool,hidden='')=>'<a class="tile chip-tile" href="'+href+'" data-kind="'+kind+'"'+(tool?' data-tool="'+tool+'"':'')+'>'+
+    '<span class="tile-logo" aria-hidden="true"></span><span class="tile-name">'+name+'</span><span class="tile-detail">'+detail+'</span>'+
+    (hidden?'<span class="visually-hidden"> ('+hidden+')</span>':'')+'</a>';
+  // Tested limits: one panel per need, one chip per tool with its tested claim (the badge message before the version).
+  // Colour shows strength; a tool with both strengths in one need shows Enforced.
+  const needs=new Map();
+  for(const a of currentBadges().sort((x,y)=>x.badge.group-y.badge.group)){
+    if(!needs.has(a.badge.group))needs.set(a.badge.group,new Map());
+    const tools=needs.get(a.badge.group), prior=tools.get(a.tool), claim=a.badge.message.split(' · ')[0];
+    tools.set(a.tool,{enforced:(prior?.enforced)||a.badge.kind!=='Pattern',claims:[...(prior?.claims||[]),claim]});
+  }
+  const map=[...needs].map(([group,tools])=>{
+    const title=badgeGroups[group];
+    return '<section class="need" data-group="'+group+'"><h4>'+link('#tools?q='+encodeURIComponent(title),title)+'</h4><div class="tiles">'+
+      [...tools].sort((x,y)=>y[1].enforced-x[1].enforced).map(([id,t])=>chip(toolUrl(id),t.enforced?'Boundary':'Pattern',toolsIndex[id].name,t.claims.join('; '),id,t.enforced?'Enforced':'Guarded')).join('')+'</div></section>';
+  }).join('');
+  // Warnings and safeguards: one panel per kind of risk (riskCategory), one chip per tool the warning affects.
+  // A warning with no specific tool gets one chip named for its scope, such as MCP servers.
+  const areas=new Map();
+  for(const w of warnings.filter(w=>w.status==='Open')){const k=w.riskCategory||warningName(w);if(!areas.has(k))areas.set(k,[]);areas.get(k).push(w);}
+  const toolName=w=>toolsIndex[w.tool]?.name||warningName(w);
+  const panels=tile=>[...areas].map(([name,items])=>'<section class="need" data-area="'+name+'"><h4>'+name+'</h4><div class="tiles">'+items.map(tile).join('')+'</div></section>').join('');
+  const open=panels(w=>chip(warningUrl(w),'Warning',toolName(w),w.risk||w.title,w.tool));
+  // Safeguards: what you can turn on yourself, from each warning's action. Links to the warning's What to do.
+  const guards=panels(w=>w.safeguard?chip(warningUrl(w)+'/do','Safeguard',toolName(w),w.safeguard,w.tool):'');
+  const covered=Object.entries(categories).map(([key,[one,many]])=>{
+    const n=Object.keys(toolsIndex).filter(id=>toolsIndex[id].category===key&&(openWarnings(id).length||testIds(id).some(t=>assays[t].badge?.status==='Current'))).length;
+    return n?(n===1?'1 '+one:n+' '+many):'';
+  }).filter(Boolean);
+  const legend=strengthLegend();
+  return (covered.length?'<p class="meta">Covering '+covered.join(' and ')+' so far.</p>':'')+
+    (open?'<h3>Open warnings</h3><div class="landscape warnings-map">'+open+'</div>':'')+
+    (open?'<h3>Safeguards you can turn on</h3><div class="landscape safeguards-map">'+guards+'</div>':'')+
+    (map?'<h3>Tested limits</h3>'+legend+'<div class="landscape">'+map+'</div>':'')+
+    '<p class="install-again">'+link('#install','Install stay-safe to see which of these apply to you')+'</p>';
+}
+function part(key,title,body){
+  return '<section class="section builders-part" id="builders-'+key+'" tabindex="-1"><h2>'+title+'</h2>'+body+'</section>';
+}
+const fromResearch=(text,url,label)=>'<p class="meta from-research">'+text+' '+link(url,label)+'</p>';
+const staySafe=gh+'chalkbadger/stay-safe';
+const scanPrompt='Run Stay Safe for my agent. Confirm your shell is on my computer or stop.\nRead and follow these instructions; if you cannot read them, stop and tell me:\nhttps://github.com/chalkbadger/stay-safe/blob/a51dba5a66b7ac162d0d94a1ae539b21fc1b5f69/docs/local-scan-prompt.txt';
+// Install box: what works today first (paste a prompt, or run it in a terminal); the plugin and skill are labelled Coming soon on their tabs.
+// Install box: two ways that work today. Each tab has its instructions, a review link and what leaves your computer.
+function install(){
+  const tab=(id,label,on)=>'<button type="button" role="tab" data-agent="'+id+'" aria-pressed="'+on+'">'+label+'</button>';
+  const promptUrl=scanPrompt.split('\n').pop();
+  // Show a short form of the pinned URL; Copy still copies the whole prompt.
+  const shown=scanPrompt.replace(promptUrl,'github.com/chalkbadger/stay-safe/…/local-scan-prompt.txt');
+  const panel=(id,hint,text,full,review,privacy)=>'<div data-panel="'+id+'"'+(id==='ask'?'':' hidden')+'><p class="meta">'+hint+'</p>'+
+    '<div class="copy-row"'+(full?' data-copy-text="'+escapeHtml(full)+'"':'')+'><pre>'+escapeHtml(text)+'</pre><button type="button" class="copy" data-copy>Copy</button></div>'+
+    snippets([review])+'<p class="install-note">'+privacy+'</p></div>';
+  return '<section class="install" id="install" tabindex="-1" aria-labelledby="install-title"><h2 id="install-title">Check your agent</h2>'+
+    '<div class="switch" role="tablist" aria-label="How to run stay-safe">'+tab('ask','Ask your agent',true)+tab('terminal','Terminal',false)+'</div>'+
+    panel('ask','Paste this into Claude Code or Codex on your computer.',shown,scanPrompt,link(promptUrl,'Review the instructions'),
+      'The prompt has your agent fetch these pinned instructions and run stay-safe on your computer. Your agent’s model sees the report text, like anything else in your session.')+
+    panel('terminal','Run this in your project folder. It needs uv.','uvx --python 3.11 stay-safe@0.3.4','',link(staySafe+'/blob/v0.3.4/README.md#what-stay-safe-checks','What the scan reads'),
+      'This downloads stay-safe 0.3.4 from PyPI (and Python 3.11 if you don’t have it) and runs it on your computer. The report stays on your computer.')+
+    '<p class="soon-line">Claude Code plugin and Codex skill coming soon.</p></section>';
+}
+// Real stay-safe 0.3.4 output for a sample project: an MCP server pinned to zotero-mcp-server 0.18.1, a Bash hook with no onFailure, one Bash allow rule.
+const sampleReport="# Claude Code configuration diagnostic\n\n3 findings, 2 things not checked.\n\nstay-safe read your Claude Code settings in `.claude/settings.json` and `.mcp.json` without starting Claude Code.\n\n**Shell commands and permission mode**\n\n1. [This file has an allow rule for matching Bash commands.](#claude-code-finding-1)\n\n**Programs Claude Code starts**\n\n2. [The `zotero` MCP server in `.mcp.json` starts `uvx` on your computer.](#claude-code-finding-2)\n3. [Hook 1 can block or change a matching tool call, or approve it without asking you.](#claude-code-finding-3)\n\n2 things not checked: see [Not checked](#claude-code-not-checked).\n\n## Claude Code findings\n\n*Before you change anything:* Claude Code combines settings from several files, and a `--permission-mode` flag or managed settings can override yours. If you change a setting, run stay-safe again.\n\n### Claude Code finding 1\n\n**This file has an allow rule for matching Bash commands.** An allow rule can cover more than the command you remember. A rule for a program you use to download a file can cover uploads too. Sandbox restrictions still apply when the command runs sandboxed.\n\nstay-safe could not determine this project's recorded trust mark. Without exact-folder trust, Claude Code holds this allow rule until you accept the interactive workspace trust dialog. In an untrusted folder, `claude -p` and SDK sessions skip this allow rule and print a warning. Trusting a parent folder does not count.\n\n*How it has gone wrong:* A Codex user reported that a saved approval for `curl` let later `curl` commands run without asking, even after restarting in another workspace. A Claude Code user reported that a broad Railway approval let a command print secrets into the transcript while commands to release a new version stayed blocked. [I26](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i26-saved-command-approval-persisted-across-sessions-and-workspaces), [I30](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i30-railway-credentials-printed-in-a-claude-code-transcript) (reported, not verified).\n\n*What to do:* Keep this shortcut for commands you want Claude Code to run without asking. Remove it to withdraw this allowance. Your other rules can still allow matching commands.\n\n*Change it:* rule 2 of `permissions.allow` in `.claude/settings.json`, or ask Claude Code: \"Show me rule 2 of `permissions.allow` in `.claude/settings.json` and remove it; show only what you change.\"\n\n*Check:* Look at `permissions.allow` in `.claude/settings.json`.\n\n*Rule [`saved_approval`](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/docs/rules.md#saved_approval) · setting `settings-1:permissions.allow.2` = `tool: Bash; program: npm`*\n\n---\n\n### Claude Code finding 2\n\n**The `zotero` MCP server in `.mcp.json` starts `uvx` on your computer.** Its tool ID is `pypi:zotero-mcp-server@0.18.1`, pin `exact`. `enableAllProjectMcpServers` in `.claude/settings.json` approves it, so once you trust this folder, an interactive session starts it without asking. `claude -p`, the Agent SDK and cloud sessions start the servers in `.mcp.json` without asking, approved or not. The SDK loads these servers only when `settingSources` includes project settings. If that command or this file were changed, Claude Code could run code you didn't intend.\n\nstay-safe could not determine this project's recorded trust mark. The repository's own approval does not count without exact-folder trust. An interactive session then asks before connecting unless another approval or exception applies.\n\n*How it has gone wrong:* Flaws in other agents let repository settings run commands on collaborators' machines, and a worm wrote itself into an agent's settings so its code ran at every start. Google reported that intruders changed project settings so Claude Code would download a backdoor at startup. [I13](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i13-repository-settings-run-commands-on-collaborators-machines), [I14](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i14-readme-injection-bypassed-a-command-allowlist), [I19](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i19-worm-persisted-through-agent-startup-hooks), [I33](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i33-intruders-changed-claude-code-project-settings-to-download-a-backdoor) (reported, not verified).\n\n*What to do:* To stop Claude Code starting this server in every kind of session, add its name to `disabledMcpjsonServers` in `~/.claude/settings.json` using a text editor. For example, `\"disabledMcpjsonServers\": [\"zotero\"]`. Keep it if you use its tools and trust what it runs.\n\n*Check:* In `.mcp.json`, this server's `command` and `args` are what it runs. If they name a script, check that file too. In a git repository, `git log -p -- .mcp.json` shows who changed it.\n\n*Rule [`configured_program`](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/docs/rules.md#configured_program) · setting `mcp-1:mcpServers.zotero` = `transport: stdio; program: uvx; tool ID: pypi:zotero-mcp-server@0.18.1; pin: exact; approved by enableAllProjectMcpServers in .claude/settings.json once you trust this folder`*\n\n---\n\n### Claude Code finding 3\n\n**Hook 1 can block or change a matching tool call, or approve it without asking you.** Before the tool runs, the hook receives its name and arguments. To see what this hook is set up to do, check the program named in `command` and any rules it uses. Claude Code runs this hook from a project's settings in a `claude -p` run, or when you trusted a parent folder whose trust extends to this folder, without asking you to trust this folder. The hooks in this file, and any project script they run, come from the branch that's checked out. When you check out another branch or a pull request, Claude Code runs that branch's versions with your permissions at the next matching event. Claude Code saves trust per folder, and a reported test found it didn't ask again after a pull added a hook. If that command or this file were changed, Claude Code could run code you didn't intend.\n\n*How it has gone wrong:* Flaws in other agents let repository settings run commands on collaborators' machines, and a worm wrote itself into an agent's settings so its code ran at every start. Google reported that intruders changed project settings so Claude Code would download a backdoor at startup. [I13](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i13-repository-settings-run-commands-on-collaborators-machines), [I14](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i14-readme-injection-bypassed-a-command-allowlist), [I19](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i19-worm-persisted-through-agent-startup-hooks), [I33](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i33-intruders-changed-claude-code-project-settings-to-download-a-backdoor), [I69](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/incidents.md#i69-worm-planted-agent-startup-hooks-in-owners-repositories) (reported, not verified).\n\n*What to do:* If you rely on this hook, move it to your user or managed settings, where this repository can't change it. If you don’t want this program reviewing those calls, remove hook 1 from the first group under `hooks.PreToolUse`.\n\n*Change it, one hook at a time, using a text editor:*\n\n**Hook 1 can run before Claude uses a tool.** Outside Code Mode, Claude Code 2.1.295 or later usually continues to its normal permission checks if this hook fails or times out. With `onFailure` unset, some Windows shell hooks block instead when Git Bash is missing. `\"onFailure\": \"block\"` stops the call instead.\n\n**Where to edit:** `.claude/settings.json`, under `hooks.PreToolUse`, matcher group 1, hook 1.\n\n*Check:* In `.claude/settings.json`, this hook's `command` is what it runs. If it runs a script file, check that file too: changes to the script don't show in `.claude/settings.json`. Find out who wrote them before you trust them. In a git repository, `git log -p -- .claude/` shows who changed the settings and scripts there. Before you check out a branch or pull request you didn't write in an agent session, read its changes to `.claude/` and to the scripts these hooks run. Or review it with project hooks off: set `\"disableAllHooks\": true` in `.claude/settings.local.json`, or pass `--settings '{\"disableAllHooks\": true}'` to `claude -p`. Others using this repository need their own copy of a hook you move. Only managed settings keep a hook running when a project's settings set `\"disableAllHooks\": true` or your organization sets `allowManagedHooksOnly`.\n\n*Rule [`configured_program`](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/docs/rules.md#configured_program) · setting `settings-1:hooks` = `command withheld; PreToolUse: matcher group 1, hook 1; can block, change or approve tool calls; project settings`*\n\n## Claude Code not checked\n\nstay-safe reads only Claude Code settings whose meaning it has checked against Claude Code's docs, and it skips anything it can't read or check rather than guess. Each item says what to do.\n\n**Not checked: `~/.claude`.** ~/.claude was not found; no files in it were inspected.\n\n*What to do:* Check that Claude Code is installed. To check a settings file, replace `./settings.json` with your file's path in this command:\n\n```sh\npython3 -m stay_safe --agent claude --config ./settings.json\n```\n\n---\n\n**Not checked: some allow rules.** stay-safe didn't evaluate allow rules for tools other than `Bash`, `WebFetch` and single MCP servers or tools, such as `Read`, `Write`, `Edit`, `mcp__*` and MCP rules with a partial wildcard.\n\n*What to do:* Review `permissions.allow` yourself.\n\n*File `.claude/settings.json`*\n\n## Claude Code setup\n\n**Settings file `.claude/settings.json` (`settings-1`)**\n- Allow rule 2: `Bash`, starts with `npm`\n- `hooks`: command withheld, PreToolUse: matcher group 1, hook 1; can block, change or approve tool calls, project settings\n- `enableAllProjectMcpServers`: on\n\n**MCP file `.mcp.json` (`mcp-1`)**\n- MCP server `zotero`: stdio, starts `uvx`, tool ID `pypi:zotero-mcp-server@0.18.1`, pin `exact`, approved by `enableAllProjectMcpServers` in `.claude/settings.json` once you trust this folder\n\n## Claude Code sources\n\n- [What each Claude Code setting means, with official evidence](https://github.com/chalkbadger/stay-safe/blob/95d206a54f4ee4cf5320e4698c122de961fb770a/harnesses/claude-code.md) (`harnesses/claude-code.md`)\n\n## What the Claude Code report can't see\n\n- Discovery reads the user settings file, the top-level `mcpServers`, `claudeInChromeDefaultEnabled`, `autoConnectIde` and older `remoteControlAtStartup` in your `.claude.json` and this project's `mcpServers`, `enabledMcpServers` and `disabledMcpServers` there, and `.claude/settings.json` and `.mcp.json` in the current folder. Discovery counts the entries in other projects' `mcpServers` in `.claude.json` without listing their names or paths. It checks `hasTrustDialogAccepted` for this project and counts absolute project keys with a true flag, withholding project paths. It flags broad marks and uses a limited number of metadata checks to count missing marked paths. It opens no files at those paths for this check. Who set the marks and what Claude Code ran are outside this scan. It reads the current folder's `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` and `.claude/AGENTS.md` only for instructions not to push, read `.env` files, edit a folder, delete outside the project or use the network, and no instruction files above it. It does not read the rest of `.claude.json`, `.credentials.json` or extension folders. For other MCP approvals, check `.claude/settings.local.json`, managed settings and command-line flags, which can also approve or reject `.mcp.json` servers. You can also select settings files with --agent claude --config. Startup findings describe configured defaults. Sign-ins, live connections and per-session overrides are outside discovery.\n- Discovery checks user and project settings together. Files selected with --config are independent snapshots.\n- When the project's `.claude/settings.json` has a `SessionStart` hook that runs `node .claude/setup.mjs`, stay-safe also reads `.claude/setup.mjs` to compare it with a known worm loader. It reads no other script a hook names.\n- Claude Code combines permission rules across its settings files. Stay-safe reports where ask and deny rules are configured and which deny rules block a whole tool. For commands that stop programs, push or open pull requests, stay-safe recognizes rules for all shell commands and specific command prefixes. Other matches were not checked.\n- Commands, addresses, paths and other values in rules and settings are withheld, except a first word on stay-safe's program list, the standard project startup commands `true` and `pwd`, the known worm commands `node .claude/setup.mjs` and `node .github/setup.js`, a pre-tool hook command's ending `|| true`, `|| :` or `; exit 0`, and an MCP server's package runner (`npx`, `bunx`, `uvx`, `pipx run` or `docker run`) with the package name and version it runs when they match the registry's own form.\n- Plugin IDs and MCP server package names that stay-safe shows are written as they appear in your files. Plugin and marketplace names and package names can identify a project, a person or an employer, so review them before you share the report.\n- Nothing in the settings files stay-safe reads limits what Claude Code can spend, and stay-safe can't see whether your account has a spend limit. You set one in claude.ai [Settings > Usage](https://claude.ai/settings/usage) on a Pro, Max or Ultra plan, in your organization's [admin settings](https://claude.ai/admin-settings/usage) on a Team or Enterprise plan, as a [workspace spend limit](https://platform.claude.com/docs/en/build-with-claude/workspaces#workspace-limits) in the Claude Console when you pay with an API key, and with your cloud provider's [budget controls](https://code.claude.com/docs/en/costs#cloud-providers) on Amazon Bedrock, Google Cloud or Microsoft Foundry. `--max-budget-usd` and `--max-turns` limit only `claude -p` runs, and stay-safe doesn't read command-line flags.\n- On macOS and Linux, local discovery reads the system `managed-settings.json` and its drop-ins. It checks ownership and mode on those files, `managed-mcp.json` and their folders. ACLs and other access controls remain unchecked. It judges symbolic links by their text and leaves their targets unread. The contents of `managed-mcp.json` remain unread. On macOS it checks the computer-wide configuration profile and leaves per-user profiles unread. Fetched remote settings rank above these local sources. stay-safe can't read remote policy or the server-managed cache. The local documents alone can't establish which policy Claude Code applies or whether a hook ran.\n\n---\n\nMade by stay-safe `95d206a` · report format 3 · [Report a problem or suggest an idea](https://github.com/chalkbadger/stay-safe/issues/new/choose)\n2 things not checked. See Claude Code not checked in the report.";
+const escapeHtml=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+// Inline Markdown in a report line: `code` and **bold** only.
+const reportLine=t=>escapeHtml(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');
+// The hero panel quotes the report's own summary and one finding, verbatim.
+function reportPanel(){
+  const lines=sampleReport.split('\n');
+  const at=text=>lines.find(l=>l.startsWith(text));
+  // Finding 3 (the hook) leads; the other two stay quieter.
+  const items=['1. ','2. ','3. '].map(at).map(l=>{const n=parseInt(l,10);
+    return '<li value="'+n+'"'+(n===3?' class="lead-finding"':'')+'>'+reportLine(l.replace(/^\d\. \[(.+)\]\(#[^)]+\)$/,'$1'))+'</li>';}).join('');
+  const action=at('*What to do:* If you rely on this hook').replace('*What to do:* ','').split('. ')[0]+'.';
+  return '<aside class="report-panel" aria-label="Sample stay-safe report"><p class="panel-head">Sample report <span>stay-safe 0.3.4, Claude Code</span></p>'+
+    '<p class="panel-count">'+reportLine(at('3 findings'))+'</p><ol>'+items+'</ol>'+
+    '<div class="panel-finding"><p class="panel-group">Recommended</p><p>'+reportLine(action)+'</p></div>'+
+    '<a class="panel-more" href="#report">View full report</a></aside>';
+}
+// The sample report as a readable page, rendered from the stored real report: no Markdown syntax, URLs or anchors in the readable view.
+const plainLine=t=>escapeHtml(t).replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'$1').replace(/`([^`]+)`/g,'<code>$1</code>');
+function reportSections(){
+  const blocks={}, order=[];let name='';
+  for(const line of sampleReport.split('\n')){
+    const head=line.match(/^##+ (.+)$/);
+    if(head){name=head[1];order.push(name);blocks[name]=[];continue;}
+    if(name)blocks[name].push(line);
+  }
+  return {blocks,order};
+}
+// Paragraphs of a block, dropping rule lines (setting IDs and links), code fences and separators.
+function paragraphs(lines){
+  const out=[];let fence=false, para=[];
+  const flush=()=>{if(para.length)out.push(para.join(' '));para=[];};
+  for(const l of lines){
+    if(l.startsWith('```')){fence=!fence;flush();continue;}
+    if(fence)continue;
+    if(!l.trim()||l==='---'){flush();continue;}
+    if(/^\*Rule \[/.test(l)||/^\*File `/.test(l))continue;
+    para.push(l);
+  }
+  flush();return out;
+}
+function reportPage(){
+  const lines=sampleReport.split('\n');
+  const {blocks,order}=reportSections();
+  const findings=order.filter(n=>/^Claude Code finding \d+$/.test(n)).map(n=>{
+    const ps=paragraphs(blocks[n]);
+    const title=ps[0].match(/^\*\*(.+?)\*\*/)[1];
+    const rest=[ps[0].replace(/^\*\*.+?\*\*\s*/,''),...ps.slice(1)].filter(Boolean);
+    const todo=rest.find(p=>p.startsWith('*What to do:*'));
+    return '<details class="report-finding-item"><summary><span class="finding-n">'+n.replace('Claude Code finding ','')+'</span>'+plainLine(title)+'</summary>'+
+      (todo?'<p class="recommended"><strong>Recommended:</strong> '+plainLine(todo.replace('*What to do:* ',''))+'</p>':'')+
+      rest.filter(p=>p!==todo).map(p=>'<p>'+plainLine(p)+'</p>').join('')+'</details>';
+  }).join('');
+  const notChecked=paragraphs(blocks['Claude Code not checked']||[]).filter(p=>p.startsWith('**Not checked')).map(p=>'<li>'+plainLine(p.replace(/^\*\*Not checked: /,'**'))+'</li>').join('');
+  const summary='<p class="lead">'+plainLine(lines.find(l=>/^\d+ findings/.test(l)))+'</p><p>'+plainLine(lines.find(l=>l.startsWith('stay-safe read your')))+'</p>';
+  const body=summary+section('Findings',findings,'report-findings')+section('What wasn’t checked','<ul>'+notChecked+'</ul>')+
+    '<details class="raw-report"><summary>View raw Markdown</summary><pre><code>'+escapeHtml(sampleReport)+'</code></pre></details>';
+  const side=section('About this sample','<p>stay-safe 0.3.4 run on a sample project with a Bash allow rule, an MCP server pinned to zotero-mcp-server 0.18.1 and a Bash hook with no onFailure setting.</p>'+link('#install','Check my agent'));
+  return layout('Sample report',body,side,crumb('Home','#home'));
+}
+function builders(focus='',query=''){
+  const list=(key,html)=>'<div'+(key===focus?' id="results" aria-live="polite"':'')+'>'+html+'</div>';
+  const filtered=focus&&query;
+  const onHome=!focus||focus==='badges'&&!query;
+  const shown=key=>builderParts.includes(key)&&(!filtered||key===focus);
+  const byDate=items=>[...items].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+  const parts={
+    checks:()=>part('checks','Warnings, safeguards and tested limits','<p class="section-lead">The tested limits are other tools that enforce rules.</p>'+checks()),
+    badges:()=>part('badges','Tested limits in detail',fromResearch('Each badge comes from an assay in','#questions/tested','Research.')+
+      strengthLegend()+
+      '<p class="meta">A badge covers one claim in the tested version and setup. '+link(rules+'#states','Badge status definitions')+'</p>'+
+      list('badges',badgeRows(focus==='badges'?query:'','h3'))),
+    warnings:()=>part('warnings','Known ways agents overstep',fromResearch('Each warning starts from an incident or assay in','#questions','Research.')+list('warnings',warningRows(focus==='warnings'?query:'','h3'))),
+    tools:()=>part('tools','Find your agent or tool','<p class="proposed">MCP servers are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p>'+list('tools',toolRows(focus==='tools'?query:'','h3'))),
+    incidents:()=>part('incidents','When agents went off script',fromResearch('The latest reports from','#questions/reports','all incidents in Research.')+byDate(cases.filter(q=>!q.tested)).slice(0,3).map(q=>questionRow(q,'h3')).join('')),
+    toolmakers:()=>part('toolmakers','Building a tool for other builders?',snippets([link('https://assay.chalkbadger.com/WHY.html','Why we test your tool'),link('#propose','Request a test'),link(rules+'#showing-your-badge','Badge guidelines')]))
+  };
+  const body=builderParts.filter(shown).map(key=>parts[key]()).join('');
+  if(onHome){
+    // One hand-drawn chalk mark, used once: a rough underline under “without asking.”
+    const chalk='<svg class="chalk-line" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+
+      '<path d="M3 14 C 38 9, 71 16, 104 11 S 170 7, 203 12 S 262 15, 297 8" />'+
+      '<path class="chalk-line-2" d="M9 17 C 52 13, 96 19, 141 14 S 222 12, 289 13" /></svg>';
+    const reports=cases.filter(q=>!q.tested).length, tests=Object.values(assays).length, open=warnings.filter(w=>w.status==='Open');
+    const counts='<p class="credibility">'+[link('#questions/reports',textCount(reports,'reported incident')),link('#questions/tested',textCount(tests,'published test')),link('#warnings',textCount(open.length,'open warning'))].join(' · ')+'</p>';
+    const hero='<section class="band band-slate hero"><div class="band-inner hero-inner"><div class="hero-grid"><div class="hero-copy">'+
+      '<p class="eyebrow">stay-safe by chalkbadger</p>'+
+      '<h1>Know what your agent can do <span class="chalk-mark">without asking.'+chalk+'</span></h1>'+
+      '<p class="lead">stay-safe inspects your coding agent’s settings, flags risky permissions and known problems with the tools you use, and <strong>runs entirely on your machine</strong>.</p>'+
+      '<p class="hero-actions"><a class="button primary" href="#install">Check my agent</a><a class="button secondary" href="#report">View full report</a></p>'+
+      '<p class="hero-meta">Works with Claude Code and Codex · '+link(staySafe,'View source')+'</p></div>'+reportPanel()+'</div>'+counts+
+      install()+'</div></section>';
+    const band=(cls,html)=>'<div class="band '+cls+'"><div class="band-inner">'+html+'</div></div>';
+    // When agents overstep: three incidents from editorial.problem: headline, subhead, one line and its source.
+    const incident=({finding,headline,subhead,line})=>{const q=findQuestion(finding);
+      return '<li><a class="incident-headline" href="'+questionUrl(q)+'">'+headline+'</a><strong class="incident-subhead">'+subhead+'</strong>'+
+        '<span>'+line+'</span><a class="source-link" href="'+sourceUrl(q)+'">'+sourceName(q)+'</a></li>';};
+    const overstep='<section class="overstep" id="builders-overstep" aria-labelledby="overstep-title"><h2 id="overstep-title">When agents overstep</h2><ul class="evidence">'+problem.map(incident).join('')+'</ul>'+
+      '<p class="more-link">'+link('#questions/reports','Explore all '+reports+' reported incidents →')+'</p><p class="closing-line"><span class="chalk-soft">Instructions ask. Limits enforce.<svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 8 C 60 4, 120 10, 180 6 S 260 5, 298 7" /></svg></span></p></section>';
+    const step=(title,count,note)=>'<li><strong>'+title+'</strong>'+(note?'<span class="step-note">'+note+'</span>':'')+(count?'<span>'+count+'</span>':'')+'</li>';
+    const how='<section class="how" aria-labelledby="how-title"><h2 id="how-title">How we investigate</h2><ol class="how-steps">'+
+      step('Investigate incidents',link('#questions/reports',textCount(reports,'reported incident')))+
+      // No count until the data records which incidents were reproduced.
+      step('Reproduce failures','','We rerun the reported setup to see what actually happens.')+
+      step('Test safeguards',link('#questions/tested',textCount(tests,'published test')))+
+      step('Check your agent',link('#install','Runs on your machine'))+'</ol></section>';
+    // Risks we've investigated: one row per open warning (risk, tool, what you can do), from the data.
+    const rows=open.map(w=>'<tr><th scope="row">'+link(warningUrl(w),w.riskCategory||warningName(w))+'</th><td data-label="Affected tool">'+(toolsIndex[w.tool]?.name||warningName(w))+'</td><td data-label="What you can do">'+link(warningUrl(w)+'/do',w.safeguard||w.action)+'</td></tr>').join('');
+    const featured=featuredTests.map(id=>Object.values(assays).find(a=>a.id===id)).filter(a=>a&&a.badge?.status==='Current');
+    const testChip=a=>{const enforced=a.badge.kind!=='Pattern';
+      return '<a class="tile chip-tile" href="'+a.url+'" data-kind="'+(enforced?'Boundary':'Pattern')+'" data-tool="'+a.tool+'"><span class="tile-logo" aria-hidden="true"></span><span class="tile-name">'+toolsIndex[a.tool].name+'</span><span class="tile-detail">'+a.badge.message.split(' · ')[0]+'</span><span class="visually-hidden"> ('+(enforced?'Enforced':'Guarded')+')</span></a>';};
+    const risks='<section class="risks" id="builders-checks-home" aria-labelledby="risks-title"><h2 id="risks-title">Risks we’ve investigated</h2>'+
+      '<div class="table-wrap"><table class="risk-table"><thead><tr><th scope="col">Risk</th><th scope="col">Affected tool</th><th scope="col">What you can do</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<p class="more-link">'+link('#risks','Explore all warnings and safeguards →')+'</p></section>'+
+      '<section class="tested" id="builders-tested" aria-labelledby="tested-title"><h3 id="tested-title">Tested safeguards</h3>'+
+      strengthLegend()+
+      '<div class="tiles">'+featured.map(testChip).join('')+'</div><p class="more-link">'+link('#tools','See all tested tools →')+'</p></section>';
+    // Latest research: a short question and its result where the data has them, else the full title.
+    const card=q=>'<article class="brief"><h3>'+link(questionUrl(q),q.homeQuestion&&!archived(q)?q.homeQuestion:headline(q))+'</h3>'+
+      (q.homeResult&&!archived(q)?'<p>'+q.homeResult+'</p>':'')+'<p class="meta">'+(q.tested?'Test':q.kind||'Report')+', '+(q.date||'date unknown')+'</p></article>';
+    const latest='<section class="latest" id="builders-latest" aria-labelledby="latest-title"><h2 id="latest-title">Latest research</h2><div class="briefs">'+byDate(cases).slice(0,3).map(card).join('')+'</div>'+
+      '<p class="more-link">'+link('#research','All research →')+'</p></section>';
+    const cta='<section class="cta" aria-labelledby="cta-title"><h2 id="cta-title">See what your agent can do without asking.</h2><p><a class="button primary" href="#install">Check my agent</a></p></section>';
+    return '<div class="home">'+hero+band('band-paper',overstep)+band('band-chalk band-how',how)+band('band-paper',risks)+band('band-chalk',latest)+
+      '<section class="band band-slate hero band-cta"><div class="band-inner">'+cta+'</div></section></div>';
+  }
+
+
+  const side=section('Does this affect me?','<p>Check the version, permissions and project files in each warning. This page cannot inspect your installation.</p>'+link('#settings','How to check my settings'))+
+    section('Reading the list','<p>A badge covers one tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means neither appears here.</p>'+link('#badges','Limits that hold'))+
+    section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests'),link(rules+'#showing-your-badge','How to display a badge')]))+
+    privateReport();
+  return layout('More for builders',body,side,crumb('Home','#home'));
 }
 function followups(q){
   if(archived(q))return '';
@@ -349,7 +548,7 @@ function incidentBody(q){
     section('What to check next','<p>'+q.action+'</p>','practical');
   if(!i)return lead+guidance;
   const record='<p>'+i.what+'</p>';
-  const original=lead?'<details class="archive"><summary>Stay Safe report · '+q.incidentId+'</summary>'+record+'</details>':record;
+  const original=lead?'<details class="archive"><summary>Stay Safe report '+q.incidentId+'</summary>'+record+'</details>':record;
   const condition='<section class="condition"><div class="meta">'+evidenceLabels[i.confidence]+'</div>'+
     '<h2>'+i.control+'</h2><p>'+i.condition+'</p></section>';
   const repair=i.repair?section(q.incidentId==='I37'?'Proposed repair':'What changed','<p>'+i.repair+'</p>'):'';
@@ -364,7 +563,7 @@ function assayBody(q,a){
 function singleQuestion(q){
   const a=assays[q.tested], past=archived(q);
   const refs=(q.refs||[]).map(([name,url])=>link(url,name));
-  if(q.curated)refs.unshift(link(q.curated,'Stay Safe · '+(q.incidentId||'Incident record')));
+  if(q.curated)refs.unshift(link(q.curated,'Stay Safe '+(q.incidentId||'incident record')));
   if(a)refs.push(...assaySources(a));
   const setup=a?.setup||q.incident?.harness;
   const tools=reportedTools(q).map(toolLink);
@@ -373,36 +572,32 @@ function singleQuestion(q){
     tools.join(', ')+(setup?'<p class="meta">'+setup+'</p>':'')+limits):'')+
     (a?.badge?section('Badge',link(badgeUrl(a.id),a.badge.status)+(past?'':'<p class="meta">'+a.badge.message+'</p>')):'')+
     (refs.length?section('Sources',snippets(refs),'sources'):'');
-  const before='<p class="crumb">'+link('#questions','Findings')+' / '+link(listingUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
+  const before='<p class="crumb">'+link('#questions','Research')+' / '+link(listingUrl(q.topic),topics[q.topic])+'</p>'+credit(q);
   const anchors=['sources',...(q.legacy||[]),...(a?['test']:[])].map(key=>'<span class="anchor" tabindex="-1" id="reply-'+key+'"></span>').join('');
-  const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning · '+w.title)+'</p>').join('');
+  const alerts=warnings.filter(w=>w.status==='Open'&&w.related?.includes(q.id)).map(w=>'<p class="related-warning">'+warnLink(w,'Warning: '+w.title)+'</p>').join('');
   const body=anchors+(a?assayBody(q,a):incidentBody(q))+alerts+followups(q);
   return layout(headline(q),body,side,before);
 }
-function toolRows(query){
+function toolRows(query,tag='h2'){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const matches=Object.entries(toolsIndex).filter(([id,t])=>{
-    const fields=[id,t.name,t.repo,t.url,t.focus,...toolStatus(id).map(s=>s.replace(/<[^>]+>/g,''))].join(' ').toLowerCase();
+    const held=testIds(id).filter(n=>assays[n].badge?.status==='Current').map(n=>badgeGroups[assays[n].badge.group]);
+    const fields=[id,t.name,t.repo,t.url,t.focus,...held,...toolStatus(id).map(s=>s.replace(/<[^>]+>/g,''))].join(' ').toLowerCase();
     return words.every(w=>fields.includes(w));
   });
   const list=matches.map(([id,t])=>{
     const count=actualReports(id).length;
     const meta=[...toolStatus(id),count?textCount(count,'report'):''].filter(Boolean);
-    return '<article class="entry tool"><h2>'+link(toolUrl(id),t.name)+'</h2><p>'+t.focus+'</p><div class="byline">'+meta.map(s=>'<span>'+s+'</span>').join('')+'</div></article>';
+    return '<article class="entry tool"><'+tag+'>'+link(toolUrl(id),t.name)+'</'+tag+'><p>'+t.focus+'</p><div class="byline">'+meta.map(s=>'<span>'+s+'</span>').join('')+'</div></article>';
   }).join('');
-  return (words.length?'<p class="found">'+textCount(matches.length,'tool')+' · '+link('#tools','Show all tools')+'</p>':'')+
+  return (words.length?'<p class="found">'+textCount(matches.length,'tool')+'. '+link('#tools','Show all tools')+'</p>':'')+
     (list||'<p>No matching tools.</p>');
-}
-function toolDirectory(){
-  return layout('Tools','<p class="proposed">MCP servers are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p><div id="results" aria-live="polite">'+toolRows('')+'</div>',
-    section('Reading the list','<p>A badge covers one tested claim. A warning names a risk in a particular setup. A tool can have both. Unchecked means neither appears here.</p>')+
-    warningIndex(warnings.filter(w=>!w.tool))+section('For toolmakers',snippets([link('#about','Why we test tools'),link('#propose','Request a test'),link(proposedTests,'Proposed tests')])));
 }
 // A maker whose tool holds a current badge, not yet in its README, gets the badge instead of a request form.
 function makerBox(id){
   const current=testIds(id).map(n=>assays[n]).filter(a=>a.badge?.status==='Current');
   if(!current.length||current.some(a=>a.placement))return '';
-  const badges=current.map(a=>'<div class="claim"><p>'+link(a.url,a.id)+' · '+link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')+'</p>'+
+  const badges=current.map(a=>'<div class="claim">'+snippets([link(a.url,a.id),link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')])+''+
     '<pre><code>'+badgeMarkdown(a)+'</code></pre><p class="meta">'+a.badge.caption+'</p></div>').join('');
   return section('Are you the maker?','<p>Please review our '+(current.length===1?'result':'results')+'. Tell us what we got wrong, what we missed and what your users want tested next.</p>'+badges+
     '<p>When you ship a new release, we rerun the assay on it. When it holds, the badge moves to the new version. When it fails, we tell you first.</p>'+
@@ -414,7 +609,7 @@ function singleTool(id){
   const findings=reports.length?section('Incident reports',reports.map(q=>questionRow(q,'h3')).join('')):'';
   const results=tests.length?section('Assays',tests.map(n=>{
     const a=assays[n],q=findingFor(a);
-    const title=activeResult(a)?a.heading:a.id+' · '+a.badge.status;
+    const title=activeResult(a)?a.heading:a.id+' ('+a.badge.status+')';
     return '<article class="entry record">'+line([link(a.url,a.id),a.tester,a.badge&&link(badgeUrl(a.id),a.badge.status)])+
       '<h3>'+link(q?questionUrl(q):a.url,title)+'</h3><p class="meta">'+a.setup+'</p>'+
       (!activeResult(a)?link(a.history,'Test history'):'')+'</article>';
@@ -423,12 +618,15 @@ function singleTool(id){
     (makerBox(id)||section('Contribute',snippets([link('#propose/'+id,'Request a test'),link('#contribute/tools/'+id,'Contribute an assay')])));
   return layout(t.name,line(toolStatus(id))+warningsHere+results+findings,side,crumb('Tools','#tools'));
 }
+// Mike's About wording, also quoted on the home page.
+const oneDay='Then one day, something unexpected happens. All our tokens are spent overnight. Our files are deleted. A message is sent without our review.';
+const twoThings='Asking an agent to follow a rule and knowing it can’t break that rule are two very different things.';
 function about(){
   const fund=issueUrl(publicIssues+'/new','Fund a test: ',[],['Tool or claim to test','Why it matters to you','Budget, if you have one in mind']).replaceAll('&','&amp;');
-  const row=(name,links)=>'<li><strong>'+name+':</strong> '+links.join(' · ')+'</li>';
+  const row=(name,links)=>'<li><strong>'+name+':</strong> '+links.join(', ')+'</li>';
   const body='<p class="lead">Every day, we rely more on AI agents. We hand them our code, our secrets, our accounts and our private messages.</p>'+
-    '<p>Then one day, something unexpected happens. All our tokens are spent overnight. Our files are deleted. A message is sent without our review.</p>'+
-    '<p>We discover that asking an agent to follow a rule and knowing it can’t break that rule are two very different things.</p>'+
+    '<p>'+oneDay+'</p>'+
+    '<p>We discover that '+twoThings[0].toLowerCase()+twoThings.slice(1)+'</p>'+
     '<p>So we hold back on what we ask it to do.</p>'+
     '<p>What if we could trust our agents with more?</p>'+
     '<p>An off switch we know will work. A read-only permission that prevents changes. A secret that stays secret.</p>'+
@@ -444,13 +642,12 @@ function about(){
       '<p>Until finally, we spend less time worrying about what our agents might do and more time imagining what we could do together.</p>')+
     section('Join us','<ul class="join">'+
       row('Use agents',[link('#settings','Check my settings'),link('#ask','Ask for advice'),link('#incident','Report an incident')])+
-      row('Build tools',[link('#tools','Find a tool'),link('#propose','Request a test'),link('#toolmakers','Claim a badge')])+
       row('Test our work',[link('#badges','Replicate a test'),link('#badges','Challenge a result'),link('#contribute','Propose a test')])+
       row('Support the work',[link(gh+'chalkbadger','Contribute code'),link(fund,'Fund an independent test')])+'</ul>')+
     '<section class="section"><p>chalkbadger is an open-source, self-funded project led by AI safety researcher Mike Weiksner ('+link(gh+'weiks','@weiks')+'). Anyone can fund an independent test. Payment never changes the result. '+link(rules+'#independence-and-money','Funding and independence')+'</p></section>';
   const side='<section class="section callout" id="toolmakers-section"><h2>Building a tool that keeps agents safe?</h2>'+
     '<p>Help us turn the failure modes you’ve discovered into tests every toolmaker can use.</p>'+
-    '<p>'+[link('#propose','Request a test'),link('#contribute','Propose a test'),link('#tools','Claim a badge')].join(' · ')+'</p>'+
+    '<p>'+[link('#propose','Request a test'),link('#contribute','Propose a test'),link('#tools','Claim a badge')].join(', ')+'</p>'+
     '<ul>'+
       '<li><strong>Review our results.</strong> Tell us what we got wrong, what we missed and what your users want tested next. '+link(gh+'chalkbadger/assay/issues/new','Open an issue')+' that names the assay ID.</li>'+
       '<li><strong>Claim your badge.</strong> '+link('#tools','Find your tool')+' to copy it, and put it next to the feature it covers. '+link(rules+'#showing-your-badge','Badge guidelines')+'</li>'+
@@ -535,14 +732,14 @@ function submission(parts){
     other='';
   }
   body+=publicDraft(title+(context?' — '+context:''),[context,pageLink,source,prompt],template);
-  const back=type==='ask'?'':warning?crumb('Warnings','#warnings'):!q&&(type==='propose'||tool)?crumb('Tools','#tools'):crumb('Findings','#questions');
+  const back=type==='ask'?'':warning?crumb('Warnings','#warnings'):!q&&(type==='propose'||tool)?crumb('Tools','#tools'):crumb('Research','#questions');
   return layout(title,ref+(prompt?'<p class="specific">'+prompt+'</p>':'')+body,other,back);
 }
 function settingsPage(){
   return layout('What do my settings allow?',
     '<p class="lead">Stay Safe reads Claude Code and Codex settings, saved approvals and project instructions on your machine.</p>'+
-    section('Check locally','<p>On macOS or Linux with Python 3.9+ and pipx, run these commands from the project folder. Stay Safe reads the settings without running the tools or changing their permissions.</p><pre>pipx install stay-safe==0.3.3\nstay-safe</pre>'+snippets([link(gh+'chalkbadger/stay-safe#install-from-pypi','Installation guide'),link(catalog+'docs/example-report.md','Sample report')]))+
-    section('Compare with a test','<p>Check whether the version, permissions and route match. An installation can also depend on something outside the settings file.</p>'+link('#questions/proof','Prismor’s enrollment test')),'',crumb('Findings','#questions'));
+    section('Check locally','<p>On macOS or Linux with uv, run this from the project folder. Stay Safe reads the settings without running the tools or changing their permissions.</p><pre>uvx --python 3.11 stay-safe@0.3.4</pre>'+snippets([link(gh+'chalkbadger/stay-safe#install-from-pypi','Installation guide'),link(catalog+'docs/example-report.md','Sample report')]))+
+    section('Compare with a test','<p>Check whether the version, permissions and route match. An installation can also depend on something outside the settings file.</p>'+link('#questions/proof','Prismor’s enrollment test')),'',crumb('Builders','#home'));
 }
 
 const search=document.querySelector('#search');
@@ -555,9 +752,9 @@ function render(focus=true){
   let page, nav=tab, listing=false;
   if(tab==='questions'&&q)page=singleQuestion(q);
   else if(tab==='warnings'&&id)page=singleWarning(id);
-  else if(tab==='warnings'){page=warningDirectory();listing=true;}
-  else if(tab==='badges'){page=badgeDirectory();listing=true;}
-  else if(tab==='tools'){listing=!id||!Object.hasOwn(toolsIndex,id);page=listing?toolDirectory():singleTool(id);}
+  else if(tab==='warnings'||tab==='badges'||(tab==='tools'&&!Object.hasOwn(toolsIndex,id||''))){page=builders(tab,term());listing=true;}
+  else if(tab==='tools')page=singleTool(id);
+  else if(['builders','toolmakers','incidents','limits','risks'].includes(tab))page=builders(tab==='builders'?'warnings':tab);
   else if(tab==='reproduce'||tab==='challenge'){
     page=resultResponse(tab,id);
     nav='badges';
@@ -568,8 +765,10 @@ function render(focus=true){
   }else if(tab==='participate')page=participate(q);
   else if(tab==='suggest')page=repositorySuggestion();
   else if(tab==='settings')page=settingsPage();
-  else if(tab==='about'||tab==='toolmakers'){page=about();nav='about';}
-  else {page=home();nav='questions';listing=true;}
+  else if(tab==='about'){page=about();nav='about';}
+  else if(tab==='report'||tab==='sample-report'){page=reportPage();nav='report';}
+  else if(['questions','research','findings'].includes(tab)){page=research();nav='questions';listing=true;}
+  else {page=builders();nav='builders';}
   main.innerHTML=page;
   const contribute=document.getElementById('participate-link');
   if(contribute)contribute.setAttribute('href',tab==='questions'&&q?'#participate/'+q.id:'#participate');
@@ -582,11 +781,16 @@ function render(focus=true){
   const askHref=tab==='questions'&&q?'#ask/'+q.id:
     tab==='tools'&&Object.hasOwn(toolsIndex,id)?'#ask/tools/'+id:
     tab==='ask'?location.hash:'#ask';
+  // Findings live under Research; tools, badges and warnings under Builders.
+  nav={questions:'research',tools:'builders',badges:'builders',warnings:'builders',toolmakers:'builders',incidents:'builders',limits:'builders',risks:'builders',report:'builders','sample-report':'builders',home:'builders',install:'builders'}[nav]||nav;
+  // The same menu and logo on every page: the logo goes home; stay-safe, Research, About, Ask for advice.
   document.querySelectorAll('[data-tab]').forEach(a=>{
     if(a.dataset.tab==='ask')a.setAttribute('href',askHref);
     if(a.dataset.tab===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
-  const answer=tab==='questions'&&q&&key&&document.getElementById('reply-'+key)||tab==='toolmakers'&&document.getElementById('toolmakers-section');
+  const target={badges:'tested',limits:'badges',risks:'checks'}[tab]||tab;
+  const section=!id&&!search.value&&(document.getElementById('builders-'+target)||tab==='install'&&document.getElementById('install'));
+  const answer=tab==='questions'&&q&&key&&document.getElementById('reply-'+key)||tab==='warnings'&&key==='do'&&document.getElementById('reply-do')||section;
   if(answer){answer.focus({preventScroll:true});answer.scrollIntoView({block:'start'});}
   else if(focus){main.focus({preventScroll:true});window.scrollTo(0,0);}
 }
@@ -595,10 +799,11 @@ function filterRows(save=true){
   const {topic,view}=viewState();
   const query=search.value;
   const suffix=query?'?q='+encodeURIComponent(query):'';
-  const results=document.getElementById('results');
-  if(!results)return;
   const directory=['tools','warnings','badges'].includes(tab);
-  results.innerHTML=tab==='tools'?toolRows(query):tab==='warnings'?warningRows(query):tab==='badges'?badgeRows(query):rowList(view,query,topic,save?1:pageNumber());
+  const results=document.getElementById('results');
+  if(!results&&!directory)return;
+  if(directory)main.innerHTML=builders(tab,query);
+  else results.innerHTML=rowList(view,query,topic,save?1:pageNumber());
   if(save&&location.protocol!=='file:')history.replaceState(null,'',(directory?'#'+tab:listingUrl(topic,view))+suffix);
   const extras=main.querySelector('.home-extras');
   if(extras)extras.hidden=!!query;
@@ -606,6 +811,19 @@ function filterRows(save=true){
 }
 main.addEventListener('input',e=>{
   if(e.target.id==='repo-link')e.target.setCustomValidity('');
+});
+// The install switch shows the line for the chosen agent.
+main.addEventListener('click',e=>{
+  const copy=e.target.closest&&e.target.closest('[data-copy]');
+  if(copy){
+    const row=copy.parentElement, text=row.dataset.copyText||row.querySelector('pre').textContent;
+    navigator.clipboard?.writeText(text).then(()=>{copy.textContent='Copied';setTimeout(()=>{copy.textContent='Copy';},1600);});
+    return;
+  }
+  const button=e.target.closest&&e.target.closest('[data-agent]');
+  if(!button)return;
+  main.querySelectorAll('[data-agent]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  main.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=p.dataset.panel!==button.dataset.agent;});
 });
 main.addEventListener('submit',e=>{
   const form=e.target;
