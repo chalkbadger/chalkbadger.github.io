@@ -622,3 +622,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 @media(max-width:50rem){.overstep .evidence{grid-template-columns:1fr;gap:18px}}
 .footcols a.with-icon{display:inline-flex;align-items:center;gap:6px}
 .gh-mark{width:1em;height:1em;flex:none}
+/* When agents overstep: headline, subhead, text; rows line up across the three columns. */
+.overstep .evidence{grid-template-rows:auto auto auto auto;row-gap:0}
+.overstep .evidence li{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:6px;align-content:start}
+.incident-headline{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,4.4vw,3.4rem);line-height:1;letter-spacing:-.04em;color:var(--ink);text-decoration:none;justify-self:start;
+ background:linear-gradient(transparent 78%,rgba(201,180,106,.42) 78%,rgba(201,180,106,.42) 92%,transparent 92%)}
+.incident-headline:hover{color:var(--green)}
+.overstep .incident-subhead{font-family:var(--display);font-size:1.2rem;line-height:1.2}
+.overstep .source-link{justify-self:start}
+@media(max-width:50rem){.overstep .evidence li{grid-row:auto;display:flex}}
+.overstep .evidence strong.incident-subhead{font-size:1.15rem;line-height:1.25}

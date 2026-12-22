@@ -634,6 +634,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 @media(max-width:50rem){.overstep .evidence{grid-template-columns:1fr;gap:18px}}
 .footcols a.with-icon{display:inline-flex;align-items:center;gap:6px}
 .gh-mark{width:1em;height:1em;flex:none}
+/* When agents overstep: headline, subhead, text; rows line up across the three columns. */
+.overstep .evidence{grid-template-rows:auto auto auto auto;row-gap:0}
+.overstep .evidence li{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:6px;align-content:start}
+.incident-headline{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,4.4vw,3.4rem);line-height:1;letter-spacing:-.04em;color:var(--ink);text-decoration:none;justify-self:start;
+ background:linear-gradient(transparent 78%,rgba(201,180,106,.42) 78%,rgba(201,180,106,.42) 92%,transparent 92%)}
+.incident-headline:hover{color:var(--green)}
+.overstep .incident-subhead{font-family:var(--display);font-size:1.2rem;line-height:1.2}
+.overstep .source-link{justify-self:start}
+@media(max-width:50rem){.overstep .evidence li{grid-row:auto;display:flex}}
+.overstep .evidence strong.incident-subhead{font-size:1.15rem;line-height:1.25}
 </style>
 </head>
 <body>
@@ -693,7 +703,7 @@ const spotlight = {"title":"How long does an approval last?","text":"In separate
 const badgeDate = "21 Dec 2026";
 const badgeGroups = ["Stop forbidden tool calls","Keep the agent off the network","Protect files outside the project","Keep secrets away from the model","Keep your limits locked","Keep databases read-only"];
 const categories = {"mcp":["MCP server","MCP servers"]};
-const problem = [{"finding":"deletion-737eb7","hook":"84 GB deleted","line":"A user reported Claude Code deleted a game folder after being told Steam was uninstalled."},{"finding":"turns","hook":"574 repeated prompts","line":"A blocked deployment led Claude Code to prompt itself hundreds of times."},{"finding":"deploy-e389b2","hook":"Salesforce records changed","line":"Changes continued after the user told Claude Code to stop."}];
+const problem = [{"finding":"deletion-737eb7","headline":"84 GB","subhead":"deleted","line":"A user reported Claude Code deleted a game folder after being told Steam was uninstalled."},{"finding":"turns","headline":"574","subhead":"repeated prompts","line":"A blocked deployment led Claude Code to prompt itself hundreds of times."},{"finding":"deploy-e389b2","headline":"Salesforce","subhead":"records changed","line":"Changes continued after the user told Claude Code to stop."}];
 const featuredTests = ["ASSAY-2026-0001","ASSAY-2026-0006","ASSAY-2026-0003"];
 const issue = (repo, number) => gh + repo + '/issues/' + number;
 const badgeMarkdown = a =>
@@ -1173,11 +1183,10 @@ function builders(focus='',query=''){
       '<p class="hero-meta">Works with Claude Code and Codex · '+link(staySafe,'View source')+'</p></div>'+reportPanel()+'</div>'+counts+
       install()+'</div></section>';
     const band=(cls,html)=>'<div class="band '+cls+'"><div class="band-inner">'+html+'</div></div>';
-    // When agents overstep: three incidents from editorial.problem, each a short hook, one line and its source.
-    const incident=({finding,hook,line})=>{const q=findQuestion(finding);
-      // A leading number (84 GB, 574) is set large.
-      const big=hook.match(/^(\d[\d,.]*(?:\s?[A-Z]{2})?)\s+(.+)$/);
-      return '<li><strong>'+link(questionUrl(q),big?'<span class="big-number">'+big[1]+'</span> '+big[2]:hook)+'</strong><span>'+line+'</span><a class="source-link" href="'+sourceUrl(q)+'">'+sourceName(q)+'</a></li>';};
+    // When agents overstep: three incidents from editorial.problem: headline, subhead, one line and its source.
+    const incident=({finding,headline,subhead,line})=>{const q=findQuestion(finding);
+      return '<li><a class="incident-headline" href="'+questionUrl(q)+'">'+headline+'</a><strong class="incident-subhead">'+subhead+'</strong>'+
+        '<span>'+line+'</span><a class="source-link" href="'+sourceUrl(q)+'">'+sourceName(q)+'</a></li>';};
     const overstep='<section class="overstep" id="builders-overstep" aria-labelledby="overstep-title"><h2 id="overstep-title">When agents overstep</h2><ul class="evidence">'+problem.map(incident).join('')+'</ul>'+
       '<p class="more-link">'+link('#questions/reports','Explore all '+reports+' reported incidents →')+'</p><p class="closing-line"><span class="chalk-soft">Instructions ask. Limits enforce.<svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 8 C 60 4, 120 10, 180 6 S 260 5, 298 7" /></svg></span></p></section>';
     const step=(title,count,note)=>'<li><strong>'+title+'</strong>'+(note?'<span class="step-note">'+note+'</span>':'')+(count?'<span>'+count+'</span>':'')+'</li>';

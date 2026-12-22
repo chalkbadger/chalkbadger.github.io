@@ -254,12 +254,12 @@ export function readContent(dir = 'content') {
   const editorial = read(dir, 'editorial');
   onlyFields(editorial, 'badgeDate badgeGroups topics spotlight categories problem featuredTests', 'editorial');
   const { badgeDate, badgeGroups, topics, spotlight, categories, problem, featuredTests } = editorial;
-  // The home page's three incidents: a short hook and one line each, linking to the finding and its source.
+  // The home page's three incidents: a big headline, a subhead and one line each, linking to the finding and its source.
   assert(Array.isArray(problem) && problem.length === 3, 'editorial.problem lists three incidents');
   unique(problem.map(item => item.finding), 'problem findings');
   for (const item of problem) {
-    onlyFields(item, 'finding hook line', 'editorial.problem');
-    requireText(item, 'finding hook line', 'editorial.problem');
+    onlyFields(item, 'finding headline subhead line', 'editorial.problem');
+    requireText(item, 'finding headline subhead line', 'editorial.problem');
   }
   assert(Array.isArray(featuredTests) && featuredTests.length === 3, 'editorial.featuredTests lists three assays');
   unique(featuredTests, 'featured tests');

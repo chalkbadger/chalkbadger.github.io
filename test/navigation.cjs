@@ -577,10 +577,8 @@ for(const hash of ['#home','']){
  const picked=run('problem');
  assert.equal(Array.from(over.matchAll(/<li>/g)).length,3,'three incidents');
  for(const item of picked){const src=run('sourceUrl(findQuestion('+JSON.stringify(item.finding)+'))');
-   const hookHtml=(over.match(new RegExp('<strong><a href="#questions/'+item.finding+'">([\\s\\S]*?)</a></strong>'))||[])[1]||'';
-   assert(plain(hookHtml)===item.hook&&over.includes('<span>'+item.line+'</span><a class="source-link" href="'+src+'">'),item.finding+' hook, line and source');}
+   assert(over.includes('<li><a class="incident-headline" href="#questions/'+item.finding+'">'+item.headline+'</a><strong class="incident-subhead">'+item.subhead+'</strong><span>'+item.line+'</span><a class="source-link" href="'+src+'">'),item.finding+' headline, subhead, line and source');}
  assert(over.includes('href="#questions/reports">Explore all '+reports+' reported incidents →</a>')&&plain(over).includes('Instructions ask. Limits enforce.')&&over.includes('class="chalk-soft"'),'incident link and closing line');
- assert(over.includes('<span class="big-number">84 GB</span> deleted')&&over.includes('<span class="big-number">574</span> repeated prompts'),'numbers set large');
  assert(!front.includes('Then one day, something unexpected happens'),'essay quote band removed from home');
  assert(plain(page('#about')).includes('We discover that asking an agent to follow a rule and knowing it can’t break that rule are two very different things.'),'About wording unchanged');
  page(hash||'#');

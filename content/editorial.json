@@ -3,17 +3,20 @@
   "problem": [
     {
       "finding": "deletion-737eb7",
-      "hook": "84 GB deleted",
+      "headline": "84 GB",
+      "subhead": "deleted",
       "line": "A user reported Claude Code deleted a game folder after being told Steam was uninstalled."
     },
     {
       "finding": "turns",
-      "hook": "574 repeated prompts",
+      "headline": "574",
+      "subhead": "repeated prompts",
       "line": "A blocked deployment led Claude Code to prompt itself hundreds of times."
     },
     {
       "finding": "deploy-e389b2",
-      "hook": "Salesforce records changed",
+      "headline": "Salesforce",
+      "subhead": "records changed",
       "line": "Changes continued after the user told Claude Code to stop."
     }
   ],
