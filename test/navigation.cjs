@@ -503,7 +503,8 @@ for(const tool of ['agentgateway','codex','composio','prismor','deadstop']){
    assert(html.includes(a.badge.caption),a.id+' caption');
    assert(html.includes('class="stamp" data-status="Current"')&&html.includes(a.badge.message),a.id+' rendered badge');
  }
- assert(html.includes('data-copy>Copy</button>'),tool+' copy button');
+ for(const a of current)for(const form of ['https://assay.chalkbadger.com/badges/'+a.id+'.svg)','badges/'+a.id+'.json)'])assert(html.includes(form),a.id+' offers '+form);
+ assert(html.includes('data-copy aria-label="Copy '+current[0].id+' badge, served by assay">Copy</button>'),tool+' labelled copy button');
  const rules=plain(html);
  for(const rule of ['Put it next to the feature it covers.','Keep its link to the assay page and its text as issued.','When it turns yellow or gray, leave it in place.'])assert(rules.includes(rule),tool+' placement rule: '+rule);
  assert(rules.includes('When you ship a new release, we rerun the assay on it.'),tool+' should say how the badge stays current');
@@ -519,6 +520,11 @@ assert(deadstop&&page('#tools/deadstop').includes('href="'+deadstop.placement.ur
  assert(html.includes('<h2>Contribute</h2>')&&html.includes('href="#propose/cursor"')&&html.includes('href="#contribute/tools/cursor"'),'cursor Contribute box');
 }
 assert(page('#tools').includes('Maker of a listed tool?'),'/tools/ points makers to their badge');
+{
+ // A caption with * (MariaDB's /*M!) stays literal inside the copied italics.
+ const a=allAssays.find(a=>a.badge?.caption.includes('*')&&a.badge.status==='Current');
+ assert(a&&page('#tools/'+a.tool).includes(a.badge.caption.replaceAll('*','\\*')),'caption asterisks escaped');
+}
 console.log('PASS badge box on tool pages with a current badge');
 
 // Makers can read why their tool was tested without leaving the site (#6).

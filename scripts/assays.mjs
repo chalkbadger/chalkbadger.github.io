@@ -2,6 +2,7 @@
 // The issuer owns these fields; content/assays.json keeps a copy so the build stays offline.
 // npm run assays            update content/assays.json from assay's main branch
 // npm run assays -- --check exit 1 when the copy differs (the site check runs this)
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -14,17 +15,20 @@ export function swapVersion(text, from, to) {
   return text.replace(new RegExp('(?<![\\d.])' + escaped + '(?!\\w|\\.\\d)', 'g'), to);
 }
 
+// Git, not the GitHub API: a CI runner shares the API's unauthenticated rate limit with other jobs.
+const assayMain = () => execFileSync('git', ['ls-remote', 'https://github.com/chalkbadger/assay', 'refs/heads/main'],
+  { encoding: 'utf8', timeout: 15000 }).split('\t')[0];
+
 // Returns the differences found, and applies the issuer's values to `assays` in place.
 // `questions` holds the findings; an assay's own finding repeats the version in its scope.
-export async function syncAssays(assays, questions = [], request = fetch) {
+export async function syncAssays(assays, questions = [], request = fetch, main = assayMain) {
   async function read(url, optional = false) {
     const response = await request(url, { signal: AbortSignal.timeout(15000), redirect: 'error' });
     if (response.status === 404 && optional) return null;
     if (!response.ok) throw new Error('HTTP ' + response.status + ' reading ' + url);
     return response.text();
   }
-  const ref = JSON.parse(await read('https://api.github.com/repos/chalkbadger/assay/git/ref/heads/main'));
-  const commit = ref?.object?.sha;
+  const commit = main();
   if (!/^[a-f0-9]{40}$/.test(commit ?? '')) throw new Error('Invalid assay main revision');
   const board = await read(raw + commit + '/CHALKBOARD.md');
   const states = new Map(board.split('\n').filter(line => /^\|\s*\[ASSAY-/.test(line)).map(line => [

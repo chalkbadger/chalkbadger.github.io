@@ -118,7 +118,7 @@ function checkAssay(a, tools, groups) {
     if (a.testedVersion !== undefined) {
       version(a.testedVersion, a.id + '.testedVersion');
       // npm run assays updates these together; a partial edit would show two versions.
-      const named = s => s.includes(a.testedVersion);
+      const named = s => new RegExp('(?<![\\d.])' + a.testedVersion.replaceAll('.', '\\.') + '(?!\\w|\\.\\d)').test(s);
       assert(named(a.badge.message) && named(a.setup), a.id + ' badge message and setup must name version ' + a.testedVersion);
       assert(named(a.badge.caption) || !/\d+\.\d+\.\d+/.test(a.badge.caption), a.id + ' caption names a version other than ' + a.testedVersion);
     }

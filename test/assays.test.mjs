@@ -4,7 +4,6 @@ import { swapVersion, syncAssays } from '../scripts/assays.mjs';
 
 const commit = 'a'.repeat(40);
 const files = {
-  main: JSON.stringify({ object: { sha: commit } }),
   'CHALKBOARD.md': '| [ASSAY-2026-0001](a) | 2026-12-20 | Boundary | Tool v1.2.0 | Claim | Current | None |\n' +
     '| [ASSAY-2026-0002](b) | 2026-12-20 | Pattern | Other | Claim | Out of date | None |',
   'ASSAY-2026-0001.json': JSON.stringify({ message: 'stops denied calls · tool v1.2.0' }),
@@ -12,7 +11,8 @@ const files = {
 };
 const mock = async url => {
   const { hostname, pathname } = new URL(url);
-  assert(['raw.githubusercontent.com', 'api.github.com'].includes(hostname));
+  assert.equal(hostname, 'raw.githubusercontent.com');
+  assert(pathname.startsWith('/chalkbadger/assay/' + commit + '/'));
   const body = files[pathname.split('/').at(-1)];
   return new Response(body, { status: body ? 200 : 404 });
 };
@@ -28,7 +28,7 @@ const records = () => ({
 test('copies the issuer’s badge wording, version and state', async () => {
   const assays = records();
   const questions = [{ tested: 1, scope: 'We tested Tool 1.1.0.' }, { tested: 2, scope: 'Other 2.0' }];
-  const { commit: read, changes } = await syncAssays(assays, questions, mock);
+  const { commit: read, changes } = await syncAssays(assays, questions, mock, () => commit);
   assert.equal(read, commit);
   assert.equal(assays[1].badge.message, 'stops denied calls · tool v1.2.0');
   assert.equal(assays[1].testedVersion, '1.2.0');
@@ -44,7 +44,7 @@ test('copies the issuer’s badge wording, version and state', async () => {
     'ASSAY-2026-0001 tested version: 1.1.0 → 1.2.0',
     'ASSAY-2026-0002 state: Current → Out of date'
   ]);
-  assert.deepEqual((await syncAssays(assays, questions, mock)).changes, []);
+  assert.deepEqual((await syncAssays(assays, questions, mock, () => commit)).changes, []);
 });
 
 test('swaps only whole versions', () => {

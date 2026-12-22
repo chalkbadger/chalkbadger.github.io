@@ -622,14 +622,17 @@ function makerBox(id){
   const current=testIds(id).map(n=>assays[n]).filter(a=>a.badge?.status==='Current');
   if(!current.length)return '';
   const placed=current.find(a=>a.placement);
-  const badges=current.map(a=>{
-    const copy=badgeMarkdown(a)+'\n\n*'+a.badge.caption+'*';
-    return '<div class="claim"><p class="award">'+stamp(a)+'</p>'+
-      '<div class="copy-row"><pre><code>'+escapeHtml(copy)+'</code></pre><button type="button" class="copy" data-copy>Copy</button></div>'+
-      snippets([link(a.url,a.id),link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')])+'</div>';
-  }).join('');
-  return section('Use this badge',(placed?'<p>'+link(placed.placement.url,placed.placement.host+'’s README')+' shows its badge. To place '+(current.length===1?'it':'one')+' again:</p>':
-      '<p>Are you the maker? Copy the badge and its caption into your README. Please review our '+(current.length===1?'result':'results')+' too.</p>')+badges+
+  // Markdown italics: escape * so a caption such as MariaDB's /*M! renders as written.
+  const caption=a=>'\n\n*'+a.badge.caption.replaceAll('*','\\*')+'*';
+  const copyRow=(a,label,text)=>'<p class="meta">'+label+'</p><div class="copy-row"><pre><code>'+escapeHtml(text)+'</code></pre>'+
+    '<button type="button" class="copy" data-copy aria-label="Copy '+a.id+' badge, '+label.toLowerCase().replace(/:$/,'')+'">Copy</button></div>';
+  const badges=current.map(a=>'<div class="claim"><p class="award">'+stamp(a)+'</p>'+
+      copyRow(a,'Served by Assay:','[![Assay · '+a.badge.message+']('+ass+'badges/'+a.id+'.svg)]('+a.url+')'+caption(a))+
+      copyRow(a,'Or through shields.io:',badgeMarkdown(a)+caption(a))+
+      snippets([link(a.url,a.id),link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')])+'</div>').join('');
+  const intro=placed?'<p>'+link(placed.placement.url,placed.placement.host+'’s README')+' shows '+(current.length===1?'this badge':'its badge')+'. Copy '+(current.length===1?'it':'a badge')+' here to use it elsewhere.</p>':
+    '<p>Are you the maker? Copy the badge and its caption into your README. Please review our '+(current.length===1?'result':'results')+' too.</p>';
+  return section('Use this badge',intro+badges+
     '<ul class="rules"><li>Put it next to the feature it covers. When it sits at the top, keep the caption under it.</li>'+
       '<li>Keep its link to the assay page and its text as issued.</li>'+
       '<li>When it turns yellow or gray, leave it in place.</li></ul>'+
