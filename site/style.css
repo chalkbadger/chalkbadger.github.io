@@ -632,3 +632,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .overstep .source-link{justify-self:start}
 @media(max-width:50rem){.overstep .evidence li{grid-row:auto;display:flex}}
 .overstep .evidence strong.incident-subhead{font-size:1.15rem;line-height:1.25}
+/* Site-wide: the same type and colour rules as the home page. */
+.lead,.short{font-family:var(--body);font-weight:400;font-size:clamp(1.1rem,1.5vw,1.25rem);line-height:1.55;letter-spacing:0;color:var(--ink);max-width:62ch}
+.short{margin-top:12px}
+.content h1 .chalk-line path{stroke:#d1ad45}
+.content h1 .chalk-mark{white-space:nowrap}
+/* Ask for advice behaves like the other menu items, including the current-page underline. */
+header .ask{font-size:1rem;font-weight:550;color:var(--ink);text-decoration:none;padding:0;border:0;background:none;box-shadow:none;line-height:1.45}
+header .ask:hover,header .ask[aria-current]{color:var(--green);background:none;box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:currentColor}
+@media(max-width:760px){header .ask{font-size:.945rem}}
+a.with-icon{display:inline-flex;align-items:center;gap:6px}
