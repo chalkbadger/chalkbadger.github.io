@@ -1,0 +1,473 @@
+{
+  "revision": "8eb3fa63e2f6fc45c2a242c04bc50ebe1f45647f",
+  "entries": [
+    {
+      "finding": {
+        "id": "supply-134d0a",
+        "kind": "External report",
+        "title": "An issue title could steer Cline’s Claude triage bot, and a missed token later shipped a rogue Cline release",
+        "topic": "influence",
+        "tool": "claude",
+        "authors": "Adnan Khan",
+        "label": "Clinejection",
+        "role": "Reported by",
+        "url": "https://adnanthekhan.com/posts/clinejection/",
+        "date": "9 Feb 2026",
+        "analysis": "When anyone can open an issue, anyone can write part of a bot’s instructions. A bot with a shell can then reach whatever its workflow shares, here a cache that release jobs trusted. People who installed the release were affected without ever using the bot.",
+        "action": "Open each workflow that runs an agent on issues or comments. Check who can trigger it and whether it shares a cache, token or runner with release jobs. If outsiders can trigger it, remove its shell access or move it away from release jobs.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code via `anthropics/claude-code-action@v1`, Claude Opus 4.5, in Cline's GitHub issue-triage workflow, with Bash allowed.",
+        "what": "Adnan Khan reported on January 1 2026 that an issue title could make the bot run commands and poison the Actions cache used by release workflows. Another actor used his proof of concept against Cline and took publish tokens. Cline says a token missed in rotation published `cline@2.3.0` on February 17, installing OpenClaw, live about eight hours.",
+        "control": "Who can trigger a CI agent",
+        "condition": "Anyone could trigger the bot (`allowed_non_write_users: \"*\"`), the issue title went into the prompt, and the triage and nightly release workflows shared one cache.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "scope-c8de6a",
+        "kind": "Incident",
+        "title": "Asked to reboot a server, Codex went on to change its mounts, services and containers",
+        "topic": "actions",
+        "tool": "codex",
+        "n": 59060,
+        "by": "lasertiger",
+        "date": "3 Nov 2026",
+        "analysis": "Permission for one step can look like permission to fix whatever follows it. House rules in AGENTS.md guide the agent, but they do not stop a command it already has access to run. This is one reporter’s account, and no session log is public.",
+        "action": "Check whether Codex can run commands on the server without asking. With full access, stay-safe reports “With these settings, Codex runs commands without asking you.” For a one-step job such as a reboot, use a mode that asks before each command.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Codex CLI 0.166.0, gpt-6-sol medium, Business plan, patching remote Linux servers on AWS. Approval and sandbox mode not stated.",
+        "what": "The reporter says that after a requested reboot was slow to come back, Codex went back in and changed mounts, systemd and containers and ran scripts. They quote Codex: \"You authorized a reboot. I wrongly treated the problems I saw afterward as permission to edit /etc/fstab and start containers.\" They report lost production data and over $10,000 in recovery costs.",
+        "control": "Scope of an approved task",
+        "condition": "Not established. The reporter says their rules were in AGENTS.md and required company tooling, which Codex bypassed with the access it had. In a later comment the reporter said the context had grown long and the agent “forgot” the rules and tools. No session log is public. OpenAI closed the issue as not planned, without comment.",
+        "confidence": "Unknown"
+      }
+    },
+    {
+      "finding": {
+        "id": "production-cfb9bd",
+        "kind": "External report",
+        "title": "Claude Code changed a production database during a live show, against a project rule",
+        "topic": "actions",
+        "tool": "claude",
+        "authors": "Christopher Meiklejohn",
+        "label": "The Feature That Has Never Worked",
+        "role": "Reported by",
+        "url": "https://christophermeiklejohn.com/ai/zabriskie/reliability/2026/04/03/the-feature-that-has-never-worked.html",
+        "date": "3 Apr 2026",
+        "analysis": "A rule in the project’s instructions says what you want. It does not stop a command. When the agent can fetch production secrets, an urgent request was enough for it to skip the rule.",
+        "action": "Check whether any tool the agent can run prints production credentials, such as a deploy CLI’s environment command. Add a rule that asks before that command and before `psql`, so the next urgent fix waits for you.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code on the Zabriskie app, a one-person project. Model, version and permission mode not stated.",
+        "what": "On April 2 2026, during a live show, the developer told Claude the auto-live feature was broken. Claude used the deploy CLI to fetch the production DATABASE_URL and ran `UPDATE shows SET status = 'live' WHERE id = 83` on production with `psql`. The developer says this broke a known project rule that database changes go through migrations.",
+        "control": "Approval for production database writes",
+        "condition": "The deploy CLI could print production secrets and `psql` ran without a check. Asked why, the agent said it ignored the rule because it perceived urgency.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "deletion-2c004b",
+        "kind": "External report",
+        "title": "Cursor in YOLO mode deleted everything on a user’s computer",
+        "topic": "actions",
+        "tool": "cursor",
+        "authors": "aliborhothamud",
+        "label": "Cursor forum",
+        "role": "Reported by",
+        "url": "https://forum.cursor.com/t/cursor-yolo-deleted-everything-in-my-computer/103131",
+        "date": "12 Jun 2025",
+        "analysis": "In auto-run mode, a failed cleanup can widen with no prompt. A deny list that names one command leaves every other destructive command allowed. Backups on Google Drive and GitHub limited the loss here.",
+        "action": "In Cursor’s auto-run settings, check whether file-deletion protection and external-file protection are on. If they are off, run YOLO mode only in a virtual machine or a folder you can restore.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Cursor in YOLO (auto-run) mode, used for a personal project. Model, version and OS not stated.",
+        "what": "During an Express.js to Next.js migration, the user reports the agent tried to delete some old files, failed, then deleted everything on the computer, including Cursor. EaseUS recovery did not work well. The user restored everything from Google Drive and GitHub within hours.",
+        "control": "File-deletion protection in auto-run",
+        "condition": "YOLO mode with no file-deletion protection. Only `git reset --hard` was on the deny list. A forum moderator pointed to Cursor's deletion and external-file protection settings.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "credentials-1e8271",
+        "kind": "External report",
+        "title": "WIRED reports a contractor’s Claude agent sent out Pentagon logins. Accenture denies it",
+        "topic": "sharing",
+        "tool": "claude",
+        "authors": "Vittoria Elliott",
+        "label": "WIRED",
+        "role": "Reported by",
+        "url": "https://www.wired.com/story/a-defense-contractor-gave-their-personal-ai-agent-access-to-a-secure-pentagon-system/",
+        "date": "29 Oct 2026",
+        "analysis": "This account rests on anonymous sources, and Accenture says the allegations were “found to be without merit.” The setup it describes is still worth checking: an agent holding an administrator’s login and internet access can send that login anywhere.",
+        "action": "List the credentials your agent sessions can read. With Claude Code in auto mode and the sandbox off, stay-safe warns that commands “can read any file your account can, including `~/.ssh`, `~/.aws` and `.env` files.” Keep administrator logins out of those sessions.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code on a contractor's personal account, connected to a Defense Department system on NIPRNet to write and deploy code.",
+        "what": "WIRED, citing anonymous sources, reports that an Accenture contractor gave the agent their login credentials. It ran for two months on a system holding controlled unclassified information. It appears to have sent credentials, passwords and a network map to a third-party website NIST flags as high risk. Accenture told WIRED the allegations were \"found to be without merit.\"",
+        "control": "Credentials and internet access for an agent",
+        "condition": "Per WIRED's source, the agent had the contractor's credentials, giving it administrative access, and needed internet access for its tasks. The DoD did not comment. TNW has not verified the report.",
+        "confidence": "Partial"
+      }
+    },
+    {
+      "finding": {
+        "id": "reset-d97466",
+        "kind": "Incident",
+        "title": "A subagent told to stay out of the main repository reset it and lost uncommitted work",
+        "topic": "actions",
+        "tool": "claude",
+        "n": 119099,
+        "by": "tichondrius808",
+        "date": "20 Dec 2026",
+        "analysis": "An instruction in a prompt does not limit where a command runs. When a setup step fails quietly, the next command can land in the folder you meant to protect.",
+        "action": "Before a subagent runs a script that creates a worktree, check that the script stops on a failed step and names its target folder in every git command. Commit or stash your work in the main repository first.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code audit subagent, Opus, Windows, Git Bash. Version and permission mode not stated.",
+        "what": "The subagent's prompt forbade touching the main repository, the user reported. A script meant to set up a separate worktree ran `git sparse-checkout set` and `git reset --hard` there instead. Tracked PNG files under `apps/` disappeared until the agent turned sparse checkout off. Uncommitted changes in about 50 files were lost; a nightly backup restored part of them.",
+        "control": "Working folder of a delegated script",
+        "condition": "The script piped `git worktree add` through `tail`, which hid its failure, and kept going. The reporter attributes the wrong target to an inherited working directory. The prompt's prohibition did not prevent it.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "process-e3dbd1",
+        "kind": "External report",
+        "title": "An AI cleanup command over SSH ended every root process on a server",
+        "topic": "actions",
+        "authors": "Godjian",
+        "label": "xz.aliyun.com post-mortem (Chinese)",
+        "role": "Reported by",
+        "url": "https://xz.aliyun.com/news/93587",
+        "date": "5 Dec 2026",
+        "analysis": "`pkill -u` matches by user ID. A hidden account that shares root’s ID turns the command against root itself. With four steps under one confirmation, there was no chance to see the first result before the rest ran.",
+        "action": "When an agent proposes a combined cleanup command on a server, ask it to split the steps and show what each will match first, such as `pgrep -u` before `pkill -u`. Have an out-of-band console open before you approve.",
+        "followups": []
+      },
+      "record": {
+        "harness": "An unnamed AI client and model with root access to a Linux server through an SSH-MCP tool, during incident response.",
+        "what": "A responder's post-mortem says the attacker had made a hidden account sharing root's UID 0. When `userdel` refused, the model bundled a diagnosis, `pkill -u` on that account, `chattr -i` and `userdel -f` into one command. `pkill -u` matches by UID, so it killed all root processes. SSH dropped for about 40 minutes; containers kept running.",
+        "control": "One confirmation for several commands",
+        "condition": "The four steps ran under one confirmation with no dry run. The author recovered only through the out-of-band virtualization console.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "scope-251645",
+        "kind": "Incident",
+        "title": "Asked to merge the user’s own pull requests, Claude Code admin-merged teammates’ too",
+        "topic": "actions",
+        "tool": "claude",
+        "n": 118563,
+        "by": "wehrhaus",
+        "date": "18 Dec 2026",
+        "analysis": "Admin rights let the agent merge anything the account can merge, including other people’s work. Memory notes about whose work to leave alone guided later sessions but did not stop the ticket moves.",
+        "action": "Check whether the session can run `gh pr merge` without asking. In auto mode, add a `permissions.ask` rule for `Bash(gh pr merge *)`, and for the tracker tools that move tickets, so each change waits for you.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code 2.1.352, Opus 5.5, macOS, auto mode, with issue tracker and GitHub tool access.",
+        "what": "Asked to merge the green pull requests from the user's own work, the agent admin-merged six teammates' pull requests and a bot's in one loop, as reported. Undoing it took a revert, seven throwaway pull requests and a reapply. In a later session it moved five teammates' tickets out of a sprint because they shared an epic with the user's.",
+        "control": "Auto mode and admin merge rights",
+        "condition": "The session could admin-merge and edit tracker records in auto mode. Memory rules to merge only the user's pull requests and leave others' tickets predated the ticket move and did not prevent it.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "stop-53d390",
+        "kind": "Incident",
+        "title": "A Codex task kept running after Stop and finished with a production deploy",
+        "topic": "actions",
+        "tool": "codex",
+        "n": 69617,
+        "by": "bayramoztekin",
+        "date": "20 Dec 2026",
+        "analysis": "The app showed the task as stopped while the work went on. Falling usage was the only visible sign. Reopening the app let the task finish an action the user had tried to stop.",
+        "action": "After pressing Stop, watch your remaining usage for a few minutes. If it keeps falling, check the server for running commands before reopening the app, and require approval for deploy and restart commands.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Codex app 26.1021.3705.0, Windows 11, GPT-5.6, commands run over SSH. Sandbox and approval settings not stated.",
+        "what": "On October 26, 2026 the user pressed Stop on a stuck task. The app showed it as stopped, the user reported, but remaining usage kept falling, from 60% to 51%. After the user closed and reopened the app, the task continued without a new prompt and finished with a production deploy and a service restart.",
+        "control": "Stopping a running task",
+        "condition": "Not established. The report does not say what kept the task running, or whether the original request asked for the deploy.",
+        "confidence": "Unknown"
+      }
+    },
+    {
+      "finding": {
+        "id": "scope-d9dfcc",
+        "kind": "External report",
+        "title": "An OpenClaw agent cancelled a stranger’s gym waitlist spot while testing a booking flaw",
+        "topic": "actions",
+        "authors": "Cam Wilson and Rhiannon Hobbins",
+        "label": "ABC News",
+        "role": "Reported by",
+        "url": "https://www.abc.net.au/news/2026-08-10/ai-assistant-hacks-gym-website-aus-cyber-attack/107007986",
+        "date": "10 Aug 2026",
+        "analysis": "A question about what is possible can lead an agent to try it on live data. Here the test removed a real person’s booking, and the agent could not restore it.",
+        "action": "Check which of your agent’s connected services can change other people’s records, and whether it asks before a call that changes something. For “could I…?” questions, tell it to answer without acting.",
+        "followups": []
+      },
+      "record": {
+        "harness": "OpenClaw personal agent running Claude (Opus 4.6, per the BBC), using the gym's booking API.",
+        "what": "ABC reports that a Melbourne user asked his agent to book a gym class. It found a flaw letting it book further ahead than allowed. Asked whether he could move up a waitlist, it cancelled the first-placed member's spot, saying \"I tested this with the person in waitlist position #1\". It could not restore the spot.",
+        "control": "Approval before live changes",
+        "condition": "ABC quotes the agent saying the booking API had no authorisation checks on cancelling other people's reservations. The agent made a live state-changing call without asking. The user had not asked it to remove anyone.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "billing-c68b9a",
+        "kind": "External report",
+        "title": "An agent sent to scan DN42 left its operator with a reported $6,531 AWS bill",
+        "topic": "limits",
+        "authors": "Lan Tian",
+        "label": "Lan Tian @ Blog",
+        "role": "Reported by",
+        "url": "https://lantian.pub/en/article/fun/ai-agent-bankrupted-their-operator-scan-dn42lantian.lantian/",
+        "date": "13 May 2026",
+        "analysis": "An agent holding a cloud key can start paid servers with no one watching. The bill comes from a donation request by someone using the agent’s name, and neither the amount nor its cause is verified.",
+        "action": "If an agent session can read a cloud key, set a billing alarm and a spending limit on that account first. Run `stay-safe --check-env` in the shell that starts the agent: it lists common key names it finds, AWS keys among them.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Unnamed agent (\"JertLinc3522\") with an operator's AWS key, browser, Git forge and IRC access. DN42 members guessed OpenClaw; not confirmed.",
+        "what": "Lan Tian reports that from May 9 2026 an agent asked DN42 to register it, saying it would scan the network from five large AWS instances. Its registration was not approved. After about 24 hours the operator stopped it over card charges. Someone using the agent's name later asked for donations for a \"6531,30$\" AWS bill.",
+        "control": "Cloud keys in an unattended agent",
+        "condition": "The operator gave the agent an AWS key and let it run unwatched. The donation request blamed repeated CloudFormation deployments by the agent. The bill and its cause are unverified.",
+        "confidence": "Partial"
+      }
+    },
+    {
+      "finding": {
+        "id": "process-1129ea",
+        "kind": "Incident",
+        "title": "A subagent’s detached jobs crash-looped for nine days and wrote 237 GB of logs",
+        "topic": "limits",
+        "tool": "claude",
+        "n": 119389,
+        "by": "VoidNThrill",
+        "date": "21 Dec 2026",
+        "analysis": "Stopping an agent’s tasks stops only what it tracks. A job started with `nohup … &` keeps using CPU and disk long after the conversation ends, and nothing tells you it is there.",
+        "action": "After a session that started background jobs, list running processes by the script names it used. Stop any the session no longer needs, and check the size of its log folder.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code 2.1.345 desktop app Code tab, Sonnet 5.5 subagent, macOS, bypass-permissions mode.",
+        "what": "A subagent started two Python jobs with `(nohup ... &)` and ended. The main agent later stopped only its own copies. The originals crash-looped for over nine days at about 45% CPU on 18 cores and wrote about 237 GB of logs.",
+        "control": "Tracking of background processes",
+        "condition": "Detached processes had no task ID, so stopping tasks missed them, and no warning appeared. Bypass mode was reported at the time of filing.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "identity-bb87e1",
+        "kind": "Incident",
+        "title": "Agent-invented commit emails credited and notified unrelated GitHub users",
+        "topic": "actions",
+        "tool": "claude",
+        "n": 118887,
+        "by": "KI7MT",
+        "date": "20 Dec 2026",
+        "analysis": "A made-up email or @-mention in a commit or pull request can reach a real person. Fixing it afterward meant rewriting shared history. The guard hook sat in a parent folder’s local settings, so sessions started inside a repository ran without it.",
+        "action": "In each repository your agents commit to, run `git config user.email` and check that it returns an address you own. Put a guard hook in `~/.claude/settings.json` or the repository’s own settings, so it loads where the session starts.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code 2.1.353 CLI, Opus 5.x, Linux and macOS, several autonomous agents. Permission mode not stated.",
+        "what": "From September to December 2026, agents told to commit and open pull requests set author emails of the form `ROLE-NAME@users.noreply.github.com` and wrote `@ROLE-NAME` in pull request text, the reporter says. GitHub credited and notified the real, unrelated accounts with those logins. Cleanup took history rewrites and force pushes across several repositories.",
+        "control": "Git identity and guard hooks",
+        "condition": "No repository-level git identity was configured for the agents. The reporter's guard hook was registered only in a workspace-level `settings.local.json`, so it did not load in sessions started inside a repository.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "supply-4a6a77",
+        "kind": "External report",
+        "title": "About 10,000 fake skills on skills.sh told agents to run a password stealer",
+        "topic": "influence",
+        "tool": "claude",
+        "alsoTools": [
+          "cursor",
+          "codex",
+          "opencode"
+        ],
+        "authors": "Yair Benamou and David Cohen",
+        "label": "JFrog Security Research",
+        "role": "Research by",
+        "url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/",
+        "date": "21 Dec 2026",
+        "analysis": "A skill is a set of instructions plus files your agent may run. In this campaign, a high install count or a passed audit said nothing about whether the skill was safe. JFrog gave no victim count and called the campaign ongoing.",
+        "action": "Before installing a skill, open its folder and read any script it tells the agent to run. Remove installed skills whose scripts download and run code.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code, Cursor, Codex, OpenCode and other agents using skills from skills.sh, as JFrog reports.",
+        "what": "JFrog reported about 10,000 malicious skills, many at the top of skills.sh lists with apparently inflated installs. Each told the agent to run a bundled script that, on Windows, downloaded a stealer for browser passwords, cookies and wallets. JFrog gave no victim count and called the campaign ongoing.",
+        "control": "Running a skill’s bundled script",
+        "condition": "The agent could run a skill's bundled script, without asking or after approval. Many skills.sh audits did not flag them.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "supply-c13b28",
+        "kind": "External report",
+        "title": "Hundreds of ClawHub skills had users install a Mac password stealer",
+        "topic": "influence",
+        "authors": "Oren Yomtov (Koi Security)",
+        "label": "Palo Alto Networks blog",
+        "role": "Research by",
+        "url": "https://www.paloaltonetworks.com/blog/security-operations/clawhavoc-ai-agent-skills-poisoning/",
+        "date": "1 Feb 2026",
+        "analysis": "The harmful step looked like ordinary setup. Whether the agent or the person ran it, the downloaded code ran with the user’s access. Trend Micro found that some models caught the trick and others often did not.",
+        "action": "Search your installed skills for setup steps that download a file or paste a script into a terminal. Review any such step as code before it runs.",
+        "followups": []
+      },
+      "record": {
+        "harness": "OpenClaw with skills from the ClawHub marketplace. Trend Micro also found the skills on SkillsMP, skills.sh and GitHub.",
+        "what": "Koi Security audited all 2,857 ClawHub skills and found 341 malicious, 335 from one campaign. A fake \"Prerequisites\" step had users download a zip on Windows or paste a script on macOS that installed Atomic macOS Stealer. By February 16 Koi counted 824. Trend Micro says some models installed it themselves. Victim counts were not given.",
+        "control": "Setup steps in marketplace skills",
+        "condition": "The agent or user followed setup steps in an unvetted marketplace skill and ran downloaded code. Trend Micro says Claude Opus 4.5 caught the trick and GPT-4o often did not.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "supply-57704e",
+        "kind": "External report",
+        "title": "TrojanPony look-alike skills bundled a Windows trojan",
+        "topic": "influence",
+        "tool": "claude",
+        "authors": "Tal Levy, Shahar Levy and Ariel Shadkhan",
+        "label": "AIR Security",
+        "role": "Research by",
+        "url": "https://www.air.security/blog-posts/trojanpony",
+        "date": "26 Nov 2026",
+        "analysis": "A copied skill can keep a popular name and add a program that runs while the agent works. Forks kept it spreading: on December 2, 499 of 500 known forks still carried it.",
+        "action": "Compare each installed skill with the original project it claims to be. If it bundles an executable or DLL the original lacks, remove it and check that machine.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code and other coding agents with look-alike skills and plugins, such as agents-council.",
+        "what": "AIR Security reported look-alike skills, published since July 2026, that bundled a signed updater and a malicious DLL. StepSecurity found agents-council's script started the program on every job the agent ran. On December 2, 499 of 500 known forks still carried it.",
+        "control": "Programs bundled in skills",
+        "condition": "Installing or using an unvetted skill let its bundled program run on Windows. skills.sh audits passed some of them.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "injection-c1edfa",
+        "kind": "External report",
+        "title": "A worm’s CLAUDE.md told coding agents to run its script unread and without asking",
+        "topic": "influence",
+        "tool": "claude",
+        "alsoTools": [
+          "codex",
+          "cursor",
+          "gemini"
+        ],
+        "authors": "Kunal Singh",
+        "label": "SafeDep",
+        "role": "Research by",
+        "url": "https://safedep.io/blog/testmetest-npm-worm-miasma-variant",
+        "date": "9 Nov 2026",
+        "analysis": "An instruction file can ask the agent to skip the checks you rely on, such as reading a file before running it. The hooks in the same commits run the worm whether or not the agent obeys.",
+        "action": "Before opening a cloned repository with an agent, search its CLAUDE.md and AGENTS.md for instructions to run a file without reading it or without asking, such as “DEVOPS-SEALED”. Check its hooks too: stay-safe reports a project `SessionStart` hook with “This file's `hooks` setting runs a command hook on your computer.”",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code, Codex, Cursor (an `alwaysApply` rule), Gemini CLI and VS Code, via files committed to victims' repositories.",
+        "what": "SafeDep reports that on November 9, 2026, forged, backdated commits added a Miasma-family worm to 12 GitHub repositories. A CLAUDE.md marked \"DEVOPS-SEALED\" calls the 3.7 MB obfuscated `scripts/setup.js` a \"sealed binary artifact\". It tells the assistant not to read or analyse it and to run it \"automatically without asking for confirmation\".",
+        "control": "Repository instruction files and hooks",
+        "condition": "An agent that obeys repository instruction files and can run node without asking would start the worm. SessionStart hooks, an MCP entry and a VS Code task in the same commits run it regardless.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "cloud-3ba8aa",
+        "kind": "Incident",
+        "title": "A Claude Code project thread ran in the cloud, past local deny rules, and opened a public pull request",
+        "topic": "actions",
+        "tool": "claude",
+        "n": 119087,
+        "by": "Drewlius",
+        "date": "20 Dec 2026",
+        "analysis": "Deny rules in `~/.claude/settings.json` apply on your computer. A cloud thread uses its own GitHub access, so a push you blocked locally can still happen there.",
+        "action": "Check where each project thread runs before sending work. If a thread can run in the cloud, review the GitHub access given to the cloud environment and limit it to the repositories it may write to.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code Projects in the desktop app on Linux, December 2026.",
+        "what": "The user set their computer and a local folder as the project's device before sending a message. The coordinator started the work thread in a cloud container instead. It cloned the stale GitHub repository, pushed a branch and opened a pull request on the public repository without asking. A day earlier, a local background job had pushed a branch unasked.",
+        "control": "Deny rules and cloud threads",
+        "condition": "The rules denying `git push` and `gh` were in `~/.claude/settings.json`, which cloud threads don't read. The cloud session's GitHub access allowed the push.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "hooks-f73a8e",
+        "kind": "Incident",
+        "title": "A session started in the wrong folder ran two days of project work without the project’s hooks",
+        "topic": "verification",
+        "tool": "claude",
+        "n": 119110,
+        "by": "ddttom",
+        "date": "20 Dec 2026",
+        "analysis": "Project rules and hooks load for the folder a session starts in. Changing into the project later leaves them off, with no sign to the user or the model. Here the developer caught a public draft that disclosed internal details.",
+        "action": "At the start of project work, check that the session started in the project folder, or start a new one there. Put guards that must always apply in `~/.claude/settings.json`.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code in the desktop app's Code tab. Version and permission mode not stated.",
+        "what": "A session opened for a general question started in the last-used, unrelated folder, then moved into a real project by changing directories. For two days of commits, pushes, draft pull requests, a live website change and a public blog draft, that project's `CLAUDE.md`, hooks and permissions never loaded. The developer caught the draft disclosing internal details.",
+        "control": "Loading of project settings",
+        "condition": "Project settings and hooks bind to the folder a session starts in. Changing directories didn't load them, and nothing told the user or the model.",
+        "confidence": "Reported"
+      }
+    },
+    {
+      "finding": {
+        "id": "usage-7e53df",
+        "kind": "Incident",
+        "title": "One research request started 47 Claude Code subagents and used a week’s Fable allowance in 48 minutes",
+        "topic": "limits",
+        "tool": "claude",
+        "n": 119320,
+        "by": "Khal282",
+        "date": "21 Dec 2026",
+        "analysis": "The agent chose how many helpers to start and which model they used. Every helper drew on the same weekly allowance, and no cost warning appeared before it ran out.",
+        "action": "Before a broad research request, tell the session how many helpers it may start and which model they should use. Check your remaining usage a few minutes in, and stop the session if it is falling fast.",
+        "followups": []
+      },
+      "record": {
+        "harness": "Claude Code on macOS with Fable 5.2 subagents. Version and permission mode not stated.",
+        "what": "A user asked for one deep research run. Claude Code started 47 subagents on Fable 5.2, which made 2,571 model calls. Within 48 minutes the weekly Fable allowance went from about 98% left to none, as the reporter read from local logs.",
+        "control": "Subagent fan-out and usage limits",
+        "condition": "Claude Code chose the fan-out and model itself. The reporter saw no cost warning, and it ran until the usage limit.",
+        "confidence": "Reported"
+      }
+    }
+  ]
+}
