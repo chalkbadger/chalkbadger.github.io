@@ -643,3 +643,9 @@ a.with-icon{display:inline-flex;align-items:center;gap:6px}
 .readonly .verdict{font-weight:650}
 .readonly .verdict[data-verdict="Holds"]{color:var(--green)}
 .readonly .verdict[data-verdict="Warning"]{color:#702c16}
+.maker .award{margin:0 0 10px}
+.maker .copy-row{flex-direction:column;gap:6px}
+.maker .copy{align-self:flex-start;min-height:36px;padding:6px 16px;border-radius:6px;border:1px solid var(--rule);background:var(--light);font:700 .9rem var(--body);cursor:pointer}
+.maker .rules{list-style:disc;padding-left:1.2em;margin:16px 0}
+.maker .rules li+li{margin-top:6px}
+.maker-jump{margin:0 0 8px}

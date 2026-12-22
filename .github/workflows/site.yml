@@ -23,6 +23,8 @@ jobs:
       - name: Keep staging data out of publication
         run: test ! -e incident-batch.json
       - run: npm test
+      - name: Confirm badge versions match chalkbadger/assay
+        run: npm run assays -- --check
       - name: Confirm the published copy matches this build
         if: hashFiles('index.html') != ''
         run: cmp preview.html index.html || { echo 'Run npm run snapshot and commit index.html'; exit 1; }

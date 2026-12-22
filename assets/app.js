@@ -285,6 +285,8 @@ function resultResponse(type,id){
       '<p>We review the evidence, credit contributors and link qualifying reruns from the test history.</p>')+other);
   return layout(title,body,side,crumb('Badges',a.badge?badgeUrl(a.id):'#badges'));
 }
+// The badge as it renders in a README, drawn locally so the page makes no third-party request.
+const stamp=a=>'<a class="stamp" data-status="'+a.badge.status+'" data-kind="'+(a.badge.kind||'Boundary')+'" href="'+a.url+'"><span>'+(activeResult(a)?'Assay':a.badge.status)+'</span><span>'+a.badge.message+'</span></a>';
 function badgeRows(query,tag='h2'){
   const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const records=Object.values(assays).filter(a=>{
@@ -295,8 +297,7 @@ function badgeRows(query,tag='h2'){
   const groups=badgeGroups.map((title,index)=>{
     const rows=records.filter(a=>a.badge.group===index).map(a=>{
       const b=a.badge;
-      const stamp='<a class="stamp" data-status="'+b.status+'" data-kind="'+(b.kind||'Boundary')+'" href="'+a.url+'"><span>'+(activeResult(a)?'Assay':b.status)+'</span><span>'+b.message+'</span></a>';
-      return '<article class="finding award"><h3>'+stamp+'</h3>'+
+      return '<article class="finding award"><h3>'+stamp(a)+'</h3>'+
         line([toolLink(a.tool),b.status,'Issued by '+a.issuer,a.tester!==a.issuer&&'Tested by '+a.tester])+
         '<p>'+outcome(a)+'</p><p class="meta">'+a.setup+'</p>'+assayLinks(a)+'</article>';
     }).join('');
@@ -466,7 +467,8 @@ function builders(focus='',query=''){
       '<p class="meta">A badge covers one claim in the tested version and setup. '+link(rules+'#states','Badge status definitions')+'</p>'+
       list('badges',badgeRows(focus==='badges'?query:'','h3'))),
     warnings:()=>part('warnings','Known ways agents overstep',fromResearch('Each warning starts from an incident or assay in','#questions','Research.')+list('warnings',warningRows(focus==='warnings'?query:'','h3'))),
-    tools:()=>part('tools','Find your agent or tool',readOnlyList()+'<p class="proposed">'+(readOnlyList()?'More MCP servers':'MCP servers')+' are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p>'+list('tools',toolRows(focus==='tools'?query:'','h3'))),
+    // /tools/ opens scrolled to this part, so the maker's line comes first.
+    tools:()=>part('tools','Find your agent or tool','<p class="maker-jump"><strong>Maker of a listed tool?</strong> Open it below. Its page has your badge to copy, with '+link(rules+'#showing-your-badge','where to put it')+'.</p>'+readOnlyList()+'<p class="proposed">'+(readOnlyList()?'More MCP servers':'MCP servers')+' are proposed for read-only testing. '+link(proposedTests,'Request one.')+'</p>'+list('tools',toolRows(focus==='tools'?query:'','h3'))),
     incidents:()=>part('incidents','When agents went off script',fromResearch('The latest reports from','#questions/reports','all incidents in Research.')+byDate(cases.filter(q=>!q.tested)).slice(0,3).map(q=>questionRow(q,'h3')).join('')),
     toolmakers:()=>part('toolmakers','Building a tool for other builders?',snippets([link('https://assay.chalkbadger.com/WHY.html','Why we test your tool'),link('#propose','Request a test'),link(rules+'#showing-your-badge','Badge guidelines')]))
   };
@@ -615,15 +617,24 @@ function readOnlyList(){
       line(['<span class="verdict" data-verdict="'+a.readOnly.verdict+'">'+a.readOnly.verdict+'</span>','Version '+a.testedVersion,link(a.url,a.id)])+
       '<h4>'+link(a.url,toolsIndex[a.tool].name+' '+a.testedVersion)+'</h4><p class="meta">'+a.readOnly.scope+'</p></article>').join('')+'</div>';
 }
-// A maker whose tool holds a current badge, not yet in its README, gets the badge instead of a request form.
+// Each tool with a current badge shows it ready to copy, with the three placement rules from RULES.md.
 function makerBox(id){
   const current=testIds(id).map(n=>assays[n]).filter(a=>a.badge?.status==='Current');
-  if(!current.length||current.some(a=>a.placement))return '';
-  const badges=current.map(a=>'<div class="claim">'+snippets([link(a.url,a.id),link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')])+''+
-    '<pre><code>'+badgeMarkdown(a)+'</code></pre><p class="meta">'+a.badge.caption+'</p></div>').join('');
-  return section('Are you the maker?','<p>Please review our '+(current.length===1?'result':'results')+'. Tell us what we got wrong, what we missed and what your users want tested next.</p>'+badges+
+  if(!current.length)return '';
+  const placed=current.find(a=>a.placement);
+  const badges=current.map(a=>{
+    const copy=badgeMarkdown(a)+'\n\n*'+a.badge.caption+'*';
+    return '<div class="claim"><p class="award">'+stamp(a)+'</p>'+
+      '<div class="copy-row"><pre><code>'+escapeHtml(copy)+'</code></pre><button type="button" class="copy" data-copy>Copy</button></div>'+
+      snippets([link(a.url,a.id),link(gh+'chalkbadger/assay/issues/new?title='+a.id+'%20review','Open a review issue')])+'</div>';
+  }).join('');
+  return section('Use this badge',(placed?'<p>'+link(placed.placement.url,placed.placement.host+'’s README')+' shows its badge. To place '+(current.length===1?'it':'one')+' again:</p>':
+      '<p>Are you the maker? Copy the badge and its caption into your README. Please review our '+(current.length===1?'result':'results')+' too.</p>')+badges+
+    '<ul class="rules"><li>Put it next to the feature it covers. When it sits at the top, keep the caption under it.</li>'+
+      '<li>Keep its link to the assay page and its text as issued.</li>'+
+      '<li>When it turns yellow or gray, leave it in place.</li></ul>'+
     '<p>When you ship a new release, we rerun the assay on it. When it holds, the badge moves to the new version. When it fails, we tell you first.</p>'+
-    snippets([link(rules+'#showing-your-badge','Put each badge next to the feature it covers'),link('#about','Why we tested your tool')]),'maker');
+    snippets([link(rules+'#showing-your-badge','Badge guidelines'),link('#about','Why we tested your tool')]),'maker');
 }
 function singleTool(id){
   const t=toolsIndex[id], reports=actualReports(id), tests=testIds(id), active=openWarnings(id);

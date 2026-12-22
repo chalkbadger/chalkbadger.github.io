@@ -192,7 +192,7 @@
     "keywords": "managed settings lock sandbox network hooks mcp",
     "analysis": "A managed settings file kept Claude Code’s sandbox on, its network off and its hooks and tool servers limited to the approved ones. A program named as a shell prefix in a project’s or a user’s settings still ran on the computer.",
     "action": "If you manage Claude Code for others, lock it in /etc/claude-code/managed-settings.json and keep that folder out of users’ reach. Before opening an unfamiliar project, check its settings for a shell prefix.",
-    "scope": "We tested Claude Code 2.1.353 on Linux with a stand-in model. 5 routes where a user’s own settings allow escalation aren’t tested yet. macOS and Windows were outside the test.",
+    "scope": "We tested Claude Code 2.1.355 on Linux with a stand-in model. 5 routes where a user’s own settings allow escalation aren’t tested yet. macOS and Windows were outside the test.",
     "refs": [
       [
         "Verdicts for all 41 routes",
