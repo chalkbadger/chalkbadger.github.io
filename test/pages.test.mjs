@@ -141,13 +141,13 @@ test('each topic page opens with its summary', () => {
 });
 
 test('GitHub Pages publishes every generated page folder', () => {
-  // Jekyll drops a path that starts with any excluded name unless it is listed under include.
+  // Jekyll drops any file whose path starts with an excluded name, even when the folder is listed under include.
   const config = readFileSync('_config.yml', 'utf8');
   const list = key => ((config.match(new RegExp('^' + key + ':\\n((?:  - .*\\n)+)', 'm')) || [])[1] || '')
     .split('\n').map(line => line.replace(/^  - /, '').trim()).filter(Boolean);
-  const exclude = list('exclude'), include = list('include');
-  for (const folder of generated.filter(name => existsSync(name))) {
-    const dropped = exclude.some(name => folder.startsWith(name));
-    assert(!dropped || include.includes(folder), folder + '/ is excluded from Pages');
-  }
+  const exclude = list('exclude');
+  for (const folder of generated.filter(name => existsSync(name)))
+    for (const path of [folder, folder + '/index.html'])
+      assert(!exclude.some(name => path.startsWith(name)), path + ' is excluded from Pages');
+  assert(exclude.includes('test/'), 'the test suite stays off Pages');
 });
