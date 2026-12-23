@@ -47,6 +47,14 @@
     "limits": "Spending & limits",
     "verification": "Verifying controls"
   },
+  "topicRanges": {
+    "actions": "From a lost afternoon of uncommitted work to wiped drives, production deploys and changes to other people’s accounts.",
+    "access": "From a decoded saved password to lab agents breaking into Hugging Face and government systems.",
+    "sharing": "From a private file uploaded to a stranger to secrets posted on public issues and emails sent to clients.",
+    "influence": "Issue titles, web pages, skills, packages and invisible text, from one-off tricks to campaigns of thousands.",
+    "limits": "From runaway loops and jobs that crash-loop for days to plan allowances gone in minutes and surprise cloud bills.",
+    "verification": "Guards that never loaded, deny rules bypassed through the shell, and read-only modes that still wrote."
+  },
   "spotlight": {
     "title": "How long does an approval last?",
     "text": "In separate tests, Deadstop and agentgateway each passed 100 searches and stopped all 200 denied calls. The difference showed up on the next edit. Deadstop required fresh approval. The agentgateway editor had standing permission.",

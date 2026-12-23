@@ -264,8 +264,8 @@ export function readContent(dir = 'content') {
   const warnings = read(dir, 'warnings');
   const cases = read(dir, 'questions');
   const editorial = read(dir, 'editorial');
-  onlyFields(editorial, 'badgeDate badgeGroups topics spotlight categories problem featuredTests', 'editorial');
-  const { badgeDate, badgeGroups, topics, spotlight, categories, problem, featuredTests } = editorial;
+  onlyFields(editorial, 'badgeDate badgeGroups topics topicRanges spotlight categories problem featuredTests', 'editorial');
+  const { badgeDate, badgeGroups, topics, topicRanges = {}, spotlight, categories, problem, featuredTests } = editorial;
   // The home page's three incidents: a big headline, a subhead and one line each, linking to the finding and its source.
   assert(Array.isArray(problem) && problem.length === 3, 'editorial.problem lists three incidents');
   unique(problem.map(item => item.finding), 'problem findings');
@@ -316,6 +316,11 @@ export function readContent(dir = 'content') {
   for (const [key, title] of Object.entries(topics)) {
     assert(slug.test(key), 'Invalid topic key ' + key);
     text(title, 'topic ' + key);
+  }
+  assert(topicRanges && typeof topicRanges === 'object' && !Array.isArray(topicRanges), 'Expected a topic range dictionary');
+  for (const [key, range] of Object.entries(topicRanges)) {
+    assert(Object.hasOwn(topics, key), 'Topic range for unknown topic ' + key);
+    text(range, 'topic range ' + key);
   }
   assert(Array.isArray(cases), 'Expected an array of questions');
   const ids = new Set();
@@ -375,7 +380,7 @@ export function readContent(dir = 'content') {
     for (const pair of w.refs ?? []) reference(pair, w.id + '.refs', true);
   }
 
-  return { ass, gh, rules, catalog, archiveRevision, toolsIndex, assays, warnings, cases, topics, spotlight,
+  return { ass, gh, rules, catalog, archiveRevision, toolsIndex, assays, warnings, cases, topics, topicRanges, spotlight,
     badgeDate, badgeGroups, categories, problem, featuredTests };
 }
 

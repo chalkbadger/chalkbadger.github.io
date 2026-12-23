@@ -237,6 +237,8 @@ aside a,.entry a,h1,blockquote{overflow-wrap:anywhere}
 .topics span{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .topics a:hover{text-decoration:underline}
 .topics a[aria-current]{font-weight:650}
+.topic-range{margin:2px 0 0;font-size:.88rem;line-height:1.4;color:var(--muted)}
+.topics li:has(.topic-range)+li{margin-top:12px}
 aside .home-extras:not([hidden]),aside .home-extras+.section{margin-top:28px;padding-top:24px;border-top:1px solid var(--rule)}
 aside .home-extras[hidden]+.section{margin-top:28px}
 .condition{margin-top:24px;padding:18px 21px;background:var(--light);border-left:3px solid #629684}

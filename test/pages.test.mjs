@@ -119,3 +119,14 @@ test('the committed site matches this build (run npm run snapshot)', () => {
   const extra = owned.filter(f => !built.includes(f));
   assert.deepEqual(extra, [], 'stale published files');
 });
+
+test('the incidents page shows what each topic covers; other listings keep the plain topic list', () => {
+  const incidents = page('/incidents/');
+  const ranges = run('topicRanges');
+  for (const [key, range] of Object.entries(ranges)) {
+    assert(incidents.includes('<p class="topic-range">' + range + '</p>'), '/incidents/ shows the range for ' + key);
+  }
+  assert.equal(incidents.match(/class="topic-range"/g).length, 2 * Object.keys(ranges).length, 'desktop and mobile topic lists');
+  for (const path of ['/research/', '/tests/', '/research/topic/actions/'])
+    assert(!page(path).includes('class="topic-range"'), path + ' keeps the plain topic list');
+});
