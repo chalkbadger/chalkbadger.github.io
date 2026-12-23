@@ -138,6 +138,8 @@ test('each topic page opens with its summary', () => {
       assert(page(path).includes('<p class="topic-summary">' + summary + '</p>'), path + ' shows its summary');
   for (const path of ['/research/', '/incidents/', '/tests/'])
     assert(!page(path).includes('class="topic-summary"'), path + ' has no topic summary');
+});
+
 test('GitHub Pages publishes every generated page folder', () => {
   // Jekyll drops a path that starts with any excluded name unless it is listed under include.
   const config = readFileSync('_config.yml', 'utf8');
