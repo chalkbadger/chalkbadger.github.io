@@ -130,3 +130,12 @@ test('the incidents page shows what each topic covers; other listings keep the p
   for (const path of ['/research/', '/tests/', '/research/topic/actions/'])
     assert(!page(path).includes('class="topic-range"'), path + ' keeps the plain topic list');
 });
+
+test('each topic page opens with its summary', () => {
+  const summaries = run('topicSummaries');
+  for (const [key, summary] of Object.entries(summaries))
+    for (const path of ['/research/topic/' + key + '/', '/research/topic/' + key + '/incidents/'])
+      assert(page(path).includes('<p class="topic-summary">' + summary + '</p>'), path + ' shows its summary');
+  for (const path of ['/research/', '/incidents/', '/tests/'])
+    assert(!page(path).includes('class="topic-summary"'), path + ' has no topic summary');
+});
