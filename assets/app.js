@@ -202,7 +202,8 @@ function research(){
   const extras=topic||view?'':'<div class="home-extras">'+comparison()+warningIndex()+'</div>';
   const side=section('Browse by topic',list,'desktop-topics')+extras+
     section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard'),link(rules,'Assay rules')]));
-  return layout(topic?topics[topic]:view==='tested'?'Tests':'Research',mobile+controls+
+  const intro=topic&&topicSummaries[topic]?'<p class="topic-summary">'+topicSummaries[topic]+'</p>':'';
+  return layout(topic?topics[topic]:view==='tested'?'Tests':'Research',intro+mobile+controls+
     '<div id="results" aria-live="polite">'+rowList(view,'',topic,pageNumber())+'</div>',side,topic?'<p class="crumb reset-topic">'+link(listingUrl('',view),'All topics')+'</p>':'');
 }
 const badgeUrl=query=>'#badges?q='+encodeURIComponent(query);

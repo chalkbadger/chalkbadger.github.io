@@ -1,5 +1,8 @@
 # Branch-based Pages serves the reviewed pages npm run snapshot writes at the root (index.html, assets/ and one folder per view).
 # The source template needs generated data. Keep it and editorial inputs off Pages.
+# Jekyll drops any path that starts with an excluded name, so `test` also drops the generated tests/ page; include brings it back.
+include:
+  - tests
 exclude:
   - site
   - content
