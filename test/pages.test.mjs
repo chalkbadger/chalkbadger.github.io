@@ -130,3 +130,15 @@ test('the incidents page shows what each topic covers; other listings keep the p
   for (const path of ['/research/', '/tests/', '/research/topic/actions/'])
     assert(!page(path).includes('class="topic-range"'), path + ' keeps the plain topic list');
 });
+
+test('GitHub Pages publishes every generated page folder', () => {
+  // Jekyll drops a path that starts with any excluded name unless it is listed under include.
+  const config = readFileSync('_config.yml', 'utf8');
+  const list = key => ((config.match(new RegExp('^' + key + ':\\n((?:  - .*\\n)+)', 'm')) || [])[1] || '')
+    .split('\n').map(line => line.replace(/^  - /, '').trim()).filter(Boolean);
+  const exclude = list('exclude'), include = list('include');
+  for (const folder of generated.filter(name => existsSync(name))) {
+    const dropped = exclude.some(name => folder.startsWith(name));
+    assert(!dropped || include.includes(folder), folder + '/ is excluded from Pages');
+  }
+});
