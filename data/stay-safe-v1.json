@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "revision": "sha256:dc97b2ede0edcc04e911109ce066247b6b5c5a5cc0aec2cffbda9d5b9a68cf6a",
+  "revision": "sha256:f1fe9f9082102ace62195d81d83fa1e101356b1351c52585efc0a3a918bdf4fe",
   "published": "2026-12-24",
   "tools": {
     "agentgateway": {
@@ -113,6 +113,12 @@
       "packages": [
         "pypi:zotero-mcp-server"
       ]
+    },
+    "supabase-mcp": {
+      "name": "Supabase MCP Server",
+      "packages": [
+        "npm:@supabase/mcp-server-supabase"
+      ]
     }
   },
   "warnings": [
@@ -192,6 +198,21 @@
       "incidents": [
         "I72"
       ]
+    },
+    {
+      "id": "CBW-2026-0011",
+      "package": "npm:@supabase/mcp-server-supabase",
+      "versions": [
+        "0.22.0"
+      ],
+      "fixed": "0.23.0",
+      "complete": false,
+      "title": "Supabase MCP ignored --read-only over HTTP before 0.23.0",
+      "scope": "Supabase MCP Server over HTTP",
+      "status": "Resolved",
+      "action": "Upgrade to 0.23.0 or later, and put ?read_only=true in the client URL. Until you upgrade, the URL setting is the one that works.",
+      "url": "https://chalkbadger.com/#warnings/CBW-2026-0011",
+      "incidents": []
     }
   ],
   "assays": [

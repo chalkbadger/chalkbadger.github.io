@@ -3781,5 +3781,31 @@
       ]
     ],
     "followups": []
+  },
+  {
+    "id": "supabase-http-read-only",
+    "kind": "External report",
+    "title": "Supabase MCP ignored --read-only when it ran over HTTP",
+    "topic": "verification",
+    "tool": "supabase-mcp",
+    "date": "12 Dec 2026",
+    "role": "Reported by",
+    "authors": "Heman10x-NGU",
+    "label": "GitHub issue",
+    "url": "https://github.com/supabase/mcp/issues/718",
+    "context": "Started with --http --read-only, the server ran without a warning, but the flag had no effect. A client on the plain URL got every write tool, such as apply_migration and create_project. Read-only only came from the URL, where it was off unless the client asked for it.",
+    "analysis": "A safety flag that's silently ignored is worse than no flag: the operator believes the server is read-only. The fix makes the server refuse to start instead, so the mistake is visible.",
+    "action": "If you run the Supabase MCP server over HTTP, check how you turn on read-only. On 0.22.0 or earlier, --read-only did nothing over HTTP; put ?read_only=true in the client URL and upgrade to 0.23.0.",
+    "refs": [
+      [
+        "The fix, pull request #772",
+        "https://github.com/supabase/mcp/pull/772"
+      ],
+      [
+        "Release notes, 0.23.0",
+        "https://github.com/supabase/mcp/releases/tag/mcp-server-supabase-v0.23.0"
+      ]
+    ],
+    "followups": []
   }
 ]

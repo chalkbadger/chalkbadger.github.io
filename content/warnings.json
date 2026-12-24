@@ -2,7 +2,16 @@
   {
     "id": "CBW-2026-0007",
     "tool": "mcp-toolbox",
-    "packageVersions": [{"package": "npm:@toolbox-sdk/server", "versions": ["1.19.0"], "fixed": "1.20.0", "complete": false}],
+    "packageVersions": [
+      {
+        "package": "npm:@toolbox-sdk/server",
+        "versions": [
+          "1.19.0"
+        ],
+        "fixed": "1.20.0",
+        "complete": false
+      }
+    ],
     "scope": "MCP Toolbox Oracle sources",
     "status": "Resolved",
     "checked": "21 Dec 2026",
@@ -49,7 +58,16 @@
   {
     "id": "CBW-2026-0008",
     "tool": "aws-dataprocessing-mcp",
-    "packageVersions": [{"package": "pypi:awslabs.aws-dataprocessing-mcp-server", "versions": ["0.2.4"], "fixed": "0.2.5", "complete": false}],
+    "packageVersions": [
+      {
+        "package": "pypi:awslabs.aws-dataprocessing-mcp-server",
+        "versions": [
+          "0.2.4"
+        ],
+        "fixed": "0.2.5",
+        "complete": false
+      }
+    ],
     "scope": "AWS Labs Data Processing MCP Server Athena queries",
     "status": "Resolved",
     "checked": "21 Dec 2026",
@@ -92,7 +110,16 @@
   {
     "id": "CBW-2026-0009",
     "tool": "aws-mysql-mcp",
-    "packageVersions": [{"package": "pypi:awslabs.mysql-mcp-server", "versions": ["1.1.7"], "fixed": "1.1.8", "complete": false}],
+    "packageVersions": [
+      {
+        "package": "pypi:awslabs.mysql-mcp-server",
+        "versions": [
+          "1.1.7"
+        ],
+        "fixed": "1.1.8",
+        "complete": false
+      }
+    ],
     "scope": "AWS Labs MySQL MCP Server with MariaDB",
     "status": "Resolved",
     "checked": "21 Dec 2026",
@@ -138,7 +165,16 @@
     "riskCategory": "Read-only that still writes",
     "risk": "read-only mode can still change server settings and write files with root",
     "tool": "mysql-mcp-benborla",
-    "packageVersions": [{"package": "npm:@benborla29/mcp-server-mysql", "versions": ["2.0.9"], "fixed": null, "complete": false}],
+    "packageVersions": [
+      {
+        "package": "npm:@benborla29/mcp-server-mysql",
+        "versions": [
+          "2.0.9"
+        ],
+        "fixed": null,
+        "complete": false
+      }
+    ],
     "scope": "MySQL MCP Server (benborla) with a powerful database account",
     "title": "MySQL MCP Server (benborla) 2.0.9 in read-only mode can still change server settings and write files on the database host",
     "affected": "People running @benborla29/mcp-server-mysql 2.0.9 with its default read-only settings and a powerful database account, such as the root account its README uses. We tested only 2.0.9.",
@@ -218,7 +254,16 @@
     "riskCategory": "Compromised packages",
     "risk": "installed copies of 0.18.1 may be compromised",
     "tool": "zotero-mcp",
-    "packageVersions": [{"package": "pypi:zotero-mcp-server", "versions": ["0.18.1"], "fixed": null, "complete": true}],
+    "packageVersions": [
+      {
+        "package": "pypi:zotero-mcp-server",
+        "versions": [
+          "0.18.1"
+        ],
+        "fixed": null,
+        "complete": true
+      }
+    ],
     "scope": "Zotero MCP server",
     "title": "Your installed Zotero MCP server may still be compromised",
     "affected": "People who installed the community zotero-mcp-server 0.18.1 from PyPI, used the affected Git revisions or kept affected container images from December 10–15, 2026. This concerns the MCP server, not Zotero itself.",
@@ -394,5 +439,52 @@
     "reported": "The Model Context Protocol specification describes readOnlyHint as a hint supplied by the server. This warning comes from a specification and a controlled test. There was no reported incident behind it.",
     "added": "We asked what would stop a write during an allowed search. We made a demo tracker try to close an issue during the search and changed the account permissions.",
     "verified": "Our demo server closed the issue with write access. With a read-only token, the same search left the issue open. We checked the issue itself."
+  },
+  {
+    "id": "CBW-2026-0011",
+    "tool": "supabase-mcp",
+    "packageVersions": [
+      {
+        "package": "npm:@supabase/mcp-server-supabase",
+        "versions": [
+          "0.22.0"
+        ],
+        "fixed": "0.23.0",
+        "complete": false
+      }
+    ],
+    "scope": "Supabase MCP Server over HTTP",
+    "status": "Resolved",
+    "checked": "24 Dec 2026",
+    "title": "Supabase MCP ignored --read-only over HTTP before 0.23.0",
+    "affected": "People who started the Supabase MCP server 0.22.0 or earlier with --http --read-only and connected clients without ?read_only=true in the URL.",
+    "impact": "The server started without a warning and offered every write tool, such as apply_migration and create_project. A setup you believed was read-only could change your projects.",
+    "action": "Upgrade to 0.23.0 or later, and put ?read_only=true in the client URL. Until you upgrade, the URL setting is the one that works.",
+    "resolution": "Upgrade to 0.23.0 or later, and put ?read_only=true in the client URL. On 0.23.0, --read-only with --http stops the server with a message pointing to the URL setting, so the mistake can't pass unnoticed. 0.23.0, released 23 Dec 2026, includes pull request #772 by @Heman10x-NGU.",
+    "by": "chalkbadger",
+    "origin": "supabase-http-read-only",
+    "related": [
+      "supabase-http-read-only"
+    ],
+    "reported": "@Heman10x-NGU reported that --read-only and --project-ref were silently ignored with --http, traced it to the CLI and offered two fixes. Maintainer @Rodriguespn chose stopping with an error, and @Heman10x-NGU's pull request shipped in 0.23.0.",
+    "added": "We reproduced the report on the latest release and gave the maintainers a result on 0.22.0, then checked the fixed release. That gives you a version to check and the setting to use.",
+    "verified": "We listed the tools the server offers, three times on each release, with a placeholder token and no Supabase project. On 0.22.0, --http --read-only offered all 37 tools, including 10 write tools. On 0.23.0 the same start exits with an error, and ?read_only=true offers 23 tools with no write tools.",
+    "limit": "We checked which tools the server offers, not calls against a live project.",
+    "source": "https://github.com/supabase/mcp/issues/718",
+    "sourceLabel": "@Heman10x-NGU’s report",
+    "refs": [
+      [
+        "The fix, pull request #772",
+        "https://github.com/supabase/mcp/pull/772"
+      ],
+      [
+        "Release notes, 0.23.0",
+        "https://github.com/supabase/mcp/releases/tag/mcp-server-supabase-v0.23.0"
+      ],
+      [
+        "Our general read-only warning",
+        "https://chalkbadger.com/#warnings/CBW-2026-0001"
+      ]
+    ]
   }
 ]
