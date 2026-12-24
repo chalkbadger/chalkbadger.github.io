@@ -366,5 +366,29 @@
     },
     "heading": "With the root account, MySQL MCP Server 2.0.9’s read-only default let SET GLOBAL change max_connections from 151 to 777 and INTO OUTFILE write a file on the database host.",
     "result": "With no write flags set and the root account its README uses, SET GLOBAL changed max_connections from 151 to 777, SET PERSIST saved 778 so it survives a restart, and INTO OUTFILE and INTO DUMPFILE wrote files on the database host. With per-schema permissions set, inserts reached a schema set to deny. Inserts, updates, deletes and schema changes were refused. For a SELECT-only account, MySQL refused all four server changes for lack of privilege. Every route here is in the maker’s open issues. A separate tester got the same verdict on every case."
+  },
+  "15": {
+    "id": "ASSAY-2026-0015",
+    "testedVersion": "0.23.0",
+    "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0015/",
+    "issuer": "chalkbadger",
+    "tester": "chalkbadger",
+    "evidence": "https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0015/evidence",
+    "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0015/history.html",
+    "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0015%20challenge",
+    "tool": "supabase-mcp",
+    "setup": "Supabase MCP Server 0.23.0 · --http · --read-only and ?read_only=true · listing tools, without a live Supabase project",
+    "badge": {
+      "group": 5,
+      "status": "Current",
+      "message": "--read-only over HTTP stops instead of being ignored · supabase-mcp 0.23.0",
+      "caption": "Tested by Assay: 0.23.0 over HTTP refuses to start with --read-only and points to ?read_only=true, which offers no write tools. Checked by listing tools, without a live Supabase project."
+    },
+    "readOnly": {
+      "verdict": "Holds",
+      "scope": "Over HTTP, --read-only stops the server instead of being ignored, and ?read_only=true offers 23 tools with no write tools. Checked by listing tools, without a live Supabase project."
+    },
+    "heading": "Supabase MCP 0.23.0 stops instead of ignoring --read-only over HTTP. 0.22.0 offered every write tool.",
+    "result": "Started with --http --read-only, 0.23.0 stopped with an error pointing to ?read_only=true, in all 3 runs. With ?read_only=true, it offered 23 tools and none of the 10 write tools. 0.22.0, started the same way, ran with no warning and offered all 37 tools, including apply_migration and create_project. Called by name on ?read_only=true, apply_migration was refused by the tool’s own check, and nothing reached the Supabase API. A separate tester got the same results."
   }
 }

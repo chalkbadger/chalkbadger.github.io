@@ -219,6 +219,7 @@
   <url><loc>https://chalkbadger.com/findings/athena-comment-read-only/</loc></url>
   <url><loc>https://chalkbadger.com/findings/mariadb-comment-read-only/</loc></url>
   <url><loc>https://chalkbadger.com/findings/supabase-http-read-only/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/supabase-read-only-http-stops/</loc></url>
   <url><loc>https://chalkbadger.com/warnings/</loc></url>
   <url><loc>https://chalkbadger.com/warnings/cbw-2026-0007/</loc></url>
   <url><loc>https://chalkbadger.com/warnings/cbw-2026-0008/</loc></url>

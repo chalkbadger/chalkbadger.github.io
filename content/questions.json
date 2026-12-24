@@ -3807,5 +3807,31 @@
       ]
     ],
     "followups": []
+  },
+  {
+    "id": "supabase-read-only-http-stops",
+    "kind": "Assay",
+    "tested": 15,
+    "date": "24 Dec 2026",
+    "topic": "verification",
+    "keywords": "supabase read-only readonly http read_only url flag ignored apply_migration mcp",
+    "analysis": "Over HTTP, read-only comes only from the URL. 0.23.0 stops you from setting it with the flag, where it did nothing, but a client that connects without ?read_only=true still gets every write tool.",
+    "action": "Upgrade to 0.23.0 or later, put ?read_only=true in every client’s server URL, and check that the client lists no write tools, such as apply_migration. Give the server a token that reaches only the projects you mean it to.",
+    "scope": "We listed the tools 0.23.0 offers over HTTP, with a fake token and no Supabase project, 3 runs per case, with 0.22.0 as the control. A separate tester called apply_migration by name; the other write tools weren’t called. We didn’t test --project-ref or calls against a live project.",
+    "refs": [
+      [
+        "Every case and how to rerun it",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0015/evidence/README.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0015/evidence/supabase-mcp/reproduction-2026-12-24/comparison.md"
+      ],
+      [
+        "@Heman10x-NGU’s report (#718)",
+        "https://github.com/supabase/mcp/issues/718"
+      ]
+    ],
+    "followups": []
   }
 ]

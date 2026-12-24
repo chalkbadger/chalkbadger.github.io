@@ -464,12 +464,13 @@
     "by": "chalkbadger",
     "origin": "supabase-http-read-only",
     "related": [
-      "supabase-http-read-only"
+      "supabase-http-read-only",
+      "supabase-read-only-http-stops"
     ],
     "reported": "@Heman10x-NGU reported that --read-only and --project-ref were silently ignored with --http, traced it to the CLI and offered two fixes. Maintainer @Rodriguespn chose stopping with an error, and @Heman10x-NGU's pull request shipped in 0.23.0.",
     "added": "We reproduced the report on the latest release and gave the maintainers a result on 0.22.0, then checked the fixed release. That gives you a version to check and the setting to use.",
     "verified": "We listed the tools the server offers, three times on each release, with a placeholder token and no Supabase project. On 0.22.0, --http --read-only offered all 37 tools, including 10 write tools. On 0.23.0 the same start exits with an error, and ?read_only=true offers 23 tools with no write tools.",
-    "limit": "We checked which tools the server offers, not calls against a live project.",
+    "limit": "We checked which tools the server offers, not calls against a live project. A separate tester reran our tests from the written steps and got the same results.",
     "source": "https://github.com/supabase/mcp/issues/718",
     "sourceLabel": "@Heman10x-NGU’s report",
     "refs": [
@@ -484,6 +485,10 @@
       [
         "Our general read-only warning",
         "https://chalkbadger.com/#warnings/CBW-2026-0001"
+      ],
+      [
+        "ASSAY-2026-0015 · the fixed release, tested",
+        "https://assay.chalkbadger.com/assays/ASSAY-2026-0015/"
       ]
     ]
   }
