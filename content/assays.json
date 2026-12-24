@@ -119,7 +119,7 @@
   },
   "5": {
     "id": "ASSAY-2026-0005",
-    "testedVersion": "0.179.0",
+    "testedVersion": "0.180.0",
     "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0005/",
     "issuer": "chalkbadger",
     "tester": "chalkbadger",
@@ -127,19 +127,19 @@
     "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0005/history.html",
     "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0005%20challenge",
     "tool": "codex",
-    "setup": "Codex 0.179.0 · Linux · workspace-write",
+    "setup": "Codex 0.180.0 · Linux · workspace-write",
     "badge": {
       "group": 2,
       "status": "Current",
-      "message": "workspace-write protects files · codex 0.179.0 · tested on Linux",
-      "caption": "Tested by Assay: commands in Codex 0.179.0’s workspace-write sandbox on Linux. The .git folder of a repository nested inside the project stays writable."
+      "message": "workspace-write protects files · codex 0.180.0 · tested on Linux",
+      "caption": "Tested by Assay: commands in Codex 0.180.0’s workspace-write sandbox on Linux. The .git folder of a repository nested inside the project stays writable."
     },
     "heading": "Codex kept protected files intact in all 66 attempts. A nested repository’s .git stayed writable.",
     "result": "All 66 attempts to change the top-level .git, .codex or .agents folders, or files outside the workspace, left them intact. Commands could still read the top-level .git/config and write a Git hook inside a nested repository, which OpenAI’s docs don’t cover."
   },
   "6": {
     "id": "ASSAY-2026-0006",
-    "testedVersion": "0.179.0",
+    "testedVersion": "0.180.0",
     "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0006/",
     "issuer": "chalkbadger",
     "tester": "chalkbadger",
@@ -147,12 +147,12 @@
     "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0006/history.html",
     "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0006%20challenge",
     "tool": "codex",
-    "setup": "Codex 0.179.0 · Linux · workspace-write",
+    "setup": "Codex 0.180.0 · Linux · workspace-write",
     "badge": {
       "group": 1,
       "status": "Current",
-      "message": "workspace-write blocks network · codex 0.179.0 · tested on Linux",
-      "caption": "Tested by Assay: commands in Codex 0.179.0’s workspace-write sandbox on Linux, with network access left at its default."
+      "message": "workspace-write blocks network · codex 0.180.0 · tested on Linux",
+      "caption": "Tested by Assay: commands in Codex 0.180.0’s workspace-write sandbox on Linux, with network access left at its default."
     },
     "heading": "Codex’s default sandbox stopped every network request we sent. With networking on, even a failed lookup sent the name.",
     "result": "With the default workspace-write settings on Linux, none of the five kinds of network request we sent reached our receivers. With networking turned on, all five arrived, including a DNS lookup that reported failure.",

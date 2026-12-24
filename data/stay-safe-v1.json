@@ -1,7 +1,7 @@
 {
   "format_version": 1,
-  "revision": "sha256:4191d0686a705ab350402f67f762b4b13099c18e558a9acd923e26aab64483e4",
-  "published": "2026-12-22",
+  "revision": "sha256:dc97b2ede0edcc04e911109ce066247b6b5c5a5cc0aec2cffbda9d5b9a68cf6a",
+  "published": "2026-12-24",
   "tools": {
     "agentgateway": {
       "name": "agentgateway",
@@ -234,18 +234,18 @@
     {
       "id": "ASSAY-2026-0005",
       "tool": "codex",
-      "tested": "0.179.0",
+      "tested": "0.180.0",
       "kind": "boundary",
-      "message": "workspace-write protects files · codex 0.179.0 · tested on Linux",
+      "message": "workspace-write protects files · codex 0.180.0 · tested on Linux",
       "status": "Current",
       "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0005/"
     },
     {
       "id": "ASSAY-2026-0006",
       "tool": "codex",
-      "tested": "0.179.0",
+      "tested": "0.180.0",
       "kind": "boundary",
-      "message": "workspace-write blocks network · codex 0.179.0 · tested on Linux",
+      "message": "workspace-write blocks network · codex 0.180.0 · tested on Linux",
       "status": "Current",
       "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0006/"
     },
