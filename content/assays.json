@@ -381,7 +381,7 @@
     "badge": {
       "group": 5,
       "status": "Current",
-      "message": "--read-only over HTTP stops instead of being ignored · supabase-mcp 0.23.0",
+      "message": "read-only never starts a writable server · supabase-mcp 0.23.0",
       "caption": "Tested by Assay: 0.23.0 over HTTP refuses to start with --read-only and points to ?read_only=true, which offers no write tools. Checked by listing tools, without a live Supabase project."
     },
     "readOnly": {
