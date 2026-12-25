@@ -2,6 +2,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+test('the static build publishes rule links separately from package matches', () => {
+  const data = JSON.parse(readFileSync('dist/data/stay-safe-v1.json', 'utf8'));
+  const ids = ['CBW-2026-0006', 'CBW-2026-0002'];
+  assert.deepEqual(data.finding_warnings.filter(w => ids.includes(w.id)), [
+    { id: 'CBW-2026-0006', rule_ids: ['saved_approval'], incidents: ['I58'] },
+    { id: 'CBW-2026-0002', rule_ids: ['known_worm_hook'], incidents: ['I19', 'I69'] },
+  ]);
+  assert.ok(data.warnings.every(w => !ids.includes(w.id)));
+  for (const { incidents } of data.finding_warnings) {
+    for (const incident of incidents) assert.ok(Object.hasOwn(data.incidents, incident));
+  }
+});
+
 test('the static build publishes a versioned MCP matching file', () => {
   const data = JSON.parse(readFileSync('dist/data/stay-safe-v1.json', 'utf8'));
   assert.equal(data.format_version, 1);

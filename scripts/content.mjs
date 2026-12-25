@@ -365,6 +365,11 @@ export function readContent(dir = 'content') {
     else if (w.riskCategory !== undefined) text(w.riskCategory, w.id + '.riskCategory');
     date(w.checked, w.id + '.checked');
     if (w.tool) assert(Object.hasOwn(toolsIndex, w.tool), w.id + ' has an unknown tool');
+    if (w.rule_ids !== undefined) {
+      unique(w.rule_ids, w.id + ' rule IDs');
+      assert(w.rule_ids.length && w.rule_ids.every(id => typeof id === 'string' && /^[a-z][a-z0-9_]*$/.test(id)),
+        w.id + ' needs a nonempty list of Stay Safe rule IDs');
+    }
     if (w.packageVersions !== undefined) {
       assert(Array.isArray(w.packageVersions) && w.packageVersions.length, w.id + ' needs package versions');
       unique(w.packageVersions.map(item => item.package), w.id + ' package versions');
