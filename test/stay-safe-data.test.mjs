@@ -22,3 +22,20 @@ test('the static build publishes a versioned MCP matching file', () => {
   assert.equal(badge.url, 'https://assay.chalkbadger.com/assays/ASSAY-2026-0012/');
   assert.equal(data.assays.find(a => a.id === 'ASSAY-2026-0007').kind, 'boundary');
 });
+
+test('only warnings with a documented range publish an affected expression', () => {
+  const { warnings } = JSON.parse(readFileSync('dist/data/stay-safe-v1.json', 'utf8'));
+  const ranges = [
+    ['CBW-2026-0007', '<1.20.0'],
+    ['CBW-2026-0008', '<0.2.5'],
+    ['CBW-2026-0009', '<1.1.8'],
+  ];
+  for (const [id, affected] of ranges) {
+    assert.equal(warnings.find(w => w.id === id)?.affected, affected);
+  }
+  for (const [id, version] of [['CBW-2026-0003', '0.18.1'], ['CBW-2026-0010', '2.0.9']]) {
+    const warning = warnings.find(w => w.id === id);
+    assert.deepEqual(warning.versions, [version]);
+    assert.equal(Object.hasOwn(warning, 'affected'), false);
+  }
+});
