@@ -9,12 +9,13 @@
           "1.19.0"
         ],
         "fixed": "1.20.0",
-        "complete": false
+        "complete": false,
+        "affected": "<1.20.0"
       }
     ],
     "scope": "MCP Toolbox Oracle sources",
     "status": "Resolved",
-    "checked": "21 Dec 2026",
+    "checked": "24 Dec 2026",
     "title": "An Oracle tool marked readOnly in MCP Toolbox could change data before v1.20.0",
     "affected": "People running Google MCP Toolbox for Databases v1.19.0 or earlier with Oracle tools marked readOnly: true.",
     "impact": "A tool marked read-only could update, insert or delete rows, and the change was saved. Its reply was empty, so nothing showed that data had changed.",
@@ -65,12 +66,13 @@
           "0.2.4"
         ],
         "fixed": "0.2.5",
-        "complete": false
+        "complete": false,
+        "affected": "<0.2.5"
       }
     ],
     "scope": "AWS Labs Data Processing MCP Server Athena queries",
     "status": "Resolved",
-    "checked": "21 Dec 2026",
+    "checked": "24 Dec 2026",
     "title": "A hidden write could pass the AWS Labs Data Processing MCP server’s read-only check before 0.2.5",
     "affected": "People running awslabs.aws-dataprocessing-mcp-server 0.2.4 or earlier without --allow-write, who rely on it to keep Athena queries read-only.",
     "impact": "The server checked a different reading of the query than Athena runs. A write placed between -- /* and -- */ lines could pass the check as a read.",
@@ -117,12 +119,13 @@
           "1.1.7"
         ],
         "fixed": "1.1.8",
-        "complete": false
+        "complete": false,
+        "affected": "<1.1.8"
       }
     ],
     "scope": "AWS Labs MySQL MCP Server with MariaDB",
     "status": "Resolved",
-    "checked": "21 Dec 2026",
+    "checked": "24 Dec 2026",
     "title": "A MariaDB comment could carry a write past the AWS Labs MySQL MCP server’s read-only mode before 1.1.8",
     "affected": "People running awslabs.mysql-mcp-server 1.1.7 or earlier in read-only mode against a MariaDB database.",
     "impact": "Read-only mode treated a MariaDB /*M! … */ comment as an ordinary comment, so /*M! DROP TABLE orders */ looked empty to the check. MariaDB runs the text inside such a comment, so the server’s check alone couldn’t stop the write.",
