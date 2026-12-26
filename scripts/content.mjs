@@ -9,6 +9,7 @@ const gh = 'https://github.com/';
 const rules = gh + 'chalkbadger/assay/blob/main/RULES.md';
 const catalog = gh + 'chalkbadger/stay-safe/blob/main/';
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const affectedRange = /^(?:==|<=|<)[0-9]+(?:\.[0-9]+)*$/;
 const reserved = ['tested', 'unanswered', 'most-reported', 'reports', 'topic'];
 const states = ['Current', 'Out of date', 'Under review', 'Withdrawn'];
 // The README markdown for a badge. The homepage shows it, and the editorial review checks
@@ -26,7 +27,8 @@ function read(dir, collection) {
       assert(!/^(?:__proto__|prototype|constructor|private|internal|embargoed|secret|token)$/i.test(key),
         'Unexpected or private field');
       if (typeof value === 'string') {
-        assert(!/[<>\x00-\x1f]/.test(value), 'Only plain text is allowed in ' + key);
+        const isAffectedRange = collection === 'warnings' && key === 'affected' && affectedRange.test(value);
+        assert(isAffectedRange || !/[<>\x00-\x1f]/.test(value), 'Only plain text is allowed in ' + key);
         assert(!/(?:\/[\w.-]+-private(?:[/?#]|$)|\/(?:Users|home)\/|github_pat_|\bgh[pousr]_[\w]{30,}|-----BEGIN .*PRIVATE KEY-----)/i.test(value),
           'Check for private content in ' + key);
       }
@@ -369,11 +371,15 @@ export function readContent(dir = 'content') {
       assert(Array.isArray(w.packageVersions) && w.packageVersions.length, w.id + ' needs package versions');
       unique(w.packageVersions.map(item => item.package), w.id + ' package versions');
       for (const item of w.packageVersions) {
-        onlyFields(item, 'package versions fixed complete', w.id);
+        onlyFields(item, 'package versions fixed complete affected', w.id);
         assert(toolsIndex[w.tool]?.packages?.includes(item.package), w.id + ' names an unlisted package');
         unique(item.versions, w.id + ' affected versions');
         assert(item.versions.length && typeof item.complete === 'boolean', w.id + ' needs a version list and its scope');
         for (const affected of item.versions) version(affected, w.id);
+        if (item.affected !== undefined) {
+          assert(typeof item.affected === 'string' && affectedRange.test(item.affected),
+            w.id + ' needs a supported affected version range');
+        }
         if (item.fixed !== null) {
           version(item.fixed, w.id + ' first fixed version');
           assert(!item.versions.includes(item.fixed), w.id + ' lists its fixed version as affected');
