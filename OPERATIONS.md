@@ -11,7 +11,7 @@ Run `npm run review -- --all` for a human-readable comparison. To capture exact 
 1. Review the affected IDs against the linked sources. Give withdrawals and newly disputed claims priority. If the reviewed data cannot support an existing endorsement, follow the under-review procedure below.
 2. Update the matching content and contribution links. Keep stable IDs and original dates. For new incidents, add the archive record, reporter credit, pinned source, analysis and one useful check. Preserve verified earlier permalinks for unchanged records.
 3. After an assay rerun, run `npm run assays` to copy the new badge message, tested version and state, and check the captions it changed. Copy only the reviewed entries from `incidentHashes` and `assayHashes` into their matching files. Update the incident `revision` to `revisions.staySafe` when the archive has been reconciled. The assay report hash covers its full folder, including history and evidence. The other two fields track the badge file and the Chalkboard row, including challenges.
-4. Run `npm run snapshot` and repeat the comparison. Investigate remaining differences before claiming the site is current. Commit the content and root snapshot together. A maintainer reviews the changes before merging. GitHub Pages serves the merged snapshot.
+4. Run `npm run snapshot` and repeat the comparison. Investigate remaining differences before claiming the site is current. Commit the content and root snapshot together. A maintainer reviews the changes before merging. Follow the [Pages publication procedure](#publish-on-github-pages) after merging.
 
 ## Bringing a batch to the homepage
 
@@ -31,7 +31,7 @@ The batch is JSON with `revision` set to the full Stay Safe commit and an ordere
 - Run `npm run incidents -- /path/to/batch.json` in a clean checkout followed by `npm run snapshot`. This checks the pinned revision against the current public catalog, validates each original citation and checks the proposed records before changing the three content files. The snapshot builds every page, copies them to the repository root and runs the test suite.
 - Alternatively, on a branch from current main named `editorial/incidents-YYYY-MM-DD`, the designated editor can commit just `incident-batch.json` at the root. The [preparation workflow](.github/workflows/incident-batch.yml) runs the same commands using main's code and replaces the staging file with the four tested files on that branch. Its history is public. Open a website PR only after the preparation succeeds. To revise, resubmit the full intended batch to that branch on the latest base. A newer Stay Safe revision requires a new source check.
 - A held report stays outstanding. The archive revision advances only when all new incidents have been reconciled. Corrections, removals, legacy sections and new tools require separate review. Assay changes remain separate.
-- Review the four-file diff and successful site checks before merging. Never merge the staging file. Only a merge to main publishes the homepage. Confirm Pages succeeded and check the live finding links.
+- Review the four-file diff and successful site checks before merging. Never merge the staging file. After merging to main, follow the [Pages publication procedure](#publish-on-github-pages) and check the live finding links.
 
 ## Public submissions
 
@@ -115,13 +115,48 @@ Follow [private notice and publication rules](https://github.com/chalkbadger/ass
 
 ## Publish on GitHub Pages
 
-Branch-based Pages serves the pages `npm run snapshot` writes at the repository root: `index.html`, `assets/`, `sitemap.xml` and one folder per view (for example `/research/`, `/findings/<id>/`, `/warnings/<id>/`, `/tools/<id>/`). Each page has its content in the HTML, its own title, description, link-preview card and canonical address; `site/app.js` then enhances it. Old `#` links move to their page. Run `npm run snapshot` and commit everything it regenerates with any content or interface changes. The workflow and `npm test` compare the committed pages with a clean build. The checked-in page and robots file allow indexing. Keep the branch deployment active. The separate Actions publication job remains disabled.
+Pages currently serves the snapshot from `main` at the repository root. Run `npm run snapshot` and commit everything it regenerates with any content or interface changes. The workflow and `npm test` compare the committed pages with a clean build. The site has its own HTML, description, link-preview card and canonical address for each view. Old `#` links lead to their pages.
 
 The same snapshot publishes `data/stay-safe-v1.json` for Stay Safe. Keep it in the
 same commit as changes to its tools, warnings, badges or incident links. The data
 revision is the SHA-256 of the published records, and the UTC publication date is
-kept across unchanged builds. When updating a Stay Safe release, copy the
-generated JSON as-is.
+kept across unchanged builds.
+
+To begin publishing signed data after the signing workflow lands on `main`:
+
+1. In **Settings → Pages → Build and deployment → Source**, switch from **Deploy from a branch** to **GitHub Actions**.
+2. In **Settings → Secrets and variables → Actions**, set the repository variable `PUBLISH_PAGES` to `true` and confirm the repository secret `STAY_SAFE_DATA_SIGNING_KEY` has been configured. Use the dedicated RSA-3072 private key with public exponent 65537. [Key setup](https://github.com/chalkbadger/stay-safe/issues/1187#issuecomment-8054761138)
+3. Dispatch the workflow after each change you want to publish. Main pushes and pull requests run checks automatically. The manual run tests the build, compares the generated JSON with the committed copy, then signs the generated bytes and uploads both endpoints in the site artifact.
+
+   ```bash
+   gh workflow run site.yml --repo chalkbadger/chalkbadger.github.io --ref main
+   ```
+
+4. After the workflow succeeds, verify the two live endpoints with the [reviewed public PEM](https://github.com/chalkbadger/stay-safe/issues/1187#issuecomment-8066388758). Set `public_key` to its absolute path.
+
+   ```bash
+   (
+     set -e
+     public_key=/absolute/path/to/public.pem
+     verify_dir=$(mktemp -d)
+     trap 'rm -rf "$verify_dir"' EXIT
+     cd "$verify_dir"
+     curl -fsS https://chalkbadger.com/data/stay-safe-v1.json -o live.json
+     curl -fsS https://chalkbadger.com/data/stay-safe-v1.json.signed -o live.signed
+     node --input-type=module <<'JS'
+   import assert from 'node:assert/strict';
+   import { readFileSync, writeFileSync } from 'node:fs';
+   const envelope = readFileSync('live.signed');
+   const lf = envelope.indexOf(0x0a);
+   const header = envelope.subarray(0, lf).toString('latin1');
+   assert.match(header, /^stay-safe-rsa-v1 [A-Za-z0-9+/]{512}$/);
+   writeFileSync('signature.bin', Buffer.from(header.slice('stay-safe-rsa-v1 '.length), 'base64'));
+   writeFileSync('payload.json', envelope.subarray(lf + 1));
+   JS
+     openssl dgst -sha256 -verify "$public_key" -signature signature.bin payload.json
+     cmp payload.json live.json
+   )
+   ```
 
 - Run `npm test` for the hosted and offline routes, archive links, search, paging, dates, settings evidence, badges and warnings. Check a current incident and assay at phone and desktop widths.
 - Run `npm run domain` for the public DNS records. The check reads the configured hostname from `CNAME` and compares the served HTML with the tested snapshot. A build can finish before Pages deploys. Repeat a comparison that differs after deployment. Editorial updates leave DNS, mail and the independent Assay host unchanged.
