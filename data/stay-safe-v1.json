@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "revision": "sha256:c2b83cb71546bfe0795a5d5324c307304709f5df64eb65234f124ad4e39b70fc",
+  "revision": "sha256:8f11d087992f2656478c2f6d41d752e147eb88f36cef996149a438b59dda27bf",
   "published": "2026-12-26",
   "tools": {
     "agentgateway": {
@@ -347,9 +347,42 @@
     }
   ],
   "incidents": {
+    "I58": {
+      "title": "Claude Code saved full commands in 115 of 119 rules containing possible credentials",
+      "url": "https://chalkbadger.com/#questions/secrets"
+    },
     "I72": {
       "title": "A compromised Zotero MCP server could run malicious code at startup",
       "url": "https://chalkbadger.com/#questions/i72"
+    },
+    "I19": {
+      "title": "Mini Shai-Hulud left startup hooks in public repositories",
+      "url": "https://chalkbadger.com/#questions/i19"
+    },
+    "I69": {
+      "title": "Stolen GitHub tokens let a worm add startup commands to project repositories",
+      "url": "https://chalkbadger.com/#questions/i69"
     }
-  }
+  },
+  "finding_warnings": [
+    {
+      "id": "CBW-2026-0006",
+      "rule_ids": [
+        "saved_approval"
+      ],
+      "incidents": [
+        "I58"
+      ]
+    },
+    {
+      "id": "CBW-2026-0002",
+      "rule_ids": [
+        "known_worm_hook"
+      ],
+      "incidents": [
+        "I19",
+        "I69"
+      ]
+    }
+  ]
 }

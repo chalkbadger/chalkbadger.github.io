@@ -9,24 +9,32 @@ export function staySafeData({ toolsIndex, warnings, assays, cases }) {
     ([id, { name, packages = [] }]) => [id, { name, packages }]));
   const byQuestion = new Map(cases.filter(q => q.incidentId).map(q => [q.id.toLowerCase(), q]));
   const incidents = {};
-  const matchableWarnings = warnings.flatMap(w => {
-    if (!w.packageVersions) return [];
+  const matchableWarnings = [];
+  const findingWarnings = [];
+  for (const w of warnings) {
+    if (!w.packageVersions && !w.rule_ids) continue;
     const incidentIds = w.related.flatMap(id => {
       const q = byQuestion.get(id.toLowerCase());
       if (!q) return [];
       incidents[q.incidentId] = { title: q.title, url: site + '#questions/' + q.id };
       return [q.incidentId];
     });
-    return w.packageVersions.map(versions => ({
-      id: w.id, ...versions, title: w.title, scope: w.scope, status: w.status,
-      action: w.action ?? w.resolution, url: site + '#warnings/' + w.id, incidents: incidentIds,
-    }));
-  });
+    for (const versions of w.packageVersions ?? []) {
+      matchableWarnings.push({
+        id: w.id, ...versions, title: w.title, scope: w.scope, status: w.status,
+        action: w.action ?? w.resolution, url: site + '#warnings/' + w.id, incidents: incidentIds,
+      });
+    }
+    if (w.rule_ids) {
+      findingWarnings.push({ id: w.id, rule_ids: w.rule_ids, incidents: incidentIds });
+    }
+  }
   const badges = Object.values(assays).filter(a => a.badge && a.testedVersion).map(a => ({
     id: a.id, tool: a.tool, tested: a.testedVersion, kind: a.badge.kind === 'Pattern' ? 'pattern' : 'boundary',
     message: a.badge.message, status: a.badge.status, url: a.url,
   }));
   const content = { tools, warnings: matchableWarnings, assays: badges, incidents };
+  if (findingWarnings.length) content.finding_warnings = findingWarnings;
   const revision = 'sha256:' + createHash('sha256').update(JSON.stringify(content)).digest('hex');
   const published = priorPublication(revision) || new Date().toISOString().slice(0, 10);
   return JSON.stringify({ format_version: 1, revision, published, ...content }, null, 2) + '\n';
