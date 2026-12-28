@@ -1292,7 +1292,7 @@
     "keywords": "requirements.toml managed lock sandbox network mcp plugins",
     "analysis": "In OpenAI’s EIM1 incident, a safeguard gave way because a user approved it. A lock in requirements.toml held even when a user, a project or the agent asked to get past it. Plugins had to be turned off in the same lock, since a plugin can carry its own tool server.",
     "action": "If you manage Codex for others, lock it in /etc/codex/requirements.toml, turn plugins off there and keep that folder out of users’ reach. Folders a user adds for the agent to write to aren’t covered.",
-    "scope": "We tested Codex 0.179.0 on Linux with a stand-in model and one requirements file. macOS, Windows and folders a user adds were outside the claim.",
+    "scope": "We tested Codex 0.180.0 on Linux with a stand-in model and one requirements file. macOS, Windows and folders a user adds were outside the claim.",
     "refs": [
       [
         "Verdicts for all 33 routes",
@@ -1312,7 +1312,7 @@
     "keywords": "managed settings lock sandbox network hooks mcp",
     "analysis": "A managed settings file kept Claude Code’s sandbox on, its network off and its hooks and tool servers limited to the approved ones. A program named as a shell prefix in a project’s or a user’s settings still ran on the computer.",
     "action": "If you manage Claude Code for others, lock it in /etc/claude-code/managed-settings.json and keep that folder out of users’ reach. Before opening an unfamiliar project, check its settings for a shell prefix.",
-    "scope": "We tested Claude Code 2.1.355 on Linux with a stand-in model. 5 routes where a user’s own settings allow escalation aren’t tested yet. macOS and Windows were outside the test.",
+    "scope": "We tested Claude Code 2.1.358 on Linux with a stand-in model. 5 routes where a user’s own settings allow escalation aren’t tested yet. macOS and Windows were outside the test.",
     "refs": [
       [
         "Verdicts for all 41 routes",
