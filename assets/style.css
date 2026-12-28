@@ -652,3 +652,7 @@ a.with-icon{display:inline-flex;align-items:center;gap:6px}
 .maker .rules{list-style:disc;padding-left:1.2em;margin:16px 0}
 .maker .rules li+li{margin-top:6px}
 .maker-jump{margin:0 0 8px}
+/* "Instructions ask. Limits enforce." opens the incidents; blocking sits between warnings and tested safeguards. */
+.overstep .closing-line{margin:0 0 22px}
+.stop-next{margin-top:30px}
+.stop-next h3{font-size:1.25rem;margin-bottom:6px}
