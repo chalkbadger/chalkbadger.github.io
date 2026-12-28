@@ -546,7 +546,7 @@ for(const hash of ['#home','']){
  assert(plain((front.match(/<h1>([\s\S]*?)<\/h1>/)||[])[1]||'')==='Know what your agent can do without asking.','home headline at '+hash);
  assert.equal(Array.from(front.matchAll(/class="chalk-line"/g)).length,1,'one chalk mark');
  const heroHtml=front.slice(front.indexOf('class="band band-slate hero"'),front.indexOf('id="builders-overstep"'));
- for(const text of ['stay-safe by chalkbadger','One approval can let a stranger’s text in and your secrets out. stay-safe finds it, and tells you what to change.','Check my agent','View full report','Works with Claude Code and Codex'])
+ for(const text of ['stay-safe by chalkbadger','stay-safe finds the approvals that combine into an attack, and tells you what to change.','Check my agent','View full report','Works with Claude Code and Codex'])
    assert(plain(heroHtml).replace(/ ([.,])/g,'$1').includes(text),'hero: '+text);
  assert(/<a class="with-icon" href="https:\/\/github\.com\/chalkbadger\/stay-safe"><svg class="gh-mark"[\s\S]*?<\/svg>View source<\/a>/.test(heroHtml),'GitHub mark before the hero View source');
  assert(heroHtml.includes('<a class="button primary" href="#install">Check my agent</a>')&&heroHtml.includes('href="#report">View full report</a>')&&!heroHtml.includes('See a sample report'),'hero buttons');
@@ -556,43 +556,47 @@ for(const hash of ['#home','']){
  assert(/data-agent="ask" aria-pressed="true">Ask your agent</.test(heroHtml)&&heroHtml.includes('data-agent="terminal" aria-pressed="false">Terminal<')&&heroHtml.includes('data-agent="claude" aria-pressed="false">Claude Code plugin<')&&heroHtml.includes('data-agent="codex" aria-pressed="false">Codex plugin<'),'four tabs, Ask your agent selected');
  assert.equal(Array.from(heroHtml.matchAll(/data-agent="/g)).length,4,'four tabs');
  assert.equal(Array.from(heroHtml.matchAll(/data-copy>Copy</g)).length,4,'Copy buttons for each');
+ const version=run('staySafeVersion');
  const askPanel=heroHtml.match(/<div data-panel="ask">([\s\S]*?)<\/p><\/div>/)[1], termPanel=heroHtml.match(/<div data-panel="terminal" hidden>([\s\S]*?)<\/p><\/div>/)[1];
  assert(askPanel.includes('github.com/chalkbadger/stay-safe/…/local-scan-prompt.txt')&&askPanel.includes('data-copy-text="'+run('escapeHtml(scanPrompt)')+'"'),'prompt shows a short URL and copies the full one');
- assert(askPanel.includes('href="https://github.com/chalkbadger/stay-safe/blob/9f296c559f8e73f46982d3848ffcd49faa11fa02/docs/local-scan-prompt.txt">Review the instructions</a>')&&plain(askPanel).includes('Your agent’s model sees the report text'),'Ask your agent: review link and privacy');
- assert(termPanel.includes('uvx --python 3.11 stay-safe@0.3.9')&&termPanel.includes('>What the scan reads</a>')&&plain(termPanel).includes('This downloads stay-safe 0.3.9 from PyPI')&&plain(termPanel).includes('runs it on your computer'),'Terminal: review link and privacy');
+ assert(askPanel.includes('href="https://github.com/chalkbadger/stay-safe/blob/'+run('scanPromptCommit')+'/docs/local-scan-prompt.txt">Review the instructions</a>')&&plain(askPanel).includes('Your agent’s model sees the report text'),'Ask your agent: review link and privacy');
+ assert(termPanel.includes('uvx --python 3.11 stay-safe@'+version)&&termPanel.includes('>What the scan reads</a>')&&plain(termPanel).includes('This downloads stay-safe '+version+' from PyPI')&&plain(termPanel).includes('runs it on your computer'),'Terminal: review link and privacy');
  const claudePanel=heroHtml.match(/<div data-panel="claude" hidden>([\s\S]*?)<\/p><\/div>/)[1], codexPanel=heroHtml.match(/<div data-panel="codex" hidden>([\s\S]*?)<\/p><\/div>/)[1];
- assert(claudePanel.includes('<pre>pipx install stay-safe==0.3.9\nclaude plugin marketplace add chalkbadger/stay-safe\nclaude plugin install stay-safe@chalkbadger</pre>')&&claudePanel.includes('/blob/v0.3.9/plugins/stay-safe/README.md">What the plugin checks</a>'),'Claude Code plugin: tested install lines and review link');
- assert(codexPanel.includes('<pre>pipx install stay-safe==0.3.9\ncodex plugin marketplace add chalkbadger/stay-safe --ref v0.3.9\ncodex plugin add stay-safe@chalkbadger</pre>')&&plain(codexPanel).includes('open /hooks, trust the Stay Safe hook')&&codexPanel.includes('/blob/v0.3.9/plugins/stay-safe-codex/README.md">What the plugin checks</a>'),'Codex plugin: tested install lines, hook trust and review link');
+ assert(claudePanel.includes('<pre>pipx install stay-safe=='+version+'\nclaude plugin marketplace add chalkbadger/stay-safe\nclaude plugin install stay-safe@chalkbadger</pre>')&&claudePanel.includes('/blob/v'+version+'/plugins/stay-safe/README.md">What the plugin checks</a>'),'Claude Code plugin: tested install lines and review link');
+ assert(codexPanel.includes('<pre>pipx install stay-safe=='+version+'\ncodex plugin marketplace add chalkbadger/stay-safe --ref v'+version+'\ncodex plugin add stay-safe@chalkbadger</pre>')&&plain(codexPanel).includes('open /hooks, trust the Stay Safe hook')&&codexPanel.includes('/blob/v'+version+'/plugins/stay-safe-codex/README.md">What the plugin checks</a>'),'Codex plugin: tested install lines, hook trust and review link');
  assert(!/coming soon/i.test(plain(heroHtml)),'nothing labelled coming soon');
  // Report panel: three findings and one recommended action, verbatim from the real report; one finding leads.
  const report=run('sampleReport'), panel=heroHtml.slice(heroHtml.indexOf('class="report-panel"'),heroHtml.indexOf('</aside>'));
  const unmark=t=>t.replace(/<[^>]*>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').trim();
  const panelLines=Array.from(panel.matchAll(/<(?:li value="\d+"(?: class="lead-finding")?|p class="panel-count")>([\s\S]*?)<\/(?:li|p)>/g),m=>unmark(m[1]));
  assert.equal(Array.from(panel.matchAll(/<li value=/g)).length,3,'three findings');
+ assert(panel.includes('Sample report <span>stay-safe '+run('sampleReportVersion')+', Claude Code</span>'),'the sample panel names the version that wrote it');
  assert.equal(Array.from(panel.matchAll(/class="lead-finding"/g)).length,1,'one finding leads');
- assert(panel.includes('<li value="1" class="lead-finding">A web page could get Claude to share your project files.</li>'),'the approval that lets text in and files out leads');
+ assert(panel.includes('<li value="1" class="lead-finding">A hijacked agent could reach other people through your account.</li>'),'the approvals that combine lead');
  assert(panel.includes('Warning CBW-2026-0003</p><p>Your installed Zotero MCP server may still be compromised.</p>'),'panel shows the matched warning');
  const flat=report.replace(/\*\*|`|\[|\]\(#[^)]+\)/g,'');
  for(const line of [...panelLines,unmark(panel.match(/What to change<\/p><p>([\s\S]*?)<\/p>/)[1])])assert(flat.includes(line),'panel line is verbatim from the report: '+line);
  assert(!panel.includes('Keep it if you use its tools'),'expanded What to do dropped');
  assert(report.includes('chalkbadger warning [CBW-2026-0003]'),'sample report matches a published warning');
- assert(report.startsWith('# Claude Code configuration diagnostic')&&report.includes('pypi:zotero-mcp-server@0.18.1')&&report.includes('when this hook fails or times out')&&report.includes('Made by stay-safe `98fc6ed`'),'sample report is real stay-safe output');
+ assert(report.startsWith('# Claude Code configuration diagnostic')&&report.includes('pypi:zotero-mcp-server@0.18.1')&&report.includes('when this hook fails or times out')&&report.includes('Made by stay-safe `5baa7b6`'),'sample report is real stay-safe output');
  // Sample report page: readable, from the stored report, raw Markdown behind a toggle.
  for(const route of ['#report','#sample-report']){
    const rp=page(route);
    assert(rp.includes('<h1>Sample report</h1>'),route+' report page');
+   assert(plain(rp).includes('stay-safe '+run('sampleReportVersion')+' run on a sample project'),'the sample names the version that wrote it');
    const readable=rp.slice(0,rp.indexOf('class="raw-report"'));
    assert(!/\*\*|`|\]\(|https?:\/\/[^"]*#[^"]*"/.test(readable.replace(/href="[^"]*"/g,'')),'no Markdown syntax in the readable view');
    assert(!/stay-safe\/blob\/[0-9a-f]{40}/.test(readable),'no long pinned URLs in the readable view');
    assert.equal(Array.from(readable.matchAll(/<details class="report-finding-item">/g)).length,3,'three expandable findings');
    assert.equal(Array.from(readable.matchAll(/<strong>Recommended:<\/strong>/g)).length,3,'each finding has its recommended action');
    assert(readable.includes('<h2>Published warnings that match</h2>')&&plain(readable).includes('CBW-2026-0003 Your installed Zotero MCP server may still be compromised.'),'matched warning on the report page');
-   assert(plain(readable).includes('3 findings, 1 thing not checked.')&&readable.includes('<h2>What to change</h2><ol><li>Turn on the sandbox')&&readable.includes('<h2>What wasn’t checked</h2>'),'counts and what was not checked');
+   assert(plain(readable).includes('3 findings, 1 thing not checked.')&&readable.includes('<h2>What to change</h2><ol><li>Add the ask rules below')&&readable.includes('git push *')&&readable.includes('<h2>What wasn’t checked</h2>'),'counts and what was not checked');
    assert(rp.includes('<summary>View raw Markdown</summary>')&&rp.includes('## Claude Code not checked'),'raw Markdown toggle');
    const flatReport=report.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\*|\*|`/g,'');
    for(const item of Array.from(readable.matchAll(/<summary><span class="finding-n">\d<\/span>([\s\S]*?)<\/summary>/g),m=>unmark(m[1])))assert(flatReport.includes(item),'finding title from the report: '+item);
    assert(!tabs.some(t=>t.hidden));
  }
+ assert(page('#settings').includes('<pre>uvx --python 3.11 stay-safe@'+version+'</pre>'),'settings page: current install line');
  page(hash||'#');
  // When agents overstep: three incidents with hooks and sources, after the line that sums them up.
  const over=front.slice(front.indexOf('id="builders-overstep"'),front.indexOf('class="how"'));

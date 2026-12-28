@@ -113,6 +113,14 @@ Before publishing, follow the credit and finding links in both directions, check
 
 Follow [private notice and publication rules](https://github.com/chalkbadger/assay/blob/main/RULES.md#publishing). Publish cleared guidance promptly. A warning can coexist with a badge for a different claim. Distinguish a maker’s reported fix from an independent retest. While older setups remain at risk, keep the warning open, specify those versions and explain which fix was verified. When it can close, set `status` to `Resolved`, add `resolution` and update `checked`. Keep the original ID and evidence.
 
+## When Stay Safe releases a version
+
+[Check the Stay Safe version](https://github.com/chalkbadger/chalkbadger.github.io/actions/workflows/stay-safe-version.yml) runs daily and on demand. It is read-only and doesn't run on pull requests, so a new release never blocks unrelated work. It fails when the site names a version other than the latest on PyPI, or when the scan prompt's pinned file differs from that version's tag. If PyPI or GitHub doesn't answer, it fails with "Couldn't check", which says nothing about the version.
+
+1. In [site/app.js](site/app.js), change `staySafeVersion`, then update `scanPromptCommit` as the comment above it describes. Every install command, link and page reads these values. Leave `sampleReportVersion` alone unless you replace the sample report with real output from another version.
+2. Run `npm run stay-safe-version`. It exits 0 when everything matches, 2 when something needs updating and 1 when it couldn't check.
+3. Run each install command on a clean computer, then `npm run snapshot`, and commit what it regenerates.
+
 ## Publish on GitHub Pages
 
 Pages currently serves the snapshot from `main` at the repository root. Run `npm run snapshot` and commit everything it regenerates with any content or interface changes. The workflow and `npm test` compare the committed pages with a clean build. The site has its own HTML, description, link-preview card and canonical address for each view. Old `#` links lead to their pages.
