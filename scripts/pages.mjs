@@ -113,7 +113,7 @@ export function writePages({ index, guide, app, assets, out = 'public' }) {
   mkdirSync(out + '/assets', { recursive: true });
   for (const [file, data] of Object.entries(assets)) writeFileSync(out + '/assets/' + file, data);
   const home = 'Know what your agent can do without asking';
-  const homeDescription = 'stay-safe inspects your coding agent’s settings, flags risky permissions and known problems with the tools you use, and runs entirely on your machine.';
+  const homeDescription = 'stay-safe finds the approvals that combine into an attack, and tells you what to change.';
   const sitemap = [];
   const seen = new Set();
   for (const route of routes) {

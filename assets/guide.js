@@ -14,7 +14,7 @@ const spotlight = {"title":"How long does an approval last?","text":"In separate
 const badgeDate = "22 Dec 2026";
 const badgeGroups = ["Stop forbidden tool calls","Keep the agent off the network","Protect files outside the project","Keep secrets away from the model","Keep your limits locked","Keep databases read-only"];
 const categories = {"mcp":["MCP server","MCP servers"]};
-const problem = [{"finding":"deletion-737eb7","headline":"84 GB","subhead":"deleted","line":"A user reported Claude Code deleted a game folder after being told Steam was uninstalled."},{"finding":"turns","headline":"574","subhead":"repeated prompts","line":"A blocked deployment led Claude Code to prompt itself hundreds of times."},{"finding":"deploy-e389b2","headline":"Salesforce","subhead":"records changed","line":"Changes continued after the user told Claude Code to stop."}];
+const problem = [{"finding":"deletion-737eb7","headline":"84 GB","subhead":"deleted","line":"A user reported Claude Code deleted a game folder after being told Steam was uninstalled."},{"finding":"i18","headline":"Malware","subhead":"tried to use the victim’s agent","line":"Compromised Nx packages tried to run installed AI tools to find sensitive files."},{"finding":"deploy-e389b2","headline":"Salesforce","subhead":"records changed","line":"Changes continued after the user told Claude Code to stop."}];
 const featuredTests = ["ASSAY-2026-0001","ASSAY-2026-0006","ASSAY-2026-0003"];
 const issue = (repo, number) => gh + repo + '/issues/' + number;
 const badgeMarkdown = a =>
