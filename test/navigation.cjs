@@ -543,10 +543,10 @@ for(const hash of ['#home','']){
  const front=page(hash||'#');
  const reports=run('cases.filter(q=>!q.tested).length'), tests=run('Object.keys(assays).length'), open=run('warnings.filter(w=>w.status==="Open")');
  const count=(n,noun)=>run('textCount('+n+','+JSON.stringify(noun)+')');
- assert(plain((front.match(/<h1>([\s\S]*?)<\/h1>/)||[])[1]||'')==='Know what your agent can do without asking.','home headline at '+hash);
+ assert(plain((front.match(/<h1>([\s\S]*?)<\/h1>/)||[])[1]||'')==='Get control of your agents.','home headline at '+hash);
  assert.equal(Array.from(front.matchAll(/class="chalk-line"/g)).length,1,'one chalk mark');
  const heroHtml=front.slice(front.indexOf('class="band band-slate hero"'),front.indexOf('id="builders-overstep"'));
- for(const text of ['stay-safe by chalkbadger','stay-safe finds the approvals that combine into an attack, and tells you what to change.','Check my agent','View full report','Works with Claude Code and Codex'])
+ for(const text of ['stay-safe by chalkbadger','Focus on the decisions that matter. stay-safe finds the approvals that combine into an attack, and tells you what to change.','Check my agent','View full report','Works with Claude Code and Codex'])
    assert(plain(heroHtml).replace(/ ([.,])/g,'$1').includes(text),'hero: '+text);
  assert(/<a class="with-icon" href="https:\/\/github\.com\/chalkbadger\/stay-safe"><svg class="gh-mark"[\s\S]*?<\/svg>View source<\/a>/.test(heroHtml),'GitHub mark before the hero View source');
  assert(heroHtml.includes('<a class="button primary" href="#install">Check my agent</a>')&&heroHtml.includes('href="#report">View full report</a>')&&!heroHtml.includes('See a sample report'),'hero buttons');

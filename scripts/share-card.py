@@ -127,7 +127,7 @@ def content(name):
 
 
 def main():
-    default_card('Know what your agent can do without asking.', 'chalkbadger.com', ROOT / 'share-card.png')
+    default_card('Get control of your agents.', 'chalkbadger.com', ROOT / 'share-card.png')
     tools, warnings, assays, cases = content('tools'), content('warnings'), content('assays'), content('questions')
     cards = ROOT / 'cards'
     for old in cards.glob('*/*.png'):

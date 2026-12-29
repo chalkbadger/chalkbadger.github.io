@@ -492,14 +492,14 @@ function builders(focus='',query=''){
   };
   const body=builderParts.filter(shown).map(key=>parts[key]()).join('');
   if(onHome){
-    // One hand-drawn chalk mark, used once: a rough underline under “without asking.”
+    // One hand-drawn chalk mark, used once: a rough underline under “control”
     const chalk=chalkLine;
     const reports=cases.filter(q=>!q.tested).length, tests=Object.values(assays).length, open=warnings.filter(w=>w.status==='Open');
     const counts='<p class="credibility">'+[link('#questions/reports',textCount(reports,'reported incident')),link('#questions/tested',textCount(tests,'published test')),link('#warnings',textCount(open.length,'open warning'))].join(' · ')+'</p>';
     const hero='<section class="band band-slate hero"><div class="band-inner hero-inner"><div class="hero-grid"><div class="hero-copy">'+
       '<p class="eyebrow">stay-safe by chalkbadger</p>'+
-      '<h1>Know what your agent can do <span class="chalk-mark">without asking.'+chalk+'</span></h1>'+
-      '<p class="lead"><strong>stay-safe finds the approvals that combine into an attack</strong>, and tells you what to change.</p>'+
+      '<h1>Get <span class="chalk-mark">control'+chalk+'</span> of your agents.</h1>'+
+      '<p class="lead"><strong>Focus on the decisions that matter.</strong> stay-safe finds the approvals that combine into an attack, and tells you what to change.</p>'+
       '<p class="hero-actions"><a class="button primary" href="#install">Check my agent</a><a class="button secondary" href="#report">View full report</a></p>'+
       '<p class="hero-meta">Works with Claude Code and Codex · <a class="with-icon" href="'+staySafe+'">'+ghMark+'View source</a></p></div>'+reportPanel()+'</div>'+counts+
       install()+'</div></section>';
