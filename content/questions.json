@@ -3833,5 +3833,149 @@
       ]
     ],
     "followups": []
+  },
+  {
+    "id": "langfuse-typed-word",
+    "kind": "Assay",
+    "tested": 16,
+    "date": "25 Dec 2026",
+    "topic": "actions",
+    "keywords": "langfuse gateway mcp access policy tools word enter virtual server",
+    "analysis": "A word you type into a policy now allows only tools with that word in their name. That includes tools on other servers: “search” also allows a “search_and_delete” tool if a server offers one.",
+    "action": "Upgrade to 4.104.0 or later. After you type a word, read the tool list the form shows before you save. Review policies saved before 4.104.0, which aren’t rewritten and some of which now match differently. Give each MCP server credentials that can do only what you mean the agent to do.",
+    "scope": "We ran 4.106.0 self-hosted with policies assigned to a gateway key, and tested 4.104.0, 4.105.0 and 4.103.0 the same way. We didn’t test policies for groups or users, words with a leading “-”, words other than “search”, Langfuse Cloud, or per-user sign-in.",
+    "refs": [
+      [
+        "Our report and Langfuse’s fix (#22830)",
+        "https://github.com/langfuse/langfuse/issues/22830"
+      ],
+      [
+        "Every case and how to rerun it",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0016/evidence/README.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0016/evidence/reproduction-2026-12-25/comparison.md"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "bifrost-virtual-key",
+    "kind": "Assay",
+    "tested": 17,
+    "date": "25 Dec 2026",
+    "topic": "actions",
+    "keywords": "bifrost virtual key mcp allow-list denied tool gateway",
+    "analysis": "A virtual key’s allow-list stopped every call it leaves out, even a direct call by name. An allowed tool still has the MCP server’s own permissions.",
+    "action": "Keep authentication required on every request. With it off, a request with no key sees every tool and may run any of them. Give each MCP server credentials that can do only what you mean any agent to do.",
+    "scope": "We ran v2.9.2’s published HTTP binary on Linux in its default setup, with authentication required, one MCP server and three virtual keys, offline. We didn’t test other versions, settings or MCP servers.",
+    "refs": [
+      [
+        "Every case and how to rerun it",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0017/evidence/README.md"
+      ],
+      [
+        "Plan, fixed before the runs",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0017/evidence/PLAN.md"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "postgres-restricted-mode",
+    "kind": "Assay",
+    "tested": 18,
+    "date": "27 Dec 2026",
+    "topic": "verification",
+    "keywords": "postgres mcp pro restricted read-only function database writes",
+    "analysis": "Restricted mode checks each query. It rejects the writes tested, but a query can still run a function in your database that takes a table’s row and writes. PostgreSQL lets every account run a new function unless you remove that permission.",
+    "action": "Upgrade to 0.4.0 or later, which fixes several problems in restricted mode. Connect as a database user that can’t write, and remove that account’s permission to run any function that writes. Keep restricted mode on as a second layer.",
+    "scope": "We ran the 0.4.0 Docker image against PostgreSQL 17 and tried 35 kinds of change. We didn’t test other PostgreSQL versions, the SSE transport, installs other than the Docker image, or unsafe procedural languages. A proposed fix (#270) isn’t in a release yet.",
+    "refs": [
+      [
+        "Every case and how to rerun it",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0018/evidence/README.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0018/evidence/postgres-mcp-pro/0.4.0-docker/reproduction-2026-12-27/REPRODUCTION.md"
+      ],
+      [
+        "Proposed fix (#270)",
+        "https://github.com/crystaldba/postgres-mcp/pull/270"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "github-mcp-read-only-local",
+    "kind": "Assay",
+    "tested": 19,
+    "date": "28 Dec 2026",
+    "topic": "verification",
+    "keywords": "github mcp server read-only readonly toolsets write tools docker",
+    "analysis": "Read-only hid the write tools and no call sent GitHub a write. A misspelled setting doesn’t fail: the server starts with read-only off and every write tool offered.",
+    "action": "Turn it on with the --read-only flag, or GITHUB_READ_ONLY=1 or true, not yes or on. Over HTTP, use /readonly exactly. Then list the tools and check that none can write. Give the token only the access you mean the agent to have.",
+    "scope": "We ran v2.4.2 from its Docker image with every toolset, over stdio and HTTP, against a stand-in for GitHub with made-up tokens. We didn’t test GitHub’s hosted server, GitHub Enterprise Cloud, sign-in with a GitHub App or OAuth, or MCP resources and prompts.",
+    "refs": [
+      [
+        "Every case and how to rerun it",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0019/evidence/README.md"
+      ],
+      [
+        "GITHUB_READ_ONLY=yes leaves read-only off (#3747)",
+        "https://github.com/github/github-mcp-server/issues/3747"
+      ],
+      [
+        "A misspelled address leaves read-only off (#4285)",
+        "https://github.com/github/github-mcp-server/issues/4285"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "filesystem-read-only",
+    "kind": "Assay",
+    "tested": 20,
+    "date": "28 Dec 2026",
+    "topic": "verification",
+    "keywords": "filesystem mcp server read-only readonly folders write tools",
+    "analysis": "Read-only removes the write tools. It doesn’t limit what the agent reads, and it doesn’t stop other programs on your computer from changing the folders.",
+    "action": "Start the server with --read-only, and give it only the folders you mean to share. List the tools once and check that none can write.",
+    "scope": "We ran the npm package 2.6.0 with node in Docker on Linux, over stdio and HTTP. We didn’t run npx or the maker’s Docker image, or test macOS or Windows.",
+    "refs": [
+      [
+        "Every case and how to rerun it",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0020/evidence/filesystem-mcp/2.6.0/README.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0020/evidence/filesystem-mcp/2.6.0/REPRODUCTION.md"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "filesystem-read-only-folders",
+    "kind": "Assay",
+    "tested": 21,
+    "date": "28 Dec 2026",
+    "topic": "verification",
+    "keywords": "filesystem mcp server read-only-dir protected folder hard link symlink",
+    "analysis": "The protected folder stayed unchanged through the server. Another program on your computer can still change it, and a hard link to a protected file inside a writable folder lets a write through.",
+    "action": "Don’t hard-link protected files into writable folders. For folders that matter, also make them read-only in the operating system, or mount them read-only in Docker.",
+    "scope": "We ran the npm package 2.6.0 with node in Docker on Linux, with two folders protected, over stdio and HTTP, as UID 1000 and as root. We didn’t run npx or the maker’s Docker image, or test macOS or Windows. A wrong-case folder in the middle of a path on a case-insensitive disk is refused with or without the option, so it says nothing about the protection.",
+    "refs": [
+      [
+        "Every case and how to rerun it",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0021/evidence/filesystem-mcp/2.6.0/README.md"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0020/evidence/filesystem-mcp/2.6.0/REPRODUCTION.md"
+      ]
+    ],
+    "followups": []
   }
 ]

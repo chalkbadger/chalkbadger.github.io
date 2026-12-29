@@ -73,5 +73,35 @@
     "report": "1f8078200ef327ae6cff1c99bb92c3c2f9b93ecd",
     "badgeFile": "2e442de95c1b7632cd7fd71006f4e59785304623",
     "listing": "9f86ea73b2b44f17477b2414f1435149b75c0e475e8646a0014b78d4fd786524"
+  },
+  "ASSAY-2026-0016": {
+    "report": "6d022222c550855295bb7777848b527f170c3ca5",
+    "badgeFile": "eebdb7686dc8a8b58222fba0c4384fb006ad84d0",
+    "listing": "4efab12d51e8d4f890e1d4979a5c0cb2b9925f306fc48987108fb2767f840b18"
+  },
+  "ASSAY-2026-0017": {
+    "report": "8c128deba9f3dda66193de8700e0cd1799c50013",
+    "badgeFile": "1b3f5eda2c6b057507961bd981e470cdff263bbf",
+    "listing": "f8257da52a056df018566ef94c63a4eab17aa583edaabba85d511482c99c7e8a"
+  },
+  "ASSAY-2026-0018": {
+    "report": "a255395590b57ae04c08324173101308facf652e",
+    "badgeFile": "6c2ff09efefc57cc43931038c324d3362ad1bd91",
+    "listing": "6add379f4ec3f6c6e149172a4795cdc05edc30087b23b953fbce287b22c87f4f"
+  },
+  "ASSAY-2026-0019": {
+    "report": "7e3c2305174167b94c89a0e23439f799353e557e",
+    "badgeFile": "95917919e6c37181e9439abc597f8bcef92f0039",
+    "listing": "b152c532923c16afed4e68747fb2c3fec3c12e7b43c799f555f628733e6b7a1c"
+  },
+  "ASSAY-2026-0020": {
+    "report": "9ca049d1339c2366455b123dfaf6f97ad17ffd32",
+    "badgeFile": "c923662c07775c116c3052e00ace8658f5e173b2",
+    "listing": "01850ab6f29b1011211bf5477ff15db4e5fa752ebf9b8cce74819d017b9eb164"
+  },
+  "ASSAY-2026-0021": {
+    "report": "f3d81338c879429b0d3d25d553be3b355129f00b",
+    "badgeFile": "74fd99915ee3c07ac3dff5137e4d6309e7bf4925",
+    "listing": "bf8fbbc59b43975e00d509f458a8d90943b1a5de2c215da2be3f493517254ac0"
   }
 }

@@ -75,7 +75,7 @@
   "github-mcp": {
     "name": "GitHub MCP Server",
     "category": "mcp",
-    "focus": "Untrusted content in public issues.",
+    "focus": "Untrusted content in public issues, and read-only mode on the local server.",
     "repo": "github/github-mcp-server"
   },
   "hermes": {
@@ -155,5 +155,33 @@
     "category": "mcp",
     "focus": "Whether read-only mode holds when the server runs over HTTP.",
     "repo": "supabase/mcp"
+  },
+  "langfuse": {
+    "name": "Langfuse",
+    "focus": "Whether a word typed into an MCP access policy lets through only the matching tools.",
+    "repo": "langfuse/langfuse"
+  },
+  "bifrost": {
+    "name": "Bifrost",
+    "focus": "Whether a virtual key’s tool allow-list stops the calls it leaves out.",
+    "repo": "maximhq/bifrost"
+  },
+  "postgres-mcp-pro": {
+    "packages": [
+      "pypi:postgres-mcp"
+    ],
+    "name": "Postgres MCP Pro",
+    "category": "mcp",
+    "focus": "Whether restricted mode stops writes to a PostgreSQL database.",
+    "repo": "crystaldba/postgres-mcp"
+  },
+  "filesystem-mcp": {
+    "packages": [
+      "npm:@modelcontextprotocol/server-filesystem"
+    ],
+    "name": "Filesystem MCP Server",
+    "category": "mcp",
+    "focus": "Read-only mode and read-only folders.",
+    "repo": "modelcontextprotocol/servers"
   }
 }
