@@ -545,7 +545,7 @@ for(const hash of ['#home','']){
  const count=(n,noun)=>run('textCount('+n+','+JSON.stringify(noun)+')');
  assert(plain((front.match(/<h1>([\s\S]*?)<\/h1>/)||[])[1]||'')==='Get control of your agents.','home headline at '+hash);
  assert.equal(Array.from(front.matchAll(/class="chalk-line"/g)).length,1,'one chalk mark');
- const heroHtml=front.slice(front.indexOf('class="band band-slate hero"'),front.indexOf('id="builders-overstep"'));
+ const heroHtml=front.slice(front.indexOf('class="band band-slate hero"'),front.indexOf('id="builders-boring"'));
  for(const text of ['stay-safe by chalkbadger','Focus on the decisions that matter. stay-safe finds the approvals that combine into an attack, and tells you what to change.','Check my agent','View full report','Works with Claude Code and Codex'])
    assert(plain(heroHtml).replace(/ ([.,])/g,'$1').includes(text),'hero: '+text);
  assert(/<a class="with-icon" href="https:\/\/github\.com\/chalkbadger\/stay-safe"><svg class="gh-mark"[\s\S]*?<\/svg>View source<\/a>/.test(heroHtml),'GitHub mark before the hero View source');
@@ -598,6 +598,9 @@ for(const hash of ['#home','']){
  }
  assert(page('#settings').includes('<pre>uvx --python 3.11 stay-safe@'+version+'</pre>'),'settings page: current install line');
  page(hash||'#');
+ // The plain-spoken case: one approval, what it also allows, and when that applies.
+ const boring=plain(front.slice(front.indexOf('id="builders-boring"'),front.indexOf('id="builders-overstep"')));
+ for(const text of ['No doomsday. Just boring locks.','npm publish','outside auto mode','signed in to npm'])assert(boring.includes(text),'boring locks: '+text);
  // When agents overstep: three incidents with hooks and sources, after the line that sums them up.
  const over=front.slice(front.indexOf('id="builders-overstep"'),front.indexOf('class="how"'));
  const picked=run('problem');
@@ -640,7 +643,7 @@ for(const hash of ['#home','']){
  assert(latest.includes('href="#research">All research →</a>'));
  // Closing call to action, and the order of the page.
  assert(front.includes('<section class="cta" aria-labelledby="cta-title">')&&/class="cta"[\s\S]*<a class="button primary" href="#install">Check my agent<\/a>/.test(front),'closing Check my agent');
- const order=['class="hero-grid"','Check your agent','id="builders-overstep"','class="how"','class="risks"','id="builders-block"','id="builders-tested"','id="builders-latest"','class="cta"'].map(t=>front.indexOf(t));
+ const order=['class="hero-grid"','Check your agent','id="builders-boring"','id="builders-overstep"','class="how"','class="risks"','id="builders-block"','id="builders-tested"','id="builders-latest"','class="cta"'].map(t=>front.indexOf(t));
  assert(order.every((n,i)=>n>0&&(!i||n>order[i-1])),'home order');
  assert(!front.includes('More for builders')&&!front.includes('id="builders-warnings"')&&!front.includes('id="builders-tools"'),'longer lists live on More for builders');
  assert(!tabs.some(t=>t.hidden),'same menu on the home page');
