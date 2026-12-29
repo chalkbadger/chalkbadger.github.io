@@ -656,3 +656,6 @@ a.with-icon{display:inline-flex;align-items:center;gap:6px}
 .overstep .closing-line{margin:0 0 22px}
 .stop-next{margin-top:30px}
 .stop-next h3{font-size:1.25rem;margin-bottom:6px}
+.boring h2{font-size:clamp(1.7rem,3vw,2.3rem);margin-bottom:14px}
+.boring p{font-size:1.15rem;line-height:1.5;max-width:44rem;margin:0 0 10px}
+.boring p.meta{font-size:.9rem;margin-top:14px}

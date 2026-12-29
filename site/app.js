@@ -492,14 +492,14 @@ function builders(focus='',query=''){
   };
   const body=builderParts.filter(shown).map(key=>parts[key]()).join('');
   if(onHome){
-    // One hand-drawn chalk mark, used once: a rough underline under “without asking.”
+    // One hand-drawn chalk mark, used once: a rough underline under “control”
     const chalk=chalkLine;
     const reports=cases.filter(q=>!q.tested).length, tests=Object.values(assays).length, open=warnings.filter(w=>w.status==='Open');
     const counts='<p class="credibility">'+[link('#questions/reports',textCount(reports,'reported incident')),link('#questions/tested',textCount(tests,'published test')),link('#warnings',textCount(open.length,'open warning'))].join(' · ')+'</p>';
     const hero='<section class="band band-slate hero"><div class="band-inner hero-inner"><div class="hero-grid"><div class="hero-copy">'+
       '<p class="eyebrow">stay-safe by chalkbadger</p>'+
-      '<h1>Know what your agent can do <span class="chalk-mark">without asking.'+chalk+'</span></h1>'+
-      '<p class="lead"><strong>stay-safe finds the approvals that combine into an attack</strong>, and tells you what to change.</p>'+
+      '<h1>Get <span class="chalk-mark">control'+chalk+'</span> of your agents.</h1>'+
+      '<p class="lead"><strong>Focus on the decisions that matter.</strong> stay-safe finds the approvals that combine into an attack, and tells you what to change.</p>'+
       '<p class="hero-actions"><a class="button primary" href="#install">Check my agent</a><a class="button secondary" href="#report">View full report</a></p>'+
       '<p class="hero-meta">Works with Claude Code and Codex · <a class="with-icon" href="'+staySafe+'">'+ghMark+'View source</a></p></div>'+reportPanel()+'</div>'+counts+
       install()+'</div></section>';
@@ -508,6 +508,12 @@ function builders(focus='',query=''){
     const incident=({finding,headline,subhead,line})=>{const q=findQuestion(finding);
       return '<li><a class="incident-headline" href="'+questionUrl(q)+'">'+headline+'</a><strong class="incident-subhead">'+subhead+'</strong>'+
         '<span>'+line+'</span><a class="source-link" href="'+sourceUrl(q)+'">'+sourceName(q)+'</a></li>';};
+    // The plain-spoken case, with one approval readers can check in their own settings.
+    const boring='<section class="boring" id="builders-boring" aria-labelledby="boring-title"><h2 id="boring-title">No doomsday. Just boring locks.</h2>'+
+      '<p>Say you let Claude run <code>npm *</code> so it would stop asking about tests. You also said yes to <code>npm publish</code>.</p>'+
+      '<p>The AI doesn’t have to be evil. <strong>That’s just what the setting says.</strong></p>'+
+      '<p>stay-safe reads your settings and shows you which locks are open. It’s boring on purpose.</p>'+
+      '<p class="meta">This applies in Claude Code outside auto mode. Publishing also needs you to be signed in to npm.</p></section>';
     const overstep='<section class="overstep" id="builders-overstep" aria-labelledby="overstep-title"><p class="closing-line"><span class="chalk-soft">Instructions ask. Limits enforce.<svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 8 C 60 4, 120 10, 180 6 S 260 5, 298 7" /></svg></span></p><h2 id="overstep-title">When agents overstep</h2><ul class="evidence">'+problem.map(incident).join('')+'</ul>'+
       '<p class="more-link">'+link('#questions/reports','Explore all '+reports+' reported incidents →')+'</p></section>';
     const step=(title,count,note)=>'<li><strong>'+title+'</strong>'+(note?'<span class="step-note">'+note+'</span>':'')+(count?'<span>'+count+'</span>':'')+'</li>';
@@ -537,8 +543,8 @@ function builders(focus='',query=''){
       (q.homeResult&&!archived(q)?'<p>'+q.homeResult+'</p>':'')+'<p class="meta">'+(q.tested?'Test':q.kind||'Report')+', '+(q.date||'date unknown')+'</p></article>';
     const latest='<section class="latest" id="builders-latest" aria-labelledby="latest-title"><h2 id="latest-title">Latest research</h2><div class="briefs">'+byDate(cases).slice(0,3).map(card).join('')+'</div>'+
       '<p class="more-link">'+link('#research','All research →')+'</p></section>';
-    const cta='<section class="cta" aria-labelledby="cta-title"><h2 id="cta-title">See what your agent can do without asking.</h2><p><a class="button primary" href="#install">Check my agent</a></p></section>';
-    return '<div class="home">'+hero+band('band-paper',overstep)+band('band-chalk band-how',how)+band('band-paper',risks)+band('band-chalk',latest)+
+    const cta='<section class="cta" aria-labelledby="cta-title"><h2 id="cta-title">Go check your locks.</h2><p><a class="button primary" href="#install">Check my agent</a></p></section>';
+    return '<div class="home">'+hero+band('band-chalk',boring)+band('band-paper',overstep)+band('band-chalk band-how',how)+band('band-paper',risks)+band('band-chalk',latest)+
       '<section class="band band-slate hero band-cta"><div class="band-inner">'+cta+'</div></section></div>';
   }
 
