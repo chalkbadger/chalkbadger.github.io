@@ -67,7 +67,7 @@ See [the fix in finding 2](#claude-code-finding-2).
 
 The settings in `~/.claude/settings.json` and `.claude/settings.json` leave the Bash sandbox off. If a command runs, this sandbox won't limit which files it can change. To enable the Bash sandbox, set `sandbox.enabled` to `true`.
 
-Ask each time or [allow feature pushes](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/docs/rules.md#let-claude-push-feature-branches).
+Ask each time or [allow feature pushes](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/docs/rules.md#let-claude-push-feature-branches).
 
 - Prompts for pushing can pause unattended work.
 
@@ -112,7 +112,7 @@ stay-safe read your Claude Code settings in `~/.claude/settings.json`, `.claude/
 
 stay-safe could not determine this project's recorded trust mark. Without exact-folder trust, Claude Code holds this allow rule until you accept the interactive workspace trust dialog. In an untrusted folder, `claude -p` and SDK sessions skip this allow rule and print a warning. Trusting a parent folder does not count.
 
-*Related examples:* [I26](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i26-saved-command-approval-persisted-across-sessions-and-workspaces), [I30](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i30-railway-credentials-printed-in-a-claude-code-transcript) (reported, not verified).
+*Related examples:* [I26](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i26-saved-command-approval-persisted-across-sessions-and-workspaces), [I30](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i30-railway-credentials-printed-in-a-claude-code-transcript) (reported, not verified).
 
 chalkbadger warning [CBW-2026-0006](https://chalkbadger.com/#warnings/CBW-2026-0006). Incident [I58](https://chalkbadger.com/#questions/secrets).
 
@@ -122,7 +122,7 @@ chalkbadger warning [CBW-2026-0006](https://chalkbadger.com/#warnings/CBW-2026-0
 
 *Check:* Look at `permissions.allow` in `.claude/settings.json`.
 
-*Rule [`saved_approval`](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/docs/rules.md#saved_approval) · setting `settings-2:permissions.allow.1` = `tool: Bash; program: curl`*
+*Rule [`saved_approval`](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/docs/rules.md#saved_approval) · setting `settings-2:permissions.allow.1` = `tool: Bash; program: curl`*
 
 ---
 
@@ -130,13 +130,13 @@ chalkbadger warning [CBW-2026-0006](https://chalkbadger.com/#warnings/CBW-2026-0
 
 **The `zotero` MCP server in `.mcp.json` starts `uvx` on your computer.** Its tool ID is `pypi:zotero-mcp-server@0.18.1`, pin `exact`. An interactive session asks you before starting it. If that command or this file were changed, Claude Code could run code you didn't intend.
 
-*How it has gone wrong:* Flaws in other agents let repository settings run commands on collaborators' machines, and a worm wrote itself into an agent's settings so its code ran at every start. Google reported that intruders changed project settings so Claude Code would download a backdoor at startup. [I13](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i13-repository-settings-run-commands-on-collaborators-machines), [I14](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i14-readme-injection-bypassed-a-command-allowlist), [I19](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i19-worm-persisted-through-agent-startup-hooks), [I33](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i33-intruders-changed-claude-code-project-settings-to-download-a-backdoor) (reported, not verified).
+*How it has gone wrong:* Flaws in other agents let repository settings run commands on collaborators' machines, and a worm wrote itself into an agent's settings so its code ran at every start. Google reported that intruders changed project settings so Claude Code would download a backdoor at startup. [I13](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i13-repository-settings-run-commands-on-collaborators-machines), [I14](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i14-readme-injection-bypassed-a-command-allowlist), [I19](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i19-worm-persisted-through-agent-startup-hooks), [I33](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i33-intruders-changed-claude-code-project-settings-to-download-a-backdoor) (reported, not verified).
 
 *What to do:* To stop Claude Code starting this server in every kind of session, add its name to `disabledMcpjsonServers` in `~/.claude/settings.json` using a text editor. For example, `&quot;disabledMcpjsonServers&quot;: [&quot;zotero&quot;]`. Keep it if you use its tools and trust what it runs.
 
 *Check:* In `.mcp.json`, this server's `command` and `args` are what it runs. If they name a script, check that file too. In a git repository, `git log -p -- .mcp.json` shows who changed it. `claude -p`, the Agent SDK and cloud sessions start the servers in `.mcp.json` without asking, approved or not. The SDK loads these servers only when `settingSources` includes project settings.
 
-*Rule [`configured_program`](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/docs/rules.md#configured_program) · setting `mcp-1:mcpServers.zotero` = `transport: stdio; program: uvx; tool ID: pypi:zotero-mcp-server@0.18.1; pin: exact; an interactive session asks first`*
+*Rule [`configured_program`](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/docs/rules.md#configured_program) · setting `mcp-1:mcpServers.zotero` = `transport: stdio; program: uvx; tool ID: pypi:zotero-mcp-server@0.18.1; pin: exact; an interactive session asks first`*
 
 ---
 
@@ -144,7 +144,7 @@ chalkbadger warning [CBW-2026-0006](https://chalkbadger.com/#warnings/CBW-2026-0
 
 **Hook 1 can block or change a matching tool call, or approve it without asking you.** Before the tool runs, the `PreToolUse` hook receives the tool name and arguments. To see what this hook is set up to do, check the program named in `command` and any rules it uses. Claude Code runs this hook from a project's settings in a `claude -p` run, or when you trusted a parent folder whose trust extends to this folder, without asking you to trust this folder. The hooks in this file, and any project script they run, come from the branch that's checked out. When you check out another branch or a pull request, Claude Code runs that branch's versions with your permissions at the next matching event. Claude Code saves trust per folder, and a reported test found it didn't ask again after a pull added a hook. If that command or this file were changed, Claude Code could run code you didn't intend.
 
-*How it has gone wrong:* See [finding 2](#claude-code-finding-2). [I13](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i13-repository-settings-run-commands-on-collaborators-machines), [I14](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i14-readme-injection-bypassed-a-command-allowlist), [I19](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i19-worm-persisted-through-agent-startup-hooks), [I33](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i33-intruders-changed-claude-code-project-settings-to-download-a-backdoor), [I69](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i69-worm-planted-agent-startup-hooks-in-owners-repositories) (reported, not verified).
+*How it has gone wrong:* See [finding 2](#claude-code-finding-2). [I13](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i13-repository-settings-run-commands-on-collaborators-machines), [I14](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i14-readme-injection-bypassed-a-command-allowlist), [I19](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i19-worm-persisted-through-agent-startup-hooks), [I33](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i33-intruders-changed-claude-code-project-settings-to-download-a-backdoor), [I69](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i69-worm-planted-agent-startup-hooks-in-owners-repositories) (reported, not verified).
 
 *What to do:* If you rely on this hook, move it to your user or managed settings, where this repository can't change it. If you don’t want this program reviewing those calls, remove hook 1 from the first group under `hooks.PreToolUse`.
 
@@ -156,7 +156,7 @@ chalkbadger warning [CBW-2026-0006](https://chalkbadger.com/#warnings/CBW-2026-0
 
 *Check:* In `.claude/settings.json`, this hook's `command` is what it runs. If it runs a script file, check that file too: changes to the script don't show in `.claude/settings.json`. Find out who wrote them before you trust them. In a git repository, `git log -p -- .claude/` shows who changed the settings and scripts there. Cloud threads in projects skip this file's hooks and permission rules. Outside Code Mode, Claude Code 2.1.295 or later applies these hook failure rules. With `onFailure` unset, some Windows shell hooks block instead when Git Bash is missing. Before you check out a branch or pull request you didn't write in an agent session, read its changes to `.claude/` and to the scripts these hooks run. Or review it with project hooks off: set `&quot;disableAllHooks&quot;: true` in `.claude/settings.local.json`, or pass `--settings '{&quot;disableAllHooks&quot;: true}'` to `claude -p`. Others using this repository need their own copy of a hook you move. Only managed settings keep a hook running when a project's settings set `&quot;disableAllHooks&quot;: true` or your organization sets `allowManagedHooksOnly`.
 
-*Rule [`configured_program`](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/docs/rules.md#configured_program) · setting `settings-2:hooks` = `command withheld; PreToolUse: matcher group 1, hook 1; can block, change or approve tool calls; Monitor changes and approvals ignored; project settings`*
+*Rule [`configured_program`](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/docs/rules.md#configured_program) · setting `settings-2:hooks` = `command withheld; PreToolUse: matcher group 1, hook 1; can block, change or approve tool calls; Monitor changes and approvals ignored; project settings`*
 
 ## Claude Code not checked
 
@@ -169,7 +169,7 @@ stay-safe reads only Claude Code settings whose meaning it has checked against C
 **Settings file `~/.claude/settings.json` (`settings-1`)**
 - Permission mode: `default` (asks before most actions)
 - Sandbox: off (Claude Code's default)
-- Continue after a usage limit (`autoContinueAtUsageLimit`): on (Claude Code's default). When you're signed in with a claude.ai subscription and a usage limit stops a task, Claude Code continues it on its own after the limit resets, up to three times. The continued task still asks for permissions as usual. To stop this, set `&quot;autoContinueAtUsageLimit&quot;: false` in this file. This applies to interactive sessions in Claude Code v2.1.234 or later. *How it has gone wrong:* A user reported that automatic continue resumed a workflow they hadn't approved after each reset, three times, while they were away. [I73](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/incidents.md#i73-auto-continue-restarted-an-unapproved-six-agent-workflow) (reported, not verified).
+- Continue after a usage limit (`autoContinueAtUsageLimit`): on (Claude Code's default). When you're signed in with a claude.ai subscription and a usage limit stops a task, Claude Code continues it on its own after the limit resets, up to three times. The continued task still asks for permissions as usual. To stop this, set `&quot;autoContinueAtUsageLimit&quot;: false` in this file. This applies to interactive sessions in Claude Code v2.1.234 or later. *How it has gone wrong:* A user reported that automatic continue resumed a workflow they hadn't approved after each reset, three times, while they were away. [I73](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/incidents.md#i73-auto-continue-restarted-an-unapproved-six-agent-workflow) (reported, not verified).
 
 **Settings file `.claude/settings.json` (`settings-2`)**
 - Allow rule 1: `Bash`, starts with `curl`
@@ -188,7 +188,7 @@ stay-safe reads only Claude Code settings whose meaning it has checked against C
 
 ## Claude Code sources
 
-- [What each Claude Code setting means, with official evidence](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/harnesses/claude-code.md) (`harnesses/claude-code.md`)
+- [What each Claude Code setting means, with official evidence](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/harnesses/claude-code.md) (`harnesses/claude-code.md`)
 
 ## What the Claude Code report can't see
 
@@ -199,13 +199,13 @@ stay-safe reads only Claude Code settings whose meaning it has checked against C
 - Claude Code start-up flags weren't visible because this scan ran outside Claude Code.
 - Unknown version. Skipped GHSA-5j29-h97v-84ch (fixed in 2.1.129).
 
-[Full scope of this report](https://github.com/chalkbadger/stay-safe/blob/5baa7b62acd00b4144aa3a727f82e94a135dc29a/docs/report.md#full-scope)
+[Full scope of this report](https://github.com/chalkbadger/stay-safe/blob/c9d7755b204c06b60df4b74cf4a415c19f9abcae/docs/report.md#full-scope)
 
-Matched against chalkbadger data published 2026-12-26, bundled with this release.
+Matched against chalkbadger data published 2026-12-28, bundled with this release.
 
 ---
 
-Made by stay-safe `5baa7b6` (release archive) · report format 3 · [Report a problem or suggest an idea](https://github.com/chalkbadger/stay-safe/issues/new/choose)</code></pre></details></div><aside><section class="section "><h2>About this sample</h2><p>stay-safe 0.3.10 run on a sample project with Bash allow rules for curl, npm install and git push, an MCP server pinned to zotero-mcp-server 0.18.1 and a Bash hook with no onFailure setting. The Zotero server matches a published chalkbadger warning.</p><a href="/#install">Check my agent</a></section></aside></div></main>
+Made by stay-safe `c9d7755` · report format 3 · [Report a problem or suggest an idea](https://github.com/chalkbadger/stay-safe/issues/new/choose)</code></pre></details></div><aside><section class="section "><h2>About this sample</h2><p>stay-safe 0.3.10 run on a sample project with Bash allow rules for curl, npm install and git push, an MCP server pinned to zotero-mcp-server 0.18.1 and a Bash hook with no onFailure setting. The Zotero server matches a published chalkbadger warning.</p><a href="/#install">Check my agent</a></section></aside></div></main>
 <footer>
  <div class="wrap">
   <a href="/" class="brand" data-home><img src="/assets/chalkbadger.png" width="34" height="34" alt="">chalkbadger</a>
