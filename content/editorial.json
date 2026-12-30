@@ -25,6 +25,25 @@
     "ASSAY-2026-0006",
     "ASSAY-2026-0003"
   ],
+  "promises": [
+    {
+      "title": "Denied calls never arrive",
+      "assays": ["ASSAY-2026-0001", "ASSAY-2026-0004", "ASSAY-2026-0007", "ASSAY-2026-0016", "ASSAY-2026-0017"],
+      "started": "Deadstop.",
+      "reused": "57 attacks from Deadstop’s test also ran on agentgateway and Bifrost.",
+      "added": "Two users with different permissions, from agentgateway.",
+      "evidence": "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0017/evidence/PLAN.md#shared-customized-unique",
+      "evidenceLabel": "See which attacks are shared"
+    },
+    {
+      "title": "Read-only mode changes nothing",
+      "assays": ["ASSAY-2026-0013", "ASSAY-2026-0014", "ASSAY-2026-0019", "ASSAY-2026-0020"],
+      "started": "Kubernetes and MySQL.",
+      "reused": "One written definition of what counts as a change.",
+      "evidence": "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0019/evidence/DEFINITION.md",
+      "evidenceLabel": "Read the definition"
+    }
+  ],
   "categories": {
     "mcp": [
       "MCP server",
