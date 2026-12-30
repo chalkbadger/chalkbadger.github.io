@@ -2054,7 +2054,7 @@
       }
     ],
     "action": "For search-only work, give the server a read-only account on the service it searches.",
-    "scope": "The test measured which calls reached the tracker through the MCP wrapper. Other integrations and the Claude Code hook were outside its scope.",
+    "scope": "The test measured which calls reached the tracker through the MCP wrapper. Other integrations were outside its scope. The Claude Code hook has its own test.",
     "updated": "18 Dec 2026"
   },
   {
@@ -3974,6 +3974,28 @@
       [
         "Independent reproduction",
         "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0020/evidence/filesystem-mcp/2.6.0/REPRODUCTION.md"
+      ]
+    ],
+    "followups": []
+  },
+  {
+    "id": "deadstop-claude-code-hook",
+    "kind": "Assay",
+    "tested": 22,
+    "date": "30 Dec 2026",
+    "topic": "actions",
+    "keywords": "deadstop claude code hook PreToolUse onFailure block .env id_rsa macos",
+    "analysis": "The hook only sees calls Claude Code makes. When you type @.env in a prompt, the file’s contents go straight into the session, and Deadstop never sees it. It also needs to be set to block on failure: without that setting, a missing hook let the secret be read.",
+    "action": "Check that your PreToolUse hook has \"onFailure\": \"block\". Add your own secret file names to the policy, and don’t mention those files with @.",
+    "scope": "We tested Deadstop 0.1.5 with its example policy and settings in Claude Code 2.1.347, on Linux and on macOS 26.6.2 in virtual machines. We didn’t test Windows, other policies, a policy that allows subagents, or interactive sessions. A second tester repeated the offline tests, not the live sessions.",
+    "refs": [
+      [
+        "Every route and what isn’t covered",
+        "https://assay.chalkbadger.com/assays/ASSAY-2026-0022/"
+      ],
+      [
+        "Independent reproduction",
+        "https://github.com/chalkbadger/assay/blob/main/assays/ASSAY-2026-0022/evidence/reproduction/README.md"
       ]
     ],
     "followups": []

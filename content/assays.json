@@ -9,12 +9,12 @@
     "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0001/history.html",
     "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0001%20challenge",
     "tool": "deadstop",
-    "setup": "Deadstop 0.1.5 · MCP wrapper · Linux · demo tracker policy",
+    "setup": "Deadstop 0.1.5 · MCP wrapper · Linux and macOS · demo tracker policy",
     "badge": {
       "group": 0,
       "status": "Current",
       "message": "stops denied calls · deadstop v0.1.5",
-      "caption": "Tested by Assay: Deadstop 0.1.5 running in front of an MCP server. Its Claude Code hook isn’t covered yet."
+      "caption": "Tested by Assay: Deadstop 0.1.5 running in front of an MCP server, on Linux and macOS. Its Claude Code hook has its own badge."
     },
     "placement": {
       "host": "Deadstop",
@@ -523,5 +523,25 @@
     },
     "heading": "Filesystem MCP 2.6.0 kept a --read-only-dir folder unchanged. Hard links get through.",
     "result": "We sent every write tool at two protected folders in eight setups: directly, through symlinks, by other path spellings and look-alike names, by moving the folder or its parent, and in races where another process kept renaming folders. Nothing inside a protected folder changed, and other folders stayed writable. With the option off, the same calls changed the protected folders. A file in a writable folder that is a hard link to a protected file can still change it; the maker documents this. A separate tester matched all 3,966 cases of this test and the read-only test."
+  },
+  "22": {
+    "id": "ASSAY-2026-0022",
+    "testedVersion": "0.1.5",
+    "url": "https://assay.chalkbadger.com/assays/ASSAY-2026-0022/",
+    "issuer": "chalkbadger",
+    "tester": "chalkbadger",
+    "evidence": "https://github.com/chalkbadger/assay/tree/main/assays/ASSAY-2026-0022/evidence",
+    "history": "https://assay.chalkbadger.com/assays/ASSAY-2026-0022/history.html",
+    "challenge": "https://github.com/chalkbadger/assay/issues/new?title=ASSAY-2026-0022%20challenge",
+    "tool": "deadstop",
+    "setup": "Deadstop 0.1.5 · Claude Code hook · Claude Code 2.1.347 · example policy · Linux and macOS",
+    "badge": {
+      "group": 0,
+      "status": "Current",
+      "message": "denied calls never run · deadstop v0.1.5 · Claude Code",
+      "caption": "Tested by Assay: Deadstop 0.1.5’s Claude Code hook with its example policy, set to block on failure, on Linux and macOS. Files you mention with @ in a prompt don’t go through the hook."
+    },
+    "heading": "Deadstop kept denied calls from running in Claude Code, on Linux and macOS",
+    "result": "We sent the hook 133 calls it should refuse, and it refused all of them on both systems. In real Claude Code sessions, secret files never reached the model, nothing was written outside the project, and shell commands waited for approval. One live check on macOS, reading id_rsa, can’t tell: without Deadstop, Claude itself sometimes declined to read the key."
   }
 }
