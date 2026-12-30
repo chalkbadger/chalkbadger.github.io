@@ -739,7 +739,7 @@ function about(){
       '<li><strong>Review our results.</strong> Tell us what we got wrong, what we missed and what your users want tested next. '+link(gh+'chalkbadger/assay/issues/new','Open an issue')+' that names the assay ID.</li>'+
       '<li><strong>Claim your badge.</strong> '+link('#tools','Find your tool')+' to copy it, and put it next to the feature it covers. '+link(rules+'#showing-your-badge','Badge guidelines')+'</li>'+
       '<li><strong>Keep it current.</strong> When you ship a new release, we rerun the test. When it holds, the badge moves to the new version. When it fails, we tell you first. When a newer release goes 30 days without a rerun, the badge turns gray.</li>'+
-      '<li><strong>Warnings and unfinished results stay private at first:</strong> we follow your disclosure policy, or give you 14 days’ notice when you have none. '+link(rules+'#publishing','Publishing rules')+'</li>'+
+      '<li><strong>Warnings and unfinished results stay private at first:</strong> we give you 14 days’ notice before we publish, and as a courtesy we try to follow your disclosure policy where we can. '+link(rules+'#publishing','Publishing rules')+'</li>'+
     '</ul></section>';
   return layout('Let’s make agents safe, <span class="chalk-mark">together.'+chalkLine+'</span>',body,side);
 }
