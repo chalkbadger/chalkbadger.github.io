@@ -71,6 +71,7 @@ aside .section a+p{display:block;margin-top:10px}
 .crumb{margin-bottom:16px;font-size:.965rem}
 .content>.section{margin-top:27px}
 .content>.section>h2{margin-bottom:9px}
+.shared-tests{margin-bottom:34px}.shared-tests h3{margin:20px 0 4px}.shared-tests ul{margin-top:8px}
 .lead{font:400 clamp(1.32rem,1.8vw,1.62rem)/1.38 var(--serif);letter-spacing:-.012em;color:var(--ink)}
 .refs,.toolstart{margin-top:13px;font-size:.966rem}
 .toolstart{margin:-6px 0 10px;border-bottom:1px solid var(--rule);padding-bottom:20px;font-size:1rem}

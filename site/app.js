@@ -193,6 +193,23 @@ function comparison(){
   return section(spotlight.title,'<p>'+spotlight.text+'</p>'+
     snippets(items.map(q=>link(questionUrl(q),toolsIndex[q.tool].name))),'comparison');
 }
+// Tests that ran on several tools: what held, what didn't, and what each test took from the one before.
+const promiseTools=p=>p.assays.map(id=>Object.values(assays).find(a=>a.id===id));
+function sharedTests(){
+  const result=a=>a.badge?a.badge.status==='Current'?'Held':a.badge.status:'Did not hold';
+  return section('One promise, tested across tools','<p>Tools make the same promises. We reuse our tests from one tool to the next, and add what we learn.</p>'+
+    promises.map(p=>{
+      const tested=promiseTools(p),results=[...new Set(tested.map(result))];
+      return '<h3>“'+p.title+'”</h3><p><strong>'+textCount(tested.length,'tool')+' tested.</strong> '+
+        results.map(r=>r+': '+tested.filter(a=>result(a)===r).map(a=>link(a.url,toolsIndex[a.tool].name)).join(', ')+'.').join(' ')+'</p>'+
+        '<ul><li><strong>Started with:</strong> '+p.started+'</li><li><strong>Reused:</strong> '+p.reused+' '+link(p.evidence,p.evidenceLabel)+'</li>'+
+        (p.added?'<li><strong>Added along the way:</strong> '+p.added+'</li>':'')+'</ul>';
+    }).join('')+
+    '<p>Each result covers one version and setup. '+link(rules+'#challenges','Think we missed something? Challenge a result.')+'</p>','shared-tests');
+}
+// One line on a tool's page for each promise its tests share with other tools.
+const sharedLines=id=>promises.filter(p=>promiseTools(p).some(a=>a.tool===id)).map(p=>
+  '<p class="meta">We tested “'+p.title+'” on '+textCount(p.assays.length,'tool')+'. '+link('#questions/tested','Compare them')+'</p>').join('');
 function research(){
   const {view,topic}=viewState();
   const controls='<nav class="filters" aria-label="Findings">'+tabs.map(([key,name])=>
@@ -203,7 +220,7 @@ function research(){
   const side=section('Browse by topic',list,'desktop-topics')+extras+
     section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard'),link(rules,'Assay rules')]));
   const intro=topic&&topicSummaries[topic]?'<p class="topic-summary">'+topicSummaries[topic]+'</p>':'';
-  return layout(topic?topics[topic]:view==='tested'?'Tests':'Research',intro+mobile+controls+
+  return layout(topic?topics[topic]:view==='tested'?'Tests':'Research',intro+(view==='tested'&&!topic?sharedTests():'')+mobile+controls+
     '<div id="results" aria-live="polite">'+rowList(view,'',topic,pageNumber())+'</div>',side,topic?'<p class="crumb reset-topic">'+link(listingUrl('',view),'All topics')+'</p>':'');
 }
 const badgeUrl=query=>'#badges?q='+encodeURIComponent(query);
@@ -677,7 +694,7 @@ function singleTool(id){
     return '<article class="entry record">'+line([link(a.url,a.id),a.tester,a.badge&&link(badgeUrl(a.id),a.badge.status)])+
       '<h3>'+link(q?questionUrl(q):a.url,title)+'</h3><p class="meta">'+a.setup+'</p>'+
       (!activeResult(a)?link(a.history,'Test history'):'')+'</article>';
-  }).join('')):'';
+  }).join('')+sharedLines(id)):'';
   const side=section('Project',link(projectUrl(t),t.repo||t.name))+
     (makerBox(id)||section('Contribute',snippets([link('#propose/'+id,'Request a test'),link('#contribute/tools/'+id,'Contribute an assay')])));
   return layout(t.name,line(toolStatus(id))+warningsHere+results+findings,side,crumb('Tools','#tools'));

@@ -266,8 +266,8 @@ export function readContent(dir = 'content') {
   const warnings = read(dir, 'warnings');
   const cases = read(dir, 'questions');
   const editorial = read(dir, 'editorial');
-  onlyFields(editorial, 'badgeDate badgeGroups topics topicRanges topicSummaries spotlight categories problem featuredTests', 'editorial');
-  const { badgeDate, badgeGroups, topics, topicRanges = {}, topicSummaries = {}, spotlight, categories, problem, featuredTests } = editorial;
+  onlyFields(editorial, 'badgeDate badgeGroups topics topicRanges topicSummaries spotlight categories problem featuredTests promises', 'editorial');
+  const { badgeDate, badgeGroups, topics, topicRanges = {}, topicSummaries = {}, spotlight, categories, problem, featuredTests, promises } = editorial;
   // The home page's three incidents: a big headline, a subhead and one line each, linking to the finding and its source.
   assert(Array.isArray(problem) && problem.length === 3, 'editorial.problem lists three incidents');
   unique(problem.map(item => item.finding), 'problem findings');
@@ -349,6 +349,25 @@ export function readContent(dir = 'content') {
   unique(warnings.map(w => w.id), 'warning IDs');
   for (const { finding } of problem) assert(ids.has(finding), 'editorial.problem has an unknown finding ' + finding);
   for (const id of featuredTests) assert(Object.values(assays).some(a => a.id === id && a.badge), 'editorial.featuredTests has an unknown badge ' + id);
+  // Tests that ran on several tools, grouped by the promise they check. Every claim about reuse links to published evidence.
+  assert(Array.isArray(promises), 'editorial.promises lists the shared tests');
+  unique(promises.map(p => p.title), 'promises');
+  unique(promises.flatMap(p => p.assays), 'promise assays');
+  for (const p of promises) {
+    onlyFields(p, 'title assays started reused added evidence evidenceLabel', 'editorial.promises');
+    requireText(p, 'title started reused evidenceLabel', 'editorial.promises');
+    if (p.added !== undefined) text(p.added, 'editorial.promises.added');
+    link(p.evidence, 'editorial.promises.evidence');
+    assert(p.evidence.startsWith(gh + 'chalkbadger/assay/blob/main/assays/'), 'Reuse needs published assay evidence for ' + p.title);
+    const tools = p.assays.map(id => {
+      const a = Object.values(assays).find(a => a.id === id);
+      assert(a, 'editorial.promises has an unknown assay ' + id);
+      assert(a.badge || a.readOnly, id + ' needs a badge or a read-only verdict to appear in a promise');
+      return a.tool;
+    });
+    assert(tools.length > 1, p.title + ' needs at least two tools');
+    unique(tools, p.title + ' tools');
+  }
   for (const w of warnings) {
     requireText(w, 'id scope title affected impact by origin reported added verified limit', 'warning');
     assert(ids.has(w.origin) && Array.isArray(w.related) && w.related.includes(w.origin),
@@ -397,7 +416,7 @@ export function readContent(dir = 'content') {
   }
 
   return { ass, gh, rules, catalog, archiveRevision, toolsIndex, assays, warnings, cases, topics, topicRanges, topicSummaries, spotlight,
-    badgeDate, badgeGroups, categories, problem, featuredTests };
+    badgeDate, badgeGroups, categories, problem, featuredTests, promises };
 }
 
 export function compileContent(dir = 'content', records = readContent(dir)) {
