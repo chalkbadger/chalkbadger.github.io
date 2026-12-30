@@ -220,6 +220,12 @@
   <url><loc>https://chalkbadger.com/findings/mariadb-comment-read-only/</loc></url>
   <url><loc>https://chalkbadger.com/findings/supabase-http-read-only/</loc></url>
   <url><loc>https://chalkbadger.com/findings/supabase-read-only-http-stops/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/langfuse-typed-word/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/bifrost-virtual-key/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/postgres-restricted-mode/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/github-mcp-read-only-local/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/filesystem-read-only/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/filesystem-read-only-folders/</loc></url>
   <url><loc>https://chalkbadger.com/warnings/</loc></url>
   <url><loc>https://chalkbadger.com/warnings/cbw-2026-0007/</loc></url>
   <url><loc>https://chalkbadger.com/warnings/cbw-2026-0008/</loc></url>
@@ -258,6 +264,10 @@
   <url><loc>https://chalkbadger.com/tools/runpod/</loc></url>
   <url><loc>https://chalkbadger.com/tools/zotero-mcp/</loc></url>
   <url><loc>https://chalkbadger.com/tools/supabase-mcp/</loc></url>
+  <url><loc>https://chalkbadger.com/tools/langfuse/</loc></url>
+  <url><loc>https://chalkbadger.com/tools/bifrost/</loc></url>
+  <url><loc>https://chalkbadger.com/tools/postgres-mcp-pro/</loc></url>
+  <url><loc>https://chalkbadger.com/tools/filesystem-mcp/</loc></url>
   <url><loc>https://chalkbadger.com/limits/</loc></url>
   <url><loc>https://chalkbadger.com/builders/</loc></url>
   <url><loc>https://chalkbadger.com/about/</loc></url>
