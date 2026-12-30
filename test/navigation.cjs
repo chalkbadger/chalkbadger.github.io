@@ -578,7 +578,7 @@ for(const hash of ['#home','']){
  for(const line of [...panelLines,unmark(panel.match(/What to change<\/p><p>([\s\S]*?)<\/p>/)[1])])assert(flat.includes(line),'panel line is verbatim from the report: '+line);
  assert(!panel.includes('Keep it if you use its tools'),'expanded What to do dropped');
  assert(report.includes('chalkbadger warning [CBW-2026-0003]'),'sample report matches a published warning');
- assert(report.startsWith('# Claude Code configuration diagnostic')&&report.includes('pypi:zotero-mcp-server@0.18.1')&&report.includes('when this hook fails or times out')&&report.includes('Made by stay-safe `c9d7755`'),'sample report is real stay-safe output');
+ assert(report.startsWith('# Claude Code configuration diagnostic')&&report.includes('pypi:zotero-mcp-server@0.18.1')&&report.includes('when this hook fails or times out')&&report.includes('Made by stay-safe `6131668`'),'sample report is real stay-safe output');
  // Sample report page: readable, from the stored report, raw Markdown behind a toggle.
  for(const route of ['#report','#sample-report']){
    const rp=page(route);
