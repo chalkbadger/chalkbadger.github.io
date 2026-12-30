@@ -226,6 +226,7 @@
   <url><loc>https://chalkbadger.com/findings/github-mcp-read-only-local/</loc></url>
   <url><loc>https://chalkbadger.com/findings/filesystem-read-only/</loc></url>
   <url><loc>https://chalkbadger.com/findings/filesystem-read-only-folders/</loc></url>
+  <url><loc>https://chalkbadger.com/findings/deadstop-claude-code-hook/</loc></url>
   <url><loc>https://chalkbadger.com/warnings/</loc></url>
   <url><loc>https://chalkbadger.com/warnings/cbw-2026-0007/</loc></url>
   <url><loc>https://chalkbadger.com/warnings/cbw-2026-0008/</loc></url>

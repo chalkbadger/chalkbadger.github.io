@@ -54,7 +54,7 @@
   },
   "deadstop": {
     "name": "Deadstop",
-    "focus": "One-time approvals and what the server can still do.",
+    "focus": "Which calls an agent can make, in Claude Code and to MCP servers.",
     "repo": "rahshaun44-byte/deadstop"
   },
   "exo": {
