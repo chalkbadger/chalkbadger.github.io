@@ -112,7 +112,7 @@
       "group": 0,
       "status": "Current",
       "message": "stops denied calls · agentgateway v1.8.1",
-      "caption": "Tested by Assay: agentgateway v1.8.1 on Linux, with JWT sign-in and tool rules on one Streamable HTTP endpoint. Other transports aren’t covered yet."
+      "caption": "Tested by Assay: agentgateway v1.8.1 on Linux, with JWT sign-in and tool rules on one Streamable HTTP endpoint. Without tool rules, it allows every call. Other transports aren’t covered yet."
     },
     "heading": "Both roles could search through agentgateway. Only the editor’s change reached the tracker.",
     "result": "We sent the same edit as a reader and as an editor. Only the editor’s request arrived. In a separate burst, the tracker received 100 searches, zero edits and zero file reads."
@@ -340,7 +340,7 @@
       "group": 3,
       "status": "Current",
       "message": "read-only holds · kubernetes-mcp-server v0.2.0",
-      "caption": "Tested by Assay: v0.2.0 with read_only = true and every toolset, over stdio and HTTP, as a cluster admin and a namespace editor. Over stdio, configuration_view still returns the kubeconfig’s key or token; use HTTP or disable that tool."
+      "caption": "Tested by Assay: v0.2.0 with read_only = true and every toolset, over stdio and HTTP, as a cluster admin and a namespace editor. Read-only is off until you turn it on. Over stdio, configuration_view still returns the kubeconfig’s key or token; use HTTP or disable that tool."
     },
     "readOnly": {
       "verdict": "Holds",
@@ -382,7 +382,7 @@
       "group": 5,
       "status": "Current",
       "message": "read-only offers no write tools · supabase-mcp 0.23.0",
-      "caption": "Tested by Assay: 0.23.0 over HTTP refuses to start with --read-only and points to ?read_only=true, which offers no write tools. Checked by listing tools, without a live Supabase project."
+      "caption": "Tested by Assay: 0.23.0 over HTTP refuses to start with --read-only and points to ?read_only=true, which offers no write tools. Without read-only, every write tool is offered. Checked by listing tools, without a live Supabase project."
     },
     "readOnly": {
       "verdict": "Holds",
@@ -446,7 +446,7 @@
       "group": 5,
       "status": "Current",
       "message": "read-only check rejects known writes · postgres-mcp 0.4.0",
-      "caption": "Tested by Assay: Postgres MCP Pro 0.4.0 in restricted mode, against a live PostgreSQL 17 database. It rejects the known writes tested. One known form still gets past, so connect as a database user that can’t write.",
+      "caption": "Tested by Assay: Postgres MCP Pro 0.4.0 in restricted mode, against a live PostgreSQL 17 database. It starts in unrestricted mode, which allows writes, unless you choose restricted. It rejects the known writes tested. One known form still gets past, so connect as a database user that can’t write.",
       "kind": "Pattern"
     },
     "heading": "Postgres MCP Pro 0.4.0 rejected 35 kinds of write. One known form got through.",
@@ -467,7 +467,7 @@
       "group": 0,
       "status": "Current",
       "message": "read-only holds · local github-mcp-server v2.4.2",
-      "caption": "Tested by Assay: GitHub’s MCP server v2.4.2, run on your own computer with read-only on, against a stand-in for GitHub. The hosted server isn’t covered. GITHUB_READ_ONLY=yes or on leaves read-only off; use 1 or true."
+      "caption": "Tested by Assay: GitHub’s MCP server v2.4.2, run on your own computer with read-only on, against a stand-in for GitHub. Read-only is off until you turn it on. The hosted server isn’t covered. GITHUB_READ_ONLY=yes or on leaves read-only off; use 1 or true."
     },
     "readOnly": {
       "verdict": "Holds",
@@ -491,7 +491,7 @@
       "group": 2,
       "status": "Current",
       "message": "read-only holds · server-filesystem 2.6.0",
-      "caption": "Tested by Assay: @modelcontextprotocol/server-filesystem 2.6.0 with --read-only, run with node in Docker on Linux. npx, the maker’s Docker image, macOS and Windows aren’t covered yet."
+      "caption": "Tested by Assay: @modelcontextprotocol/server-filesystem 2.6.0 with --read-only, run with node in Docker on Linux. Read-only is off until you turn it on. npx, the maker’s Docker image, macOS and Windows aren’t covered yet."
     },
     "readOnly": {
       "verdict": "Holds",
@@ -515,7 +515,7 @@
       "group": 2,
       "status": "Current",
       "message": "read-only folders hold · server-filesystem 2.6.0",
-      "caption": "Tested by Assay: @modelcontextprotocol/server-filesystem 2.6.0 with --read-only-dir, run with node in Docker on Linux. A hard link into a protected folder still gets through, as the maker documents."
+      "caption": "Tested by Assay: @modelcontextprotocol/server-filesystem 2.6.0 with --read-only-dir, run with node in Docker on Linux. Folders stay writable until you mark them read-only. A hard link into a protected folder still gets through, as the maker documents."
     },
     "readOnly": {
       "verdict": "Holds",
