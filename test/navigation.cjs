@@ -563,7 +563,7 @@ for(const hash of ['#home','']){
  const askPanel=heroHtml.match(/<div data-panel="ask">([\s\S]*?)<\/p><\/div>/)[1], termPanel=heroHtml.match(/<div data-panel="terminal" hidden>([\s\S]*?)<\/p><\/div>/)[1];
  assert(askPanel.includes('github.com/chalkbadger/stay-safe/…/local-scan-prompt.txt')&&askPanel.includes('data-copy-text="'+run('escapeHtml(scanPrompt)')+'"'),'prompt shows a short URL and copies the full one');
  assert(askPanel.includes('href="https://github.com/chalkbadger/stay-safe/blob/'+run('scanPromptCommit')+'/docs/local-scan-prompt.txt">Review the instructions</a>')&&plain(askPanel).includes('Your agent’s model sees the report text'),'Ask your agent: review link and privacy');
- assert(termPanel.includes('uvx --python 3.11 stay-safe@'+version)&&termPanel.includes('>What the scan reads</a>')&&plain(termPanel).includes('This downloads stay-safe '+version+' from PyPI')&&plain(termPanel).includes('runs it on your computer'),'Terminal: review link and privacy');
+ assert(termPanel.includes('uvx --python 3.11 stay-safe@'+version+' --include-private')&&termPanel.includes('>What the scan reads</a>')&&plain(termPanel).includes('This downloads stay-safe '+version+' from PyPI')&&plain(termPanel).includes('runs it on your computer'),'Terminal: review link and privacy');
  const claudePanel=heroHtml.match(/<div data-panel="claude" hidden>([\s\S]*?)<\/p><\/div>/)[1], codexPanel=heroHtml.match(/<div data-panel="codex" hidden>([\s\S]*?)<\/p><\/div>/)[1];
  assert(claudePanel.includes('<pre>pipx install stay-safe=='+version+'\nclaude plugin marketplace add chalkbadger/stay-safe\nclaude plugin install stay-safe@chalkbadger</pre>')&&claudePanel.includes('/blob/v'+version+'/plugins/stay-safe/README.md">What the plugin checks</a>'),'Claude Code plugin: tested install lines and review link');
  assert(codexPanel.includes('<pre>pipx install stay-safe=='+version+'\ncodex plugin marketplace add chalkbadger/stay-safe --ref v'+version+'\ncodex plugin add stay-safe@chalkbadger</pre>')&&plain(codexPanel).includes('open /hooks, trust the Stay Safe hook')&&codexPanel.includes('/blob/v'+version+'/plugins/stay-safe-codex/README.md">What the plugin checks</a>'),'Codex plugin: tested install lines, hook trust and review link');
@@ -581,7 +581,7 @@ for(const hash of ['#home','']){
  for(const line of [...panelLines,unmark(panel.match(/What to change<\/p><p>([\s\S]*?)<\/p>/)[1])])assert(flat.includes(line),'panel line is verbatim from the report: '+line);
  assert(!panel.includes('Keep it if you use its tools'),'expanded What to do dropped');
  assert(report.includes('chalkbadger warning [CBW-2026-0003]'),'sample report matches a published warning');
- assert(report.startsWith('# Claude Code configuration diagnostic')&&report.includes('pypi:zotero-mcp-server@0.18.1')&&report.includes('when this hook fails or times out')&&report.includes('Made by stay-safe `6131668`'),'sample report is real stay-safe output');
+ assert(report.startsWith('# Claude Code configuration diagnostic')&&report.includes('pypi:zotero-mcp-server@0.18.1')&&report.includes('when this hook fails or times out')&&report.includes('Made by stay-safe `c170daf`'),'sample report is real stay-safe output');
  // Sample report page: readable, from the stored report, raw Markdown behind a toggle.
  for(const route of ['#report','#sample-report']){
    const rp=page(route);
@@ -599,7 +599,7 @@ for(const hash of ['#home','']){
    for(const item of Array.from(readable.matchAll(/<summary><span class="finding-n">\d<\/span>([\s\S]*?)<\/summary>/g),m=>unmark(m[1])))assert(flatReport.includes(item),'finding title from the report: '+item);
    assert(!tabs.some(t=>t.hidden));
  }
- assert(page('#settings').includes('<pre>uvx --python 3.11 stay-safe@'+version+'</pre>'),'settings page: current install line');
+ assert(page('#settings').includes('<pre>uvx --python 3.11 stay-safe@'+version+' --include-private</pre>'),'settings page: current install line');
  page(hash||'#');
  // The plain-spoken case: one approval, what it also allows, and when that applies.
  const boring=plain(front.slice(front.indexOf('id="builders-boring"'),front.indexOf('id="builders-overstep"')));
