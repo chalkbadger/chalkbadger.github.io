@@ -21,8 +21,8 @@ const input=element(),skip=element(),participate=element(),main={...element(),in
  const found=this.innerHTML.match(new RegExp('<'+tag+'(?: [^>]*)?>([\\s\\S]*?)</'+tag+'>'));return found?{textContent:found[1].replace(/<[^>]*>/g,'')}:null;
 }};
 const tabs=Array.from(index.matchAll(/<a[^>]*href="#([^"]+)"[^>]*data-tab="([^"]+)"[^>]*>([^<]*)<\/a>/g),m=>({...element(),url:'#'+m[1],dataset:{tab:m[2]},label:m[3]}));
-for (const [key,url] of [['builders','#install'],['research','#research'],['about','#about']]) assert(tabs.some(t=>t.dataset.tab===key && t.url===url),'missing '+key+' link');
-assert.deepEqual(Array.from(index.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)[1].matchAll(/>([^<]+)<\/a>/g),m=>m[1]),['stay-safe','Research','About'],'menu: stay-safe, Research, About, then Ask for advice');
+for (const [key,url] of [['builders','#install'],['research','#research'],['tests','#questions/tested'],['about','#about']]) assert(tabs.some(t=>t.dataset.tab===key && t.url===url),'missing '+key+' link');
+assert.deepEqual(Array.from(index.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)[1].matchAll(/>([^<]+)<\/a>/g),m=>m[1]),['stay-safe','Research','Tests','About'],'menu: stay-safe, Research, Tests, About, then Ask for advice');
 const brands=Array.from(index.matchAll(/<a[^>]*data-home[^>]*>/g),()=>element());
 assert.equal(brands.length,2,'header and footer logos');
 const location=offline?{protocol:'file:',hostname:'',hash:''}:{protocol:'https:',hostname:'chalkbadger.github.io',hash:'#questions'};
@@ -56,9 +56,9 @@ function page(hash){
  if(/^#(questions|tools|badges|warnings)(?:[\/?]|$)/.test(hash)){
    const current=tabs.filter(t=>t.attrs['aria-current']==='page');
    assert.equal(current.length,1,hash+' should select a single tab');
-   // Findings live under Research; tools, badges and warnings under Builders.
-   const research=hash.startsWith('#questions');
-   assert.equal(current[0].url,research?'#research':'#install',hash+' wrong tab');
+   // Lists of tests live under Tests, other findings under Research; tools, badges and warnings under Builders.
+   const testList=/^#questions\/(topic\/[^/?]+\/)?tested(?:[/?]|$)/.test(hash);
+   assert.equal(current[0].url,testList?'#questions/tested':hash.startsWith('#questions')?'#research':'#install',hash+' wrong tab');
    // The same menu and logo on every page.
    assert(!tabs.some(t=>t.hidden),hash+' menu shows every link');
    for(const b of brands)assert.equal(b.attrs.href??'#home','#home',hash+' logo goes home');
@@ -279,7 +279,7 @@ assert(!/1 (?:open |active )?warning/i.test(plain(entry(page('#tools'),'codex'))
 assert(/badge/i.test(entry(page('#tools'),'codex')),'badge count survives warning resolution');
 console.log('PASS',publicIds.length,'published warning records. Empty directory, mixed warning + badges, warned-only, unchecked, unrelated tool, warning detail, resolution, and retained badge checks passed. Synthetic fixtures remained in memory.');
 const navHTML=index.match(/<nav aria-label="Main">([\s\S]+?)<\/nav>/)[1];
-assert.equal(navHTML.match(/data-tab=/g).length,3);
+assert.equal(navHTML.match(/data-tab=/g).length,4);
 assert(!navHTML.includes('Ask for advice'));
 const ask=tabs.find(t=>t.dataset.tab==='ask');
 for(const hash of ['#tools','#questions','#badges','#warnings','#tools/invalid','#questions/tested','#questions?q=sensitive']){
@@ -530,6 +530,9 @@ console.log('PASS badge box on tool pages with a current badge');
 // Makers can read why their tool was tested without leaving the site (#6).
 for(const from of ['#propose','#tools','#builders','#tools/agentgateway','#tools/prismor'])assert(page(from).includes('href="#about"'),from+' should link the About page');
 assert(index.includes('href="#about"'),'header and footer link the About page');
+const testsPage=page('#questions/tested');
+assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').map(t=>t.dataset.tab).join(),'tests','Tests page selects its tab');
+assert(testsPage.includes('An assay is our published test of one claim a tool makes.'),'Tests page explains the word assay');
 const why=page('#about');
 assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').map(t=>t.url).join(),'#about','About page selects its tab');
 assert(/<h1>Let’s make agents safe, <span class="chalk-mark">together\.<svg class="chalk-line"/.test(why),'chalk underline under together');

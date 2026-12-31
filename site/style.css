@@ -431,14 +431,15 @@ main.wrap>.home:first-child{margin-top:0}
 .tile.chip-tile{width:auto;min-height:0;flex-direction:row;align-items:center;padding:6px 12px;border-radius:999px;border-width:1.5px}
 .chip-tile .tile-name{font-size:.92rem}
 .need .tiles{gap:8px}
-/* Phone header: logo on its own row, menu and Ask for advice share the next. */
+/* Phone header: logo and Ask for advice share a row, with the menu below. */
 @media(max-width:50rem){
  header .wrap{grid-template-areas:"brand browse ask" "search search search";grid-template-columns:1fr auto auto;column-gap:18px}
  header nav{margin-top:0;flex-wrap:nowrap;gap:18px}
 }
 @media(max-width:34rem){
- header .wrap{grid-template-areas:"brand brand" "browse ask" "search search";grid-template-columns:1fr auto;row-gap:4px}
+ header .wrap{grid-template-areas:"brand ask" "browse browse" "search search";grid-template-columns:1fr auto;row-gap:4px}
  header nav{display:flex;justify-content:flex-start;gap:20px}
+ header nav a{white-space:nowrap}
  .ask{justify-self:end;margin-top:0}
 }
 /* Warnings and safeguards: the same chip as badges, with a small caption under it. */

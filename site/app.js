@@ -219,7 +219,8 @@ function research(){
   const extras=topic||view?'':'<div class="home-extras">'+comparison()+warningIndex()+'</div>';
   const side=section('Browse by topic',list,'desktop-topics')+extras+
     section('Source collections',snippets([link(catalog+'incidents.md','Stay Safe incident archive'),link(gh+'chalkbadger/stay-safe/tree/main/incidents','Individual incident files'),link(board,'Assay Chalkboard'),link(rules,'Assay rules')]));
-  const intro=topic&&topicSummaries[topic]?'<p class="topic-summary">'+topicSummaries[topic]+'</p>':'';
+  const meaning=view==='tested'&&!topic?'<p class="lead">An assay is our published test of one claim a tool makes.</p>':'';
+  const intro=meaning+(topic&&topicSummaries[topic]?'<p class="topic-summary">'+topicSummaries[topic]+'</p>':'');
   return layout(topic?topics[topic]:view==='tested'?'Tests':'Research',intro+(view==='tested'&&!topic?sharedTests():'')+mobile+controls+
     '<div id="results" aria-live="polite">'+rowList(view,'',topic,pageNumber())+'</div>',side,topic?'<p class="crumb reset-topic">'+link(listingUrl('',view),'All topics')+'</p>':'');
 }
@@ -278,7 +279,7 @@ function assaySources(a){
 }
 function assayLinks(a){
   const alerts=openWarnings(a.tool).map(w=>'<p>'+warnLink(w,'Warning: '+w.title)+'</p>').join('');
-  return alerts+snippets([link(a.url,a.id),...assaySources(a)])+
+  return alerts+snippets([link(a.url,'Full test, '+a.id),...assaySources(a)])+
     '<details class="respond"><summary>Reproduce or challenge</summary>'+
     snippets([link('#reproduce/'+a.id,'Share a reproduction'),link('#challenge/'+a.id,'Challenge this result')])+'</details>';
 }
@@ -915,7 +916,7 @@ function render(focus=true){
   else if(tab==='settings')page=settingsPage();
   else if(tab==='about'){page=about();nav='about';}
   else if(tab==='report'||tab==='sample-report'){page=reportPage();nav='report';}
-  else if(['questions','research','findings'].includes(tab)){page=research();nav='questions';listing=true;}
+  else if(['questions','research','findings'].includes(tab)){page=research();nav=viewState().view==='tested'?'tests':'questions';listing=true;}
   else {page=builders();nav='builders';}
   main.innerHTML=toPaths(page);
   const contribute=document.getElementById('participate-link');
@@ -931,7 +932,7 @@ function render(focus=true){
     tab==='ask'?'#'+here():'#ask';
   // Findings live under Research; tools, badges and warnings under Builders.
   nav={questions:'research',tools:'builders',badges:'builders',warnings:'builders',toolmakers:'builders',incidents:'builders',limits:'builders',risks:'builders',report:'builders','sample-report':'builders',home:'builders',install:'builders'}[nav]||nav;
-  // The same menu and logo on every page: the logo goes home; stay-safe, Research, About, Ask for advice.
+  // The same menu and logo on every page: the logo goes home; stay-safe, Research, Tests, About, Ask for advice.
   document.querySelectorAll('[data-tab]').forEach(a=>{
     if(a.dataset.tab==='ask')a.setAttribute('href',pathMode()?hrefFor(askHref.slice(1)):askHref);
     if(a.dataset.tab===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
